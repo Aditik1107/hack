@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="meritGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C5CFF" />
+      <stop offset="55%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#00D4FF" />
+    </linearGradient>
+    <linearGradient id="meritHighlight" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F7FF" />
+      <stop offset="100%" stop-color="#A8FFCB" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#0E1422" stroke="url(#meritGrad)" stroke-width="2.5" />
+  <path d="M16 44V21L32 34L48 21V44" stroke="url(#meritGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="32" cy="19" r="3.5" fill="url(#meritHighlight)" />
+  <circle cx="16" cy="44" r="2.5" fill="#7C5CFF" />
+  <circle cx="48" cy="44" r="2.5" fill="#00D4FF" />
+</svg>

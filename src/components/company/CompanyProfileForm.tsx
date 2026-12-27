@@ -1,0 +1,286 @@
+import React, { useEffect, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Edit3, Globe, Loader2, Save, X } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { MagneticButton } from '@/components/buttons/MagneticButton';
+import { FormInput } from '@/components/forms/FormInput';
+import { FormSelect } from '@/components/forms/FormSelect';
+import { FormTextarea } from '@/components/forms/FormTextarea';
+import { useToast } from '@/components/ui/ToastProvider';
+import { COMPANY_SIZE_OPTIONS, INDUSTRY_OPTIONS } from '@/data/options';
+import { companyProfileEditSchema } from '@/schemas/companySchema';
+import { updateCompanyProfile } from '@/services/companyService';
+import type { CompanyProfile } from '@/types/company';
+
+type CompanyFormValues = z.infer<typeof companyProfileEditSchema>;
+
+interface CompanyProfileFormProps {
+  company: CompanyProfile;
+  onUpdated: (updated: CompanyProfile) => void;
+}
+
+export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
+  company,
+  onUpdated,
+}) => {
+  const { pushToast } = useToast();
+  const [editing, setEditing] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<CompanyFormValues>({
+    resolver: zodResolver(companyProfileEditSchema),
+    defaultValues: {
+      company_name: company.company_name,
+      industry: company.industry,
+      company_website: company.company_website,
+      company_size: company.company_size,
+      location: company.location ?? '',
+      company_description: company.company_description,
+      recruiter_name: company.recruiter_name,
+      recruiter_designation: company.recruiter_designation,
+      contact_number: company.contact_number,
+    },
+  });
+
+  useEffect(() => {
+    reset({
+      company_name: company.company_name,
+      industry: company.industry,
+      company_website: company.company_website,
+      company_size: company.company_size,
+      location: company.location ?? '',
+      company_description: company.company_description,
+      recruiter_name: company.recruiter_name,
+      recruiter_designation: company.recruiter_designation,
+      contact_number: company.contact_number,
+    });
+  }, [company, reset]);
+
+  const onSubmit = async (values: CompanyFormValues) => {
+    const res = await updateCompanyProfile(company.id, values);
+    if (res.ok && res.data) {
+      onUpdated(res.data);
+      setEditing(false);
+      pushToast({
+        title: 'Company Profile Saved',
+        description: 'Organization and recruiter details updated.',
+        variant: 'success',
+      });
+    } else {
+      pushToast({ title: 'Save Failed', description: res.message, variant: 'warning' });
+    }
+  };
+
+  if (!editing) {
+    return (
+      <div className="glass-panel gradient-border-box rounded-3xl p-6 shadow-glass">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle/10 pb-4">
+          <div>
+            <h2 className="font-display text-xl font-bold text-text-main">Company Profile</h2>
+            <p className="mt-1 text-xs text-text-muted">
+              Keep company and recruiter details up to date.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-[#00D4FF]/20 dark:text-[#00D4FF]"
+          >
+            <Edit3 className="h-3.5 w-3.5" />
+            <span>Edit Company Profile</span>
+          </button>
+        </div>
+
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <div>
+            <p className="text-xs text-text-muted">Company Name</p>
+            <p className="mt-1 text-sm font-semibold text-text-main">
+              {company.company_name || 'Not added yet'}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">Official Email</p>
+            <p className="mt-1 text-sm font-semibold text-text-main">
+              {company.official_email || 'Not added yet'}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">Industry</p>
+            <p className="mt-1 text-sm font-semibold text-text-main">
+              {company.industry || 'Not added yet'}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">Company Size</p>
+            <p className="mt-1 text-sm font-semibold text-text-main">
+              {company.company_size || 'Not added yet'}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">Company Website</p>
+            {company.company_website ? (
+              <a
+                href={company.company_website}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>{company.company_website}</span>
+              </a>
+            ) : (
+              <p className="mt-1 text-sm text-text-muted">Not added yet</p>
+            )}
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">Primary Recruiter</p>
+            <p className="mt-1 text-sm font-semibold text-text-main">
+              {company.recruiter_name || 'Not added yet'}
+              {company.recruiter_designation ? ` • ${company.recruiter_designation}` : ''}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">Contact Number</p>
+            <p className="mt-1 text-sm font-semibold text-text-main">
+              {company.contact_number || 'Not added yet'}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">Headquarters / Location</p>
+            <p className="mt-1 text-sm font-semibold text-text-main">
+              {company.location || 'Not added yet'}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 border-t border-line-subtle/10 pt-5">
+          <p className="text-xs text-text-muted">Company Description</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-text-soft">
+            {company.company_description ||
+              'Add a clear description of your engineering culture, domain, and mission.'}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="glass-panel gradient-border-box space-y-5 rounded-3xl p-6 shadow-glass"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle/10 pb-4">
+        <h2 className="font-display text-xl font-bold text-text-main">Edit Company Profile</h2>
+        <button
+          type="button"
+          onClick={() => {
+            reset();
+            setEditing(false);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-1.5 text-xs font-medium text-text-muted hover:text-text-main"
+        >
+          <X className="h-3.5 w-3.5" />
+          <span>Cancel</span>
+        </button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormInput
+          label="Company Name"
+          error={errors.company_name?.message}
+          {...register('company_name')}
+        />
+        <FormSelect label="Industry" error={errors.industry?.message} {...register('industry')}>
+          <option value="">Select industry</option>
+          {INDUSTRY_OPTIONS.map((ind) => (
+            <option key={ind} value={ind}>
+              {ind}
+            </option>
+          ))}
+        </FormSelect>
+
+        <FormInput
+          label="Company Website"
+          placeholder="https://company.com"
+          error={errors.company_website?.message}
+          {...register('company_website')}
+        />
+        <FormSelect
+          label="Company Size"
+          error={errors.company_size?.message}
+          {...register('company_size')}
+        >
+          <option value="">Select company size</option>
+          {COMPANY_SIZE_OPTIONS.map((sz) => (
+            <option key={sz} value={sz}>
+              {sz}
+            </option>
+          ))}
+        </FormSelect>
+
+        <FormInput
+          label="Company Location / HQ"
+          placeholder="e.g., Bengaluru, India"
+          error={errors.location?.message}
+          {...register('location')}
+        />
+      </div>
+
+      <FormTextarea
+        label="Company Description"
+        rows={4}
+        error={errors.company_description?.message}
+        {...register('company_description')}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <FormInput
+          label="Recruiter Name"
+          error={errors.recruiter_name?.message}
+          {...register('recruiter_name')}
+        />
+        <FormInput
+          label="Recruiter Designation"
+          error={errors.recruiter_designation?.message}
+          {...register('recruiter_designation')}
+        />
+        <FormInput
+          label="Contact Number"
+          error={errors.contact_number?.message}
+          {...register('contact_number')}
+        />
+      </div>
+
+      <div className="flex flex-wrap justify-end gap-3 border-t border-line-subtle/10 pt-4">
+        <button
+          type="button"
+          onClick={() => {
+            reset();
+            setEditing(false);
+          }}
+          className="rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2.5 text-sm font-medium text-text-muted hover:text-text-main"
+        >
+          Cancel
+        </button>
+        <MagneticButton type="submit" variant="primary" disabled={isSubmitting}>
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            <>
+              <Save className="h-4 w-4" />
+              <span>Save Changes</span>
+            </>
+          )}
+        </MagneticButton>
+      </div>
+    </form>
+  );
+};

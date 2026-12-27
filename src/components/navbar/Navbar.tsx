@@ -1,0 +1,325 @@
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { MeritIQLogo } from '@/components/ui/MeritIQLogo';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { useAuth } from '@/hooks/useAuth';
+import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
+import { cn } from '@/utils/cn';
+
+interface NavbarProps {
+  onOpenRoleModal: () => void;
+}
+
+interface NavItem {
+  id: string;
+  label: string;
+  path: string;
+  sectionId?: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home', path: '/', sectionId: 'hero' },
+  { id: 'how-it-works', label: 'How It Works', path: '/how-it-works', sectionId: 'how-it-works' },
+  { id: 'applicants', label: 'Applicants', path: '/', sectionId: 'for-applicants' },
+  { id: 'companies', label: 'Companies', path: '/', sectionId: 'for-companies' },
+  { id: 'about', label: 'About', path: '/about', sectionId: 'about' },
+];
+
+export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const reducedMotion = useReducedMotionPreference();
+  const { isAuthenticated, role, onboardingCompleted, signOut } = useAuth();
+
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState('home');
+
+  const dashboardPath =
+    role === 'company'
+      ? onboardingCompleted
+        ? '/company/dashboard'
+        : '/company/onboarding'
+      : onboardingCompleted
+        ? '/applicant/dashboard'
+        : '/applicant/onboarding';
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (location.pathname === '/how-it-works') {
+      setActiveId('how-it-works');
+      return;
+    }
+    if (location.pathname === '/about') {
+      setActiveId('about');
+      return;
+    }
+    if (location.pathname !== '/') {
+      setActiveId('');
+      return;
+    }
+
+    const sectionMapping: Array<{ sectionId: string; navId: string }> = [
+      { sectionId: 'hero', navId: 'home' },
+      { sectionId: 'how-it-works', navId: 'how-it-works' },
+      { sectionId: 'for-applicants', navId: 'applicants' },
+      { sectionId: 'for-companies', navId: 'companies' },
+      { sectionId: 'about', navId: 'about' },
+    ];
+
+    const handleScrollSpy = () => {
+      const scrollMarker = window.scrollY + 140;
+      let current = 'home';
+      for (const item of sectionMapping) {
+        const el = document.getElementById(item.sectionId);
+        if (el && el.offsetTop <= scrollMarker) {
+          current = item.navId;
+        }
+      }
+      setActiveId(current);
+    };
+
+    handleScrollSpy();
+    window.addEventListener('scroll', handleScrollSpy, { passive: true });
+    return () => window.removeEventListener('scroll', handleScrollSpy);
+  }, [location.pathname]);
+
+  const handleNavClick = (item: NavItem) => {
+    setMobileOpen(false);
+
+    if (item.id === 'home') {
+      if (location.pathname === '/') {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      } else {
+        navigate('/');
+      }
+      return;
+    }
+
+    if (location.pathname === '/' && item.sectionId) {
+      const target = document.getElementById(item.sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        setActiveId(item.id);
+        return;
+      }
+    }
+
+    if (item.path !== '/') {
+      navigate(item.path);
+    } else if (item.sectionId) {
+      navigate(`/#${item.sectionId}`);
+    }
+  };
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-5xl flex-col items-center">
+        {/* Glassified Floating Pill Bar */}
+        <nav
+          aria-label="Primary navigation"
+          className={cn(
+            'glass-nav-bar relative z-10 flex w-full items-center justify-between rounded-full px-4 py-2.5 transition-all duration-300 sm:px-5',
+            scrolled ? 'scale-[0.99]' : 'scale-100'
+          )}
+        >
+          <Link
+            to="/"
+            onClick={() => setMobileOpen(false)}
+            className="rounded-full pl-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF2E]"
+            aria-label="MeritIQ Home"
+          >
+            <MeritIQLogo size="sm" />
+          </Link>
+
+          {/* Center: Desktop glass links with bubble pill indicator */}
+          <div className="hidden items-center gap-1 lg:flex">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item)}
+                  className={cn(
+                    'relative rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors',
+                    isActive
+                      ? 'text-text-main'
+                      : 'text-text-muted hover:text-text-main'
+                  )}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="navbar-active-bubble"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full border border-line-subtle/20 bg-line-subtle/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {isActive && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF2E] shadow-[0_0_8px_#C8FF2E]" />
+                    )}
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Theme Toggle & Auth Actions */}
+          <div className="hidden items-center gap-2 lg:flex">
+            <ThemeToggle />
+            {isAuthenticated && role ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate(dashboardPath)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:ring-2 hover:ring-[#C8FF2E]/70 dark:bg-[#F3F4F6] dark:text-[#090A0B]"
+                >
+                  <LayoutDashboard className="h-3.5 w-3.5" />
+                  <span>Dashboard</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void signOut().then(() => navigate('/login'))}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line-subtle/15 px-3 py-2 text-xs font-medium text-text-muted transition hover:border-rose-500/40 hover:text-rose-400"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Logout</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="rounded-full px-3.5 py-2 text-[13.5px] font-medium text-text-muted transition hover:text-text-main"
+                >
+                  Sign In
+                </Link>
+                <button
+                  type="button"
+                  onClick={onOpenRoleModal}
+                  className="rounded-full bg-zinc-950 px-4 py-2 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-glow-lime hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#F3F4F6] dark:text-[#090A0B]"
+                >
+                  Get Started
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Mobile controls */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation-drawer"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-subtle/15 bg-bg-card/80 text-text-main transition hover:border-[#C8FF2E]/60"
+            >
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </nav>
+
+        {/* Mobile Drawer */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              id="mobile-navigation-drawer"
+              initial={reducedMotion ? undefined : { opacity: 0, y: -10, scale: 0.98 }}
+              animate={reducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              className="glass-nav-bar mt-2 w-full overflow-hidden rounded-3xl p-4 lg:hidden"
+            >
+              <div className="flex flex-col gap-1">
+                {NAV_ITEMS.map((item) => {
+                  const isActive = activeId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavClick(item)}
+                      className={cn(
+                        'flex w-full items-center justify-between rounded-2xl px-4 py-2.5 text-left text-sm font-medium transition',
+                        isActive
+                          ? 'border border-line-subtle/20 bg-line-subtle/10 text-text-main'
+                          : 'text-text-muted hover:bg-line-subtle/5 hover:text-text-main'
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      {isActive && <span className="h-2 w-2 rounded-full bg-[#C8FF2E]" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line-subtle/10 pt-4">
+                {isAuthenticated && role ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        navigate(dashboardPath);
+                      }}
+                      className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white dark:bg-[#F3F4F6] dark:text-[#090A0B]"
+                    >
+                      <LayoutDashboard className="h-4 w-4" />
+                      <span>Dashboard</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        void signOut().then(() => navigate('/login'));
+                      }}
+                      className="flex items-center justify-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-400"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Logout</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-center rounded-full border border-line-subtle/15 bg-bg-card/70 px-4 py-2.5 text-sm font-medium text-text-main"
+                    >
+                      Sign In
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        onOpenRoleModal();
+                      }}
+                      className="lime-bubble-top flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold"
+                    >
+                      Get Started
+                    </button>
+                  </>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </header>
+  );
+};

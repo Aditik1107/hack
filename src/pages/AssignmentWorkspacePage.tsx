@@ -1,0 +1,629 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Eye,
+  FileCheck2,
+  FileCode2,
+  FileUp,
+  Loader2,
+  Lock,
+  Save,
+  Send,
+  ShieldCheck,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { MagneticButton } from '@/components/buttons/MagneticButton';
+import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
+import { FormInput } from '@/components/forms/FormInput';
+import { FormTextarea } from '@/components/forms/FormTextarea';
+import { useToast } from '@/components/ui/ToastProvider';
+import { useAssignmentIntegrityMonitor } from '@/hooks/useAssignmentIntegrityMonitor';
+import {
+  deleteSubmissionFile,
+  fetchApplicantApplicationDetail,
+  getSubmissionFileUrl,
+  saveSubmissionDraft,
+  submitAssignmentFinal,
+  uploadSubmissionFile,
+  validateSubmissionFile,
+} from '@/services/applicationService';
+import { getCampaignReferenceUrl } from '@/services/campaignService';
+import type { ApplicantApplicationBundle } from '@/types/application';
+
+function formatCountdown(deadlineIso: string | null | undefined, nowMs: number): {
+  label: string;
+  expired: boolean;
+} {
+  if (!deadlineIso) return { label: 'No fixed deadline', expired: false };
+  const targetMs = new Date(deadlineIso).getTime();
+  if (Number.isNaN(targetMs)) return { label: deadlineIso, expired: false };
+
+  const diff = targetMs - nowMs;
+  if (diff <= 0) {
+    return { label: 'Deadline passed', expired: true };
+  }
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diff / (1000 * 60)) % 60);
+
+  if (days > 0) return { label: `${days}d ${hours}h ${mins}m remaining`, expired: false };
+  return { label: `${hours}h ${mins}m remaining`, expired: false };
+}
+
+export default function AssignmentWorkspacePage() {
+  const { applicationId } = useParams<{ applicationId: string }>();
+  const navigate = useNavigate();
+  const { pushToast } = useToast();
+
+  const [bundle, setBundle] = useState<ApplicantApplicationBundle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [submissionText, setSubmissionText] = useState('');
+  const [submissionUrl, setSubmissionUrl] = useState('');
+  const [filePath, setFilePath] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [fileSizeBytes, setFileSizeBytes] = useState<number | null>(null);
+
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [submittingFinal, setSubmittingFinal] = useState(false);
+  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (!applicationId) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    void fetchApplicantApplicationDetail(applicationId).then((res) => {
+      if (cancelled) return;
+      setLoading(false);
+      if (!res.ok || !res.data) {
+        setError(res.message);
+        return;
+      }
+      setBundle(res.data);
+      const sub = res.data.submission;
+      if (sub) {
+        setSubmissionText(sub.submission_text ?? '');
+        setSubmissionUrl(sub.submission_url ?? '');
+        setFilePath(sub.file_path ?? null);
+        setFileName(sub.file_name ?? null);
+        setFileSizeBytes(sub.file_size_bytes ?? null);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applicationId]);
+
+  const isLocked = useMemo(() => {
+    if (!bundle?.submission) return false;
+    if (bundle.submission.submission_status !== 'submitted') return false;
+    return !bundle.campaign.allow_resubmission;
+  }, [bundle]);
+
+  const { signals, recordSubmissionAttempt } = useAssignmentIntegrityMonitor({
+    initialSignals: bundle?.submission?.integrity_signals,
+    enabled: Boolean(bundle && !isLocked),
+  });
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-bg-primary px-4 pt-28 pb-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl">
+          <DashboardSkeleton />
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !bundle) {
+    return (
+      <div className="min-h-screen bg-bg-primary px-4 pt-28 pb-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-xl glass-panel rounded-3xl p-8 text-center">
+          <AlertCircle className="mx-auto h-10 w-10 text-rose-400" />
+          <h1 className="mt-3 font-display text-xl font-bold text-text-main">
+            Assignment Workspace Unavailable
+          </h1>
+          <p className="mt-2 text-sm text-text-muted">{error ?? 'Record not found.'}</p>
+          <button
+            type="button"
+            onClick={() => navigate('/applicant/applications')}
+            className="mt-5 rounded-xl bg-[#7C5CFF] px-5 py-2.5 text-xs font-semibold text-white"
+          >
+            Back to Applications
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const { application, campaign, assignment, submission } = bundle;
+  const effectiveDeadline =
+    assignment?.submission_deadline || campaign.application_deadline;
+  const countdown = formatCountdown(effectiveDeadline, nowMs);
+
+  const handleOpenReference = async () => {
+    if (!assignment?.reference_file_path) return;
+    const res = await getCampaignReferenceUrl(assignment.reference_file_path);
+    if (!res.ok || !res.data) {
+      pushToast({ title: 'Preview unavailable', description: res.message, variant: 'warning' });
+      return;
+    }
+    window.open(res.data, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || isLocked) return;
+
+    const validationError = validateSubmissionFile(file);
+    if (validationError) {
+      pushToast({ title: 'Invalid file', description: validationError, variant: 'warning' });
+      return;
+    }
+
+    setUploadingFile(true);
+    const oldPath = filePath;
+    const uploadRes = await uploadSubmissionFile(application.id, file);
+    setUploadingFile(false);
+
+    if (!uploadRes.ok || !uploadRes.data) {
+      pushToast({ title: 'Upload failed', description: uploadRes.message, variant: 'warning' });
+      return;
+    }
+
+    if (oldPath) {
+      await deleteSubmissionFile(oldPath);
+    }
+
+    setFilePath(uploadRes.data.storagePath);
+    setFileName(uploadRes.data.fileName);
+    setFileSizeBytes(uploadRes.data.fileSizeBytes);
+    pushToast({
+      title: 'File uploaded privately',
+      description: `${uploadRes.data.fileName} is ready in your draft.`,
+      variant: 'success',
+    });
+  };
+
+  const handleRemoveFile = async () => {
+    if (isLocked || !filePath) return;
+    await deleteSubmissionFile(filePath);
+    setFilePath(null);
+    setFileName(null);
+    setFileSizeBytes(null);
+  };
+
+  const handlePreviewOwnFile = async () => {
+    if (!filePath) return;
+    const res = await getSubmissionFileUrl(filePath);
+    if (!res.ok || !res.data) {
+      pushToast({ title: 'File link unavailable', description: res.message, variant: 'warning' });
+      return;
+    }
+    window.open(res.data, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleSaveDraft = async () => {
+    if (isLocked) return;
+    setSavingDraft(true);
+    const res = await saveSubmissionDraft(application.id, {
+      submission_text: submissionText,
+      file_path: filePath,
+      file_name: fileName,
+      file_size_bytes: fileSizeBytes,
+      submission_url: submissionUrl || null,
+      integrity_signals: signals,
+    });
+    setSavingDraft(false);
+
+    if (!res.ok || !res.data) {
+      pushToast({ title: 'Save failed', description: res.message, variant: 'warning' });
+      return;
+    }
+
+    setBundle((prev) => (prev ? { ...prev, submission: res.data! } : prev));
+    pushToast({
+      title: 'Draft saved',
+      description: 'Your progress is saved safely in Supabase.',
+      variant: 'success',
+    });
+  };
+
+  const handleOpenSubmitConfirm = () => {
+    if (isLocked) return;
+    const trimmedUrl = submissionUrl.trim();
+    if (trimmedUrl && !/^https?:\/\/.+/i.test(trimmedUrl)) {
+      pushToast({
+        title: 'Invalid external URL',
+        description: 'Project URL must start with http:// or https://',
+        variant: 'warning',
+      });
+      return;
+    }
+    if (!submissionText.trim() && !filePath && !trimmedUrl) {
+      pushToast({
+        title: 'Submission empty',
+        description: 'Provide written notes, upload a solution file, or link a project URL before submitting.',
+        variant: 'warning',
+      });
+      return;
+    }
+    setConfirmModalOpen(true);
+  };
+
+  const handleConfirmFinalSubmit = async () => {
+    setConfirmModalOpen(false);
+    const nextSignals = recordSubmissionAttempt() ?? {
+      ...signals,
+      submission_attempts: signals.submission_attempts + 1,
+    };
+
+    setSubmittingFinal(true);
+    const res = await submitAssignmentFinal(application.id, {
+      submission_text: submissionText,
+      file_path: filePath,
+      file_name: fileName,
+      file_size_bytes: fileSizeBytes,
+      submission_url: submissionUrl || null,
+      integrity_signals: nextSignals,
+    });
+    setSubmittingFinal(false);
+
+    if (!res.ok || !res.data) {
+      pushToast({ title: 'Final submission failed', description: res.message, variant: 'warning' });
+      return;
+    }
+
+    const refreshed = await fetchApplicantApplicationDetail(application.id);
+    if (refreshed.ok && refreshed.data) {
+      setBundle(refreshed.data);
+    }
+    pushToast({
+      title: 'Assignment submitted',
+      description: 'Submission locked and confirmation receipt generated.',
+      variant: 'success',
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-bg-primary px-4 pt-24 pb-20 sm:px-6 lg:px-8 sm:pt-28">
+      <div className="mx-auto max-w-5xl space-y-6">
+        {/* Top Workspace Header */}
+        <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 shadow-glass">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/applicant/applications')}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main"
+              aria-label="Back to applications"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                  {campaign.company_name_snapshot}
+                </p>
+                <span className="rounded-lg border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-text-main">
+                  ID: {application.anonymous_applicant_id}
+                </span>
+              </div>
+              <h1 className="mt-0.5 font-display text-xl font-bold text-text-main">
+                {assignment?.assignment_title || campaign.job_title}
+              </h1>
+            </div>
+          </div>
+
+          <div
+            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+              isLocked
+                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-[#A8FFCB]'
+                : countdown.expired
+                  ? 'border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-300'
+                  : 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+            }`}
+          >
+            {isLocked ? <CheckCircle2 className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
+            <span>{isLocked ? 'Submitted & Locked' : countdown.label}</span>
+          </div>
+        </div>
+
+        {/* Submission Receipt if finalized */}
+        {submission?.submission_status === 'submitted' && (
+          <div className="glass-panel rounded-3xl border border-emerald-500/35 bg-emerald-500/5 p-6 shadow-glass">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-500 dark:text-[#A8FFCB]">
+                  <FileCheck2 className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="font-display text-lg font-bold text-text-main">
+                    Submission Receipt
+                  </h2>
+                  <p className="mt-0.5 text-xs text-text-muted">
+                    Queued for blind evaluation. Your name, contact info, and college stay hidden.
+                  </p>
+                </div>
+              </div>
+              {isLocked && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-[#A8FFCB]">
+                  <Lock className="h-3 w-3" />
+                  Locked
+                </span>
+              )}
+            </div>
+
+            <div className="mt-4 grid gap-3 border-t border-line-subtle/10 pt-4 text-xs sm:grid-cols-3">
+              <div>
+                <p className="text-text-muted">Receipt Reference</p>
+                <p className="mt-0.5 font-mono font-semibold text-text-main">
+                  {submission.id.slice(0, 8).toUpperCase()}
+                </p>
+              </div>
+              <div>
+                <p className="text-text-muted">Anonymous Candidate ID</p>
+                <p className="mt-0.5 font-mono font-semibold text-text-main">
+                  {application.anonymous_applicant_id}
+                </p>
+              </div>
+              <div>
+                <p className="text-text-muted">Submitted Timestamp</p>
+                <p className="mt-0.5 font-semibold text-text-main">
+                  {submission.submitted_at
+                    ? new Date(submission.submitted_at).toLocaleString()
+                    : 'Recorded'}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Assignment Instructions */}
+        <div className="glass-panel rounded-3xl p-6 shadow-glass space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <FileCode2 className="h-4 w-4 text-[#7C5CFF]" />
+              <h2 className="font-display text-base font-bold text-text-main">
+                Assignment Brief &amp; Requirements
+              </h2>
+            </div>
+            {effectiveDeadline && (
+              <span className="text-xs text-text-muted">
+                Due: {new Date(effectiveDeadline).toLocaleString()}
+              </span>
+            )}
+          </div>
+
+          <p className="whitespace-pre-line text-sm leading-relaxed text-text-main">
+            {assignment?.instructions || 'Complete the practical task described for this role.'}
+          </p>
+
+          {assignment?.accepted_formats && assignment.accepted_formats.length > 0 && (
+            <div className="text-xs text-text-muted">
+              <span className="font-semibold text-text-main">Accepted Submission Formats: </span>
+              {assignment.accepted_formats.join(', ')}
+            </div>
+          )}
+
+          {assignment?.evaluation_rubric && (
+            <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/70 p-4 text-xs">
+              <p className="font-semibold text-text-main">Evaluation Criteria Overview</p>
+              <p className="mt-1 whitespace-pre-line text-text-muted">
+                {assignment.evaluation_rubric}
+              </p>
+            </div>
+          )}
+
+          {assignment?.reference_file_path && (
+            <button
+              type="button"
+              onClick={() => void handleOpenReference()}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+            >
+              <FileUp className="h-3.5 w-3.5" />
+              Download Starter Reference ({assignment.reference_file_name ?? 'Reference'})
+            </button>
+          )}
+        </div>
+
+        {/* Transparent Privacy-Friendly Integrity Notice */}
+        <div className="glass-panel rounded-2xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/5 p-4 text-xs">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <Eye className="mt-0.5 h-4 w-4 shrink-0 text-[#7C5CFF]" />
+              <div>
+                <p className="font-semibold text-text-main">
+                  Session Activity Notice
+                </p>
+                <p className="mt-1 leading-relaxed text-text-muted">
+                  Only tab switches, timestamps, and submission attempts are logged—never camera,
+                  mic, or keystrokes. Tab switches never trigger automatic rejection.
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 rounded-lg border border-line-subtle/15 bg-bg-inset px-2.5 py-1 font-mono text-[11px] text-text-muted">
+              Tab switches: {signals.tab_switches}
+            </span>
+          </div>
+        </div>
+
+        {/* Submission Form */}
+        <div className="glass-panel rounded-3xl p-6 shadow-glass space-y-5 sm:p-8">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold text-text-main">
+              Your Practical Submission
+            </h2>
+            <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+              <ShieldCheck className="h-4 w-4 text-emerald-500 dark:text-[#A8FFCB]" />
+              Stored Privately
+            </span>
+          </div>
+
+          <FormTextarea
+            label="Implementation Notes, Summary & Walkthrough"
+            rows={7}
+            disabled={isLocked}
+            value={submissionText}
+            onChange={(e) => setSubmissionText(e.target.value)}
+            placeholder="Summarize your solution architecture, key trade-offs, setup/run steps, and any assumptions made..."
+          />
+
+          <FormInput
+            label="External Project / Repository URL (Optional)"
+            placeholder="https://github.com/username/project or https://your-demo.vercel.app"
+            disabled={isLocked}
+            value={submissionUrl}
+            onChange={(e) => setSubmissionUrl(e.target.value)}
+          />
+
+          {/* Private File Upload */}
+          <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/60 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-text-main">
+                  Upload Assignment Deliverable (Optional)
+                </p>
+                <p className="text-xs text-text-muted">
+                  PDF, ZIP, DOCX, TXT, MD, IPYNB, SQL, CSV, JSON — up to 15 MB in private Storage.
+                </p>
+              </div>
+              {!isLocked && (
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-4 py-2 text-xs font-semibold text-text-main hover:bg-[#7C5CFF]/25">
+                  {uploadingFile ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5 text-[#00D4FF]" />
+                  )}
+                  <span>{uploadingFile ? 'Uploading...' : fileName ? 'Replace File' : 'Upload File'}</span>
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept=".pdf,.zip,.docx,.txt,.md,.ipynb,.sql,.csv,.json"
+                    onChange={(e) => void handleUploadFile(e)}
+                    disabled={uploadingFile}
+                  />
+                </label>
+              )}
+            </div>
+
+            {filePath && fileName && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-2 font-medium text-text-main">
+                  <FileUp className="h-4 w-4 text-[#00D4FF]" />
+                  <span>{fileName}</span>
+                  {fileSizeBytes && (
+                    <span className="text-text-muted">
+                      ({(fileSizeBytes / (1024 * 1024)).toFixed(2)} MB)
+                    </span>
+                  )}
+                </span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => void handlePreviewOwnFile()}
+                    className="inline-flex items-center gap-1 font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    Authorized Link
+                  </button>
+                  {!isLocked && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRemoveFile()}
+                      className="inline-flex items-center gap-1 text-rose-400 hover:underline"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {!isLocked && (
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line-subtle/10 pt-5">
+              <button
+                type="button"
+                onClick={() => void handleSaveDraft()}
+                disabled={savingDraft || submittingFinal}
+                className="inline-flex items-center gap-2 rounded-xl border border-line-subtle/20 bg-bg-inset px-5 py-2.5 text-xs font-semibold text-text-main hover:border-[#7C5CFF]/50 disabled:opacity-50"
+              >
+                {savingDraft ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4 text-[#7C5CFF]" />
+                )}
+                <span>Save Draft</span>
+              </button>
+
+              <MagneticButton
+                variant="primary"
+                onClick={handleOpenSubmitConfirm}
+                disabled={submittingFinal || savingDraft}
+              >
+                {submittingFinal ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                <span>Submit Assignment Final</span>
+              </MagneticButton>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Final Submission Confirmation Modal */}
+      {confirmModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="glass-panel max-w-md rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl">
+            <h3 className="font-display text-lg font-bold text-text-main">
+              Confirm Final Assignment Submission
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-text-muted">
+              Submitting locks your work for blind review
+              {bundle.campaign.allow_resubmission ? '.' : ' and prevents further edits.'}
+            </p>
+            <div className="mt-6 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmModalOpen(false)}
+                className="rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2 text-xs font-semibold text-text-muted hover:text-text-main"
+              >
+                Keep Editing
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleConfirmFinalSubmit()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white"
+              >
+                <Send className="h-3.5 w-3.5" />
+                Submit &amp; Lock
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

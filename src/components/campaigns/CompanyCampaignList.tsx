@@ -1,0 +1,342 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Briefcase,
+  Calendar,
+  CheckCircle2,
+  Edit3,
+  FileText,
+  Loader2,
+  Lock,
+  MapPin,
+  Megaphone,
+  Plus,
+  Rocket,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import { MagneticButton } from '@/components/buttons/MagneticButton';
+import { EmptyState } from '@/components/dashboard/EmptyState';
+import { useToast } from '@/components/ui/ToastProvider';
+import { deleteCampaignDraft, updateCampaignStatus } from '@/services/campaignService';
+import type { CampaignStats, CampaignStatus, CompanyCampaignBundle } from '@/types/campaign';
+
+interface CompanyCampaignListProps {
+  campaigns: CompanyCampaignBundle[];
+  stats: CampaignStats;
+  loading: boolean;
+  error: string | null;
+  onRefresh: () => Promise<void> | void;
+}
+
+type StatusFilter = 'all' | CampaignStatus;
+
+export function CompanyCampaignList({
+  campaigns,
+  stats,
+  loading,
+  error,
+  onRefresh,
+}: CompanyCampaignListProps) {
+  const navigate = useNavigate();
+  const { pushToast } = useToast();
+  const [filter, setFilter] = useState<StatusFilter>('all');
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const filtered =
+    filter === 'all'
+      ? campaigns
+      : campaigns.filter((c) => c.campaign.status === filter);
+
+  const handleStatusChange = async (campaignId: string, nextStatus: CampaignStatus) => {
+    setBusyId(campaignId);
+    const res = await updateCampaignStatus(campaignId, nextStatus);
+    setBusyId(null);
+    if (!res.ok) {
+      pushToast({ title: 'Update failed', description: res.message, variant: 'warning' });
+      return;
+    }
+    pushToast({
+      title: `Campaign ${nextStatus}`,
+      description: `Status updated to ${nextStatus}.`,
+      variant: 'success',
+    });
+    await onRefresh();
+  };
+
+  const handleDeleteDraft = async (campaignId: string, title: string) => {
+    setBusyId(campaignId);
+    const res = await deleteCampaignDraft(campaignId);
+    setBusyId(null);
+    if (!res.ok) {
+      pushToast({ title: 'Delete failed', description: res.message, variant: 'warning' });
+      return;
+    }
+    pushToast({
+      title: 'Draft deleted',
+      description: `Removed draft "${title}".`,
+      variant: 'info',
+    });
+    await onRefresh();
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header + Create Button */}
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6 shadow-glass">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+            Hiring Campaigns
+          </p>
+          <h2 className="mt-1 font-display text-xl font-bold text-text-main">
+            Hiring Campaigns
+          </h2>
+          <p className="mt-1 text-xs text-text-muted">
+            Create roles, practical assignments, and shortlist rules.
+          </p>
+        </div>
+
+        <MagneticButton
+          variant="primary"
+          onClick={() => navigate('/company/campaigns/new')}
+        >
+          <Plus className="h-4 w-4" />
+          <span>Create Campaign</span>
+        </MagneticButton>
+      </div>
+
+      {/* Campaign Statistics Strip */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="glass-panel rounded-2xl p-4">
+          <p className="text-xs text-text-muted">Active (Published)</p>
+          <p className="mt-1 font-display text-2xl font-bold text-emerald-500 dark:text-[#A8FFCB]">
+            {stats.published}
+          </p>
+        </div>
+        <div className="glass-panel rounded-2xl p-4">
+          <p className="text-xs text-text-muted">Drafts</p>
+          <p className="mt-1 font-display text-2xl font-bold text-amber-500 dark:text-amber-300">
+            {stats.draft}
+          </p>
+        </div>
+        <div className="glass-panel rounded-2xl p-4">
+          <p className="text-xs text-text-muted">Closed</p>
+          <p className="mt-1 font-display text-2xl font-bold text-text-main">
+            {stats.closed}
+          </p>
+        </div>
+        <div className="glass-panel rounded-2xl p-4">
+          <p className="text-xs text-text-muted">Open Vacancies</p>
+          <p className="mt-1 font-display text-2xl font-bold text-sky-600 dark:text-[#00D4FF]">
+            {stats.totalVacanciesOpen}
+          </p>
+        </div>
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            { id: 'all', label: `All (${stats.total})` },
+            { id: 'published', label: `Active (${stats.published})` },
+            { id: 'draft', label: `Drafts (${stats.draft})` },
+            { id: 'closed', label: `Closed (${stats.closed})` },
+          ] as { id: StatusFilter; label: string }[]
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilter(tab.id)}
+            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              filter === tab.id
+                ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 text-text-main'
+                : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-300">
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="glass-panel flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-text-muted">
+          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <span>Loading your hiring campaigns...</span>
+        </div>
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<Megaphone className="h-7 w-7" />}
+          badge={filter === 'all' ? '0 Campaigns' : `0 ${filter}`}
+          title={
+            filter === 'all'
+              ? 'No Hiring Campaigns Yet'
+              : `No ${filter} campaigns`
+          }
+          description="Create your first campaign with required skills and a practical task."
+          action={
+            <MagneticButton
+              variant="primary"
+              onClick={() => navigate('/company/campaigns/new')}
+            >
+              <Rocket className="h-4 w-4" />
+              <span>Create First Campaign</span>
+            </MagneticButton>
+          }
+        />
+      ) : (
+        <div className="space-y-4">
+          {filtered.map(({ campaign, skills, assignment }) => {
+            const reqSkills = skills.filter((s) => s.skill_category === 'required_technical');
+            const isBusy = busyId === campaign.id;
+
+            return (
+              <div
+                key={campaign.id}
+                className="glass-panel rounded-3xl p-5 shadow-glass transition hover:border-[#7C5CFF]/35"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase ${
+                          campaign.status === 'published'
+                            ? 'border border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-[#A8FFCB]'
+                            : campaign.status === 'closed'
+                              ? 'border border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-300'
+                              : 'border border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+                        }`}
+                      >
+                        {campaign.status === 'published' && <CheckCircle2 className="h-3 w-3" />}
+                        {campaign.status === 'closed' && <Lock className="h-3 w-3" />}
+                        {campaign.status === 'draft' && <FileText className="h-3 w-3" />}
+                        {campaign.status}
+                      </span>
+                      <span className="text-xs text-text-muted">
+                        {campaign.department || 'General'}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-lg font-bold text-text-main">
+                      {campaign.job_title}
+                    </h3>
+
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
+                      <span className="inline-flex items-center gap-1">
+                        <Briefcase className="h-3.5 w-3.5" />
+                        {campaign.job_type}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5" />
+                        {campaign.work_mode}
+                        {campaign.job_location ? ` (${campaign.job_location})` : ''}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="h-3.5 w-3.5" />
+                        {campaign.vacancies} vacancy(ies) • Shortlist max {campaign.max_shortlist_size}
+                      </span>
+                      {campaign.application_deadline && (
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5" />
+                          Deadline: {campaign.application_deadline}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {campaign.status !== 'draft' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => navigate(`/company/campaigns/${campaign.id}/decisions`)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+                      >
+                        Decisions &amp; Closure
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => navigate(`/company/campaigns/${campaign.id}/edit`)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-[#7C5CFF]/50"
+                    >
+                      <Edit3 className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                      Edit
+                    </button>
+
+                    {campaign.status === 'published' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleStatusChange(campaign.id, 'closed')}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-500/20 dark:text-rose-300"
+                      >
+                        <Lock className="h-3.5 w-3.5" />
+                        Close
+                      </button>
+                    )}
+
+                    {campaign.status === 'closed' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleStatusChange(campaign.id, 'published')}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-500/20 dark:text-[#A8FFCB]"
+                      >
+                        <Rocket className="h-3.5 w-3.5" />
+                        Reopen
+                      </button>
+                    )}
+
+                    {campaign.status === 'draft' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() =>
+                          void handleDeleteDraft(campaign.id, campaign.job_title)
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2 text-xs font-semibold text-text-muted hover:border-rose-500/40 hover:text-rose-400"
+                        aria-label="Delete draft"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {reqSkills.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {reqSkills.slice(0, 8).map((s) => (
+                      <span
+                        key={s.id}
+                        className="rounded-lg border border-[#7C5CFF]/30 bg-[#7C5CFF]/10 px-2.5 py-0.5 text-[11px] font-medium text-text-main"
+                      >
+                        {s.skill_name}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {assignment?.assignment_title && (
+                  <p className="mt-3 border-t border-line-subtle/10 pt-2.5 text-xs text-text-muted">
+                    Practical Assignment:{' '}
+                    <span className="font-semibold text-text-main">
+                      {assignment.assignment_title}
+                    </span>
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
