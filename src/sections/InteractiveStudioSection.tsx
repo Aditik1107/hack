@@ -80,12 +80,8 @@ export const InteractiveStudioSection: React.FC = () => {
   return (
     <section
       id="studio-3d"
-      className="relative bg-bg-secondary/55 py-16 backdrop-blur-[3px] sm:py-24"
+      className="relative z-[1] -mt-12 bg-gradient-to-b from-[#FAFAFC] via-[#FAFAFC]/92 to-bg-secondary/45 pt-16 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/90 dark:to-bg-secondary/45"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-line-subtle/20 to-transparent"
-      />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top Interactive Studio Header + Role Switcher */}
