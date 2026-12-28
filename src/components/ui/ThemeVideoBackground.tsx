@@ -47,7 +47,7 @@ export const ThemeVideoBackground: React.FC = () => {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-bg-primary transition-colors duration-300"
     >
-      {/* Heavily toned-down ambient motion layer so decorative waves never distract from data */}
+      {/* Flowing silver-mesh background video graded cleanly into the dark/light theme */}
       <video
         ref={videoRef}
         src={VIDEO_SRC}
@@ -58,55 +58,46 @@ export const ThemeVideoBackground: React.FC = () => {
         preload="auto"
         style={{
           filter: isDark
-            ? 'invert(1) grayscale(1) brightness(0.95) contrast(1.05)'
-            : 'grayscale(1) brightness(1.05) contrast(0.95)',
+            ? 'invert(1) grayscale(1) brightness(1.85) contrast(1.8)'
+            : 'grayscale(1) brightness(0.84) contrast(1.42)',
         }}
         className={
           isDark
-            ? 'h-full w-full scale-[1.02] object-cover opacity-[0.07] blur-[1px]'
-            : 'h-full w-full scale-[1.02] object-cover opacity-[0.05] blur-[1px]'
+            ? 'h-full w-full scale-[1.03] object-cover opacity-[0.68]'
+            : 'h-full w-full scale-[1.03] object-cover opacity-[0.62]'
         }
       />
 
-      {/* Purposeful structural architectural gridlines */}
-      <div
-        className="absolute inset-0 bg-ambient-grid"
-        style={{
-          opacity: isDark ? 0.72 : 0.65,
-          maskImage:
-            'radial-gradient(ellipse 92% 76% at 50% 24%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 68%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 92% 76% at 50% 24%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 68%, transparent 100%)',
-        }}
-      />
+      {/* Crisp structural architectural framing rails over the video */}
+      <div className="mx-auto hidden h-full max-w-7xl border-x border-line-subtle/[0.06] lg:block" />
 
-      {/* Crisp vertical framing guide rails aligned to the main 7xl container */}
-      <div className="mx-auto hidden h-full max-w-7xl border-x border-line-subtle/[0.07] lg:block">
-        <div className="grid h-full grid-cols-4 divide-x divide-line-subtle/[0.04]">
-          <div />
-          <div />
-          <div />
-          <div />
-        </div>
-      </div>
-
-      {/* Calm tonal depth glaze to anchor tables and evaluation cards */}
+      {/* Monochrome depth glaze so centered typography stays sharp over the video */}
       <div
         className="absolute inset-0 transition-opacity duration-300"
         style={{
           background: isDark
-            ? 'linear-gradient(180deg, rgba(7,8,10,0.45) 0%, rgba(7,8,10,0.18) 38%, rgba(7,8,10,0.52) 100%)'
-            : 'linear-gradient(180deg, rgba(250,250,252,0.42) 0%, rgba(250,250,252,0.18) 42%, rgba(241,243,247,0.48) 100%)',
+            ? 'linear-gradient(180deg, rgba(7,8,10,0.34) 0%, rgba(7,8,10,0.12) 28%, rgba(7,8,10,0.22) 52%, rgba(7,8,10,0.10) 76%, rgba(7,8,10,0.42) 100%)'
+            : 'linear-gradient(180deg, rgba(250,250,252,0.32) 0%, rgba(250,250,252,0.14) 24%, rgba(250,250,252,0.48) 50%, rgba(250,250,252,0.12) 78%, rgba(250,250,252,0.34) 100%)',
         }}
       />
 
-      {/* Subtle restrained top accent glow in dark mode */}
+      {/* Subtle corner vignette */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: isDark
+            ? 'radial-gradient(ellipse 88% 78% at 50% 48%, transparent 35%, rgba(7,8,10,0.48) 100%)'
+            : 'radial-gradient(ellipse 90% 80% at 50% 48%, transparent 45%, rgba(241,243,246,0.42) 100%)',
+        }}
+      />
+
+      {/* Subtle obsidian-lime atmospheric glaze in dark mode */}
       {isDark && (
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 46% 24% at 50% 0%, rgba(200,255,46,0.06) 0%, transparent 72%)',
+              'radial-gradient(ellipse 50% 36% at 50% 54%, rgba(200,255,46,0.08) 0%, rgba(200,255,46,0.02) 48%, transparent 76%)',
           }}
         />
       )}

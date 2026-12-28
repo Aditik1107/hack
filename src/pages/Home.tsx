@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { HeroSection } from '@/sections/HeroSection';
+import { PlatformPreviewSection } from '@/sections/PlatformPreviewSection';
 import { MeritNetworkSection } from '@/sections/MeritNetworkSection';
 import { HowItWorksSection } from '@/sections/HowItWorksSection';
 import { ApplicantSection } from '@/sections/ApplicantSection';
@@ -29,6 +30,7 @@ export const Home: React.FC = () => {
   return (
     <>
       <HeroSection />
+      <PlatformPreviewSection />
       <MeritNetworkSection />
       <HowItWorksSection />
       <ApplicantSection />

@@ -20,6 +20,7 @@ import { Login } from '@/pages/Login';
 import { NotFound } from '@/pages/NotFound';
 import { ResetPassword } from '@/pages/ResetPassword';
 import { VerifyEmail } from '@/pages/VerifyEmail';
+import { PlatformPreviewSection } from '@/sections/PlatformPreviewSection';
 
 const ApplicantDashboard = lazy(() =>
   import('@/pages/ApplicantDashboard').then((m) => ({ default: m.ApplicantDashboard }))
@@ -78,6 +79,7 @@ const AppRoutes: React.FC = () => {
           <Routes>
           {/* Week 1 Public Routes */}
           <Route path="/" element={<Home />} />
+          <Route path="/preview" element={<PlatformPreviewSection standalone />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/about" element={<About />} />
 
