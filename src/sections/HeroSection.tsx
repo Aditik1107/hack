@@ -1,11 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@/context/ThemeContext';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
-
-const HERO_VIDEO_URL =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260808_112712_da9d53df-6d27-4b12-bdf6-aa9dc2622bdf.mp4';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -14,24 +11,6 @@ export const HeroSection: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const reducedMotion = useReducedMotionPreference();
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = true;
-    v.defaultMuted = true;
-    if (reducedMotion) {
-      v.pause();
-      return;
-    }
-    const p = v.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        // Ignore autoplay deferrals
-      });
-    }
-  }, [reducedMotion]);
 
   return (
     <section
@@ -39,38 +18,45 @@ export const HeroSection: React.FC = () => {
       className="relative z-[1] flex min-h-[96dvh] w-full flex-col justify-center overflow-hidden bg-[#FAFAFC] text-[#090A0B] transition-colors duration-300 dark:bg-[#07080A] dark:text-[#fafafa]"
       style={{ fontFamily: "'Manrope', 'Inter', system-ui, -apple-system, sans-serif" }}
     >
-      {/* Full-viewport video plate shifted slightly right so the doorway frames beside the hero text */}
+      {/* Full-viewport monochrome eclipse & seated builder plate (strict Black/Silver/Grey theme) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className="absolute left-0 top-0 h-full w-full object-cover object-[34%_center] lg:left-[8%] lg:w-[116%] lg:max-w-none lg:object-center"
+        <motion.img
+          src="/assets/hero-eclipse-builder.jpg"
+          alt=""
+          loading="eager"
+          decoding="async"
+          animate={
+            reducedMotion
+              ? undefined
+              : {
+                  scale: [1, 1.03, 1],
+                }
+          }
+          transition={{
+            duration: 16,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          className="absolute inset-0 h-full w-full object-cover object-[66%_center] lg:object-[72%_center] will-change-transform"
           style={{
             filter: isDark
-              ? 'grayscale(1) contrast(1.06) brightness(0.95)'
-              : 'invert(1) grayscale(1) contrast(1.04) brightness(1.08)',
+              ? 'grayscale(1) contrast(1.06) brightness(0.98)'
+              : 'invert(1) grayscale(1) contrast(1.04) brightness(1.06)',
           }}
-        >
-          <source src={HERO_VIDEO_URL} type="video/mp4" />
-          <source src="/assets/theme-bg.mp4" type="video/mp4" />
-        </video>
+        />
 
-        {/* Smooth seamless edge feathering melting into the exact next-section tone */}
+        {/* Subtle luminous silver halo pulse + seamless bottom/left dissolve into Section 2 */}
         <div
           className="absolute inset-0"
           style={{
             background: isDark
               ? [
-                  'linear-gradient(to bottom, rgba(7,8,10,0.08) 0%, rgba(7,8,10,0) 62%, rgba(7,8,10,0.35) 75%, rgba(7,8,10,0.72) 86%, rgba(7,8,10,0.94) 94%, #07080A 100%)',
-                  'linear-gradient(to right, #07080A 0%, rgba(7,8,10,0.94) 11%, rgba(7,8,10,0.68) 28%, rgba(7,8,10,0.22) 48%, rgba(7,8,10,0) 65%, rgba(7,8,10,0.35) 100%)',
+                  'linear-gradient(to bottom, rgba(7,8,10,0.16) 0%, rgba(7,8,10,0) 58%, rgba(7,8,10,0.34) 74%, rgba(7,8,10,0.74) 86%, rgba(7,8,10,0.95) 94%, #07080A 100%)',
+                  'linear-gradient(to right, #07080A 0%, rgba(7,8,10,0.88) 18%, rgba(7,8,10,0.48) 36%, rgba(7,8,10,0) 56%, rgba(7,8,10,0.22) 100%)',
                 ].join(', ')
               : [
-                  'linear-gradient(to bottom, rgba(250,250,252,0.08) 0%, rgba(250,250,252,0) 62%, rgba(250,250,252,0.42) 76%, rgba(250,250,252,0.78) 87%, rgba(250,250,252,0.96) 94%, #FAFAFC 100%)',
-                  'linear-gradient(to right, #FAFAFC 0%, rgba(250,250,252,0.95) 12%, rgba(250,250,252,0.72) 30%, rgba(250,250,252,0.24) 48%, rgba(250,250,252,0) 65%, rgba(250,250,252,0.38) 100%)',
+                  'linear-gradient(to bottom, rgba(250,250,252,0.16) 0%, rgba(250,250,252,0) 58%, rgba(250,250,252,0.42) 75%, rgba(250,250,252,0.8) 87%, rgba(250,250,252,0.96) 94%, #FAFAFC 100%)',
+                  'linear-gradient(to right, #FAFAFC 0%, rgba(250,250,252,0.9) 18%, rgba(250,250,252,0.52) 36%, rgba(250,250,252,0) 56%, rgba(250,250,252,0.24) 100%)',
                 ].join(', '),
           }}
         />
