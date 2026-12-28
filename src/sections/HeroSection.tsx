@@ -27,21 +27,33 @@ export const HeroSection: React.FC = () => {
     <section
       ref={heroRef}
       id="hero"
-      className="relative z-[1] flex min-h-[100dvh] w-full flex-col justify-center overflow-hidden bg-[#FAFAFC] text-[#090A0B] transition-colors duration-300 dark:bg-[#07080A] dark:text-[#fafafa]"
+      className="relative z-[1] flex min-h-screen min-h-[100dvh] w-full flex-col justify-center overflow-hidden bg-[#FAFAFC] text-[#090A0B] transition-colors duration-300 dark:bg-[#07080A] dark:text-[#fafafa]"
       style={{ fontFamily: "'Manrope', 'Inter', system-ui, -apple-system, sans-serif" }}
     >
-      {/* Full-PC-viewport eclipse & seated builder lowered to fill the desktop frame cleanly */}
+      {/* Full-viewport monochrome eclipse & seated builder plate */}
       <motion.div
         aria-hidden="true"
         style={reducedMotion ? undefined : { y: plateY }}
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <img
+        <motion.img
           src="/assets/hero-eclipse-builder.jpg"
           alt=""
           loading="eager"
           decoding="async"
-          className="absolute inset-0 h-full w-full scale-[1.09] translate-y-[6%] object-cover object-[66%_22%] lg:scale-[1.12] lg:translate-y-[8%] lg:object-[70%_18%]"
+          animate={
+            reducedMotion
+              ? undefined
+              : {
+                  scale: [1, 1.03, 1],
+                }
+          }
+          transition={{
+            duration: 16,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          className="absolute inset-0 h-full w-full object-cover object-[66%_center] lg:object-[72%_center] will-change-transform"
           style={{
             filter: isDark
               ? 'grayscale(1) contrast(1.06) brightness(0.98)'
@@ -52,17 +64,17 @@ export const HeroSection: React.FC = () => {
         {/* Living twinkling starfield drifting smoothly behind the seated developer */}
         <HeroStarfieldCanvas />
 
-        {/* Soft left readability feather & seamless bottom dissolve into Page 2 */}
+        {/* Soft left readability feather & tight edge-only bottom dissolve (no black band when taskbar hides) */}
         <div
           className="absolute inset-0"
           style={{
             background: isDark
               ? [
-                  'linear-gradient(to bottom, rgba(7,8,10,0.14) 0%, rgba(7,8,10,0) 58%, rgba(7,8,10,0.34) 76%, rgba(7,8,10,0.78) 88%, #07080A 100%)',
+                  'linear-gradient(to bottom, rgba(7,8,10,0.12) 0%, rgba(7,8,10,0) 76%, rgba(7,8,10,0.28) 89%, rgba(7,8,10,0.72) 96%, #07080A 100%)',
                   'linear-gradient(to right, #07080A 0%, rgba(7,8,10,0.88) 18%, rgba(7,8,10,0.48) 36%, rgba(7,8,10,0) 56%, rgba(7,8,10,0.2) 100%)',
                 ].join(', ')
               : [
-                  'linear-gradient(to bottom, rgba(250,250,252,0.14) 0%, rgba(250,250,252,0) 58%, rgba(250,250,252,0.42) 76%, rgba(250,250,252,0.82) 88%, #FAFAFC 100%)',
+                  'linear-gradient(to bottom, rgba(250,250,252,0.12) 0%, rgba(250,250,252,0) 76%, rgba(250,250,252,0.34) 89%, rgba(250,250,252,0.76) 96%, #FAFAFC 100%)',
                   'linear-gradient(to right, #FAFAFC 0%, rgba(250,250,252,0.9) 18%, rgba(250,250,252,0.52) 36%, rgba(250,250,252,0) 56%, rgba(250,250,252,0.24) 100%)',
                 ].join(', '),
           }}

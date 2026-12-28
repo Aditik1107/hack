@@ -75,6 +75,10 @@ export const HeroStarfieldCanvas: React.FC = () => {
     };
 
     resize();
+    const ro = new ResizeObserver(resize);
+    if (canvas.parentElement) {
+      ro.observe(canvas.parentElement);
+    }
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
@@ -85,10 +89,10 @@ export const HeroStarfieldCanvas: React.FC = () => {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Soft exclusion center around the seated silhouette so stars drift cleanly behind him
-      const boyCenterX = width >= 1024 ? width * 0.665 : width * 0.62;
-      const boyCenterY = height * 0.72;
-      const boyRadiusX = width >= 1024 ? width * 0.075 : width * 0.13;
+      // Soft exclusion center around the seated silhouette (matching object-[66%_center] lg:object-[72%_center])
+      const boyCenterX = width >= 1024 ? width * 0.675 : width * 0.63;
+      const boyCenterY = height * 0.62;
+      const boyRadiusX = width >= 1024 ? width * 0.08 : width * 0.13;
       const boyRadiusY = height * 0.19;
 
       for (const s of stars) {
@@ -148,6 +152,7 @@ export const HeroStarfieldCanvas: React.FC = () => {
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      ro.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
     };

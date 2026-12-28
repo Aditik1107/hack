@@ -74,7 +74,7 @@ export const InteractiveStudioSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="studio-3d"
-      className="relative z-[1] -mt-12 bg-gradient-to-b from-[#FAFAFC] via-[#FAFAFC]/92 to-bg-secondary/45 pt-16 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/90 dark:to-bg-secondary/45"
+      className="relative z-[1] bg-gradient-to-b from-[#FAFAFC] via-[#FAFAFC]/92 to-bg-secondary/45 pt-14 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/90 dark:to-bg-secondary/45"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Clean Minimal Header + Candidate / Company Switch */}
