@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   Bug,
@@ -37,6 +37,22 @@ export const InteractiveStudioSection: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const reducedMotion = useReducedMotionPreference();
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Scroll-driven app appearance animation as user scrolls from Hero into Page 2
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 96%', 'start 22%'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 115,
+    damping: 24,
+    mass: 0.5,
+  });
+  const appScale = useTransform(smoothProgress, [0, 1], [0.89, 1]);
+  const appRotateX = useTransform(smoothProgress, [0, 1], [12, 0]);
+  const appY = useTransform(smoothProgress, [0, 1], [76, 0]);
+  const appOpacity = useTransform(smoothProgress, [0, 0.72, 1], [0.18, 0.92, 1]);
 
   const [mode, setMode] = useState<'candidate' | 'company'>('candidate');
 
@@ -79,13 +95,19 @@ export const InteractiveStudioSection: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="studio-3d"
       className="relative z-[1] -mt-12 bg-gradient-to-b from-[#FAFAFC] via-[#FAFAFC]/92 to-bg-secondary/45 pt-16 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/90 dark:to-bg-secondary/45"
     >
-
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Top Interactive Studio Header + Role Switcher */}
-        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+        {/* Top Interactive Studio Header + Role Switcher (animated rise on scroll) */}
+        <motion.div
+          initial={reducedMotion ? undefined : { opacity: 0, y: 28 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end"
+        >
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-700 dark:text-[#C8FF2E]">
               <span className="h-px w-6 bg-lime-600/60 dark:bg-[#C8FF2E]/60" aria-hidden="true" />
@@ -137,11 +159,43 @@ export const InteractiveStudioSection: React.FC = () => {
               <span>Company Mode</span>
             </button>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Main Split 3D + Playable Sandbox Frame */}
-        <div className="mt-10 overflow-hidden rounded-2xl border border-line-subtle/20 bg-bg-card/95 shadow-glass">
-          <div className="grid divide-y divide-line-subtle/15 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        {/* Main Split 3D + Playable Sandbox App Frame with scroll-linked 3D app emergence */}
+        <div className="mt-10" style={{ perspective: '1400px' }}>
+          <motion.div
+            style={
+              reducedMotion
+                ? undefined
+                : {
+                    scale: appScale,
+                    rotateX: appRotateX,
+                    y: appY,
+                    opacity: appOpacity,
+                    transformOrigin: '50% 0%',
+                  }
+            }
+            className="overflow-hidden rounded-2xl border border-line-subtle/20 bg-bg-card/95 shadow-glass will-change-transform"
+          >
+            {/* App Window Chrome Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle/15 bg-bg-secondary/90 px-4 py-2.5 sm:px-6">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-line-subtle/30" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-line-subtle/30" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
+                </div>
+                <span className="font-mono text-[11px] text-text-muted">
+                  meritiq.vercel.app / {mode === 'candidate' ? 'candidate-sandbox' : 'company-calibrator'}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-lime-700 dark:text-[#C8FF2E]">
+                <span className="h-1.5 w-1.5 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
+                Live Interactive App
+              </span>
+            </div>
+
+            <div className="grid divide-y divide-line-subtle/15 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
             {/* LEFT: Live Interactive Three.js 3D Hardware Artifact */}
             <div className="relative flex flex-col justify-between bg-bg-secondary/60 p-5 sm:p-6 lg:col-span-6">
               <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
@@ -485,6 +539,7 @@ export const InteractiveStudioSection: React.FC = () => {
               </AnimatePresence>
             </div>
           </div>
+          </motion.div>
         </div>
       </div>
     </section>

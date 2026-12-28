@@ -40,8 +40,8 @@ export const HeroSection: React.FC = () => {
           className="absolute inset-0 h-full w-full object-cover object-[66%_center] lg:object-[72%_center] will-change-transform"
           style={{
             filter: isDark
-              ? 'grayscale(1) contrast(1.06) brightness(0.98)'
-              : 'invert(1) grayscale(1) contrast(1.04) brightness(1.06)',
+              ? 'contrast(1.05) brightness(0.98)'
+              : 'invert(1) hue-rotate(180deg) contrast(1.04) brightness(1.05)',
           }}
         />
 
