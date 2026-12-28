@@ -12,6 +12,7 @@ node_modules
 dist
 dist-ssr
 *.local
+.vercel
 
 # Environment files
 .env
@@ -26,3 +27,6 @@ data/
 !.vscode/extensions.json
 .idea
 .DS_Store
+
+.vercel
+.env*
