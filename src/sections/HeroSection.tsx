@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 
@@ -67,6 +67,19 @@ export const HeroSection: React.FC = () => {
           </button>
         </motion.div>
       </div>
+
+      {/* Playful Bottom Cue into the Interactive 3D Studio */}
+      <button
+        type="button"
+        onClick={() => {
+          const el = document.getElementById('studio-3d');
+          el?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        }}
+        className="group absolute bottom-7 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-line-subtle/20 bg-bg-card/75 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-text-soft backdrop-blur-md transition hover:border-lime-600/60 hover:text-text-main dark:hover:border-[#C8FF2E]/60"
+      >
+        <span>Try Interactive 3D Studio</span>
+        <ArrowDown className="h-3.5 w-3.5 text-lime-700 transition-transform group-hover:translate-y-0.5 dark:text-[#C8FF2E]" />
+      </button>
     </section>
   );
 };

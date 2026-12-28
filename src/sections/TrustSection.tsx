@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { motion } from 'framer-motion';
 import { EyeOff, Lock, Scale, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { useTheme } from '@/context/ThemeContext';
 import { TRUST_PRINCIPLES } from '@/data/demoData';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 import { cn } from '@/utils/cn';
+
+const BlindVault3D = lazy(() =>
+  import('@/components/three/BlindVault3D').then((m) => ({ default: m.BlindVault3D }))
+);
 
 type ShieldStage = 'masked' | 'verified' | 'locked';
 
@@ -38,10 +43,11 @@ const PRINCIPLE_ICONS = [Scale, EyeOff, ShieldCheck, UserCheck];
 
 export const TrustSection: React.FC = () => {
   const reducedMotion = useReducedMotionPreference();
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [stage, setStage] = useState<ShieldStage>('masked');
 
   const currentStage = STAGE_CONTROLS.find((s) => s.id === stage) ?? STAGE_CONTROLS[0];
-  const StageIcon = currentStage.icon;
 
   return (
     <section id="trust" className="relative py-20 sm:py-24">
@@ -53,17 +59,23 @@ export const TrustSection: React.FC = () => {
         />
 
         <div className="mt-12 grid items-stretch gap-8 lg:grid-cols-12">
-          {/* Left: High-Contrast Interactive Stage Console */}
+          {/* Left: Interactive 3D Mechanical Privacy Vault Dial */}
           <div className="lg:col-span-5">
             <div className="flex h-full flex-col justify-between rounded-xl border border-line-subtle/20 bg-bg-card/95 p-5 shadow-glass">
-              <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-line-subtle/15 bg-bg-secondary px-6 py-10 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-lime-600/45 bg-bg-card dark:border-[#C8FF2E]/45">
-                  <StageIcon className="h-6 w-6 text-lime-700 dark:text-[#C8FF2E]" />
-                </div>
-                <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
+              <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-line-subtle/15 bg-bg-secondary px-4 pt-3 pb-6 text-center">
+                <Suspense
+                  fallback={
+                    <div className="flex h-[220px] items-center justify-center font-mono text-xs text-text-muted">
+                      Loading 3D Vault...
+                    </div>
+                  }
+                >
+                  <BlindVault3D stage={stage} isDark={isDark} />
+                </Suspense>
+                <p className="mt-1 font-mono text-xs font-semibold uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                   {currentStage.label}
                 </p>
-                <p className="mt-2 max-w-xs text-sm text-text-soft">{currentStage.caption}</p>
+                <p className="mt-1.5 max-w-xs text-sm text-text-soft">{currentStage.caption}</p>
               </div>
 
               <div className="mt-4 grid grid-cols-3 gap-2" role="tablist" aria-label="Blind hiring privacy stages">

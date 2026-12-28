@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ChapterScrollRail } from '@/components/ui/ChapterScrollRail';
 import { HeroSection } from '@/sections/HeroSection';
-import { PlatformPreviewSection } from '@/sections/PlatformPreviewSection';
-import { MeritNetworkSection } from '@/sections/MeritNetworkSection';
+import { InteractiveStudioSection } from '@/sections/InteractiveStudioSection';
+import { HorizontalWorkflowDeck } from '@/sections/HorizontalWorkflowDeck';
 import { HowItWorksSection } from '@/sections/HowItWorksSection';
 import { ApplicantSection } from '@/sections/ApplicantSection';
 import { CompanySection } from '@/sections/CompanySection';
@@ -29,9 +30,10 @@ export const Home: React.FC = () => {
 
   return (
     <>
+      <ChapterScrollRail />
       <HeroSection />
-      <PlatformPreviewSection />
-      <MeritNetworkSection />
+      <InteractiveStudioSection />
+      <HorizontalWorkflowDeck />
       <HowItWorksSection />
       <ApplicantSection />
       <CompanySection />
