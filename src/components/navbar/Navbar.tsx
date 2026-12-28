@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -36,6 +36,65 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeId, setActiveId] = useState('home');
+
+  const navContainerRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const scrollLockUntilRef = useRef<number>(0);
+  const pillReadyRef = useRef<boolean>(false);
+  const [pillStyle, setPillStyle] = useState<{
+    left: number;
+    width: number;
+    opacity: number;
+    animated: boolean;
+  }>({ left: 0, width: 0, opacity: 0, animated: false });
+
+  const syncPillPosition = useCallback(
+    (id: string, animate: boolean) => {
+      if (!id) {
+        pillReadyRef.current = false;
+        setPillStyle((prev) => ({ ...prev, opacity: 0, animated: false }));
+        return;
+      }
+      const btn = itemRefs.current[id];
+      if (!btn) {
+        pillReadyRef.current = false;
+        setPillStyle((prev) => ({ ...prev, opacity: 0, animated: false }));
+        return;
+      }
+      const nextLeft = btn.offsetLeft;
+      const nextWidth = btn.offsetWidth;
+      setPillStyle({
+        left: nextLeft,
+        width: nextWidth,
+        opacity: 1,
+        animated: animate && !reducedMotion,
+      });
+      pillReadyRef.current = true;
+    },
+    [reducedMotion]
+  );
+
+  useLayoutEffect(() => {
+    syncPillPosition(activeId, pillReadyRef.current);
+  }, [activeId, syncPillPosition]);
+
+  useEffect(() => {
+    const container = navContainerRef.current;
+    if (!container) return;
+
+    const handleResize = () => syncPillPosition(activeId, false);
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
+    window.addEventListener('resize', handleResize);
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(handleResize);
+    }
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [activeId, syncPillPosition]);
 
   const dashboardPath =
     role === 'company'
@@ -79,28 +138,55 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
       { sectionId: 'about', navId: 'about' },
     ];
 
+    const hashId = location.hash.replace(/^#/, '');
+    const hashMatch = hashId ? sectionMapping.find((s) => s.sectionId === hashId) : undefined;
+    if (hashMatch) {
+      scrollLockUntilRef.current = performance.now() + 850;
+      setActiveId(hashMatch.navId);
+    }
+
+    let rafId = 0;
     const handleScrollSpy = () => {
-      const scrollMarker = window.scrollY + 140;
-      let current = 'home';
-      for (const item of sectionMapping) {
-        const el = document.getElementById(item.sectionId);
-        if (el && el.offsetTop <= scrollMarker) {
-          current = item.navId;
+      if (performance.now() < scrollLockUntilRef.current) return;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (performance.now() < scrollLockUntilRef.current) return;
+        const scrollMarker = window.scrollY + 160;
+        let current = 'home';
+        for (const item of sectionMapping) {
+          const el = document.getElementById(item.sectionId);
+          if (el && el.offsetTop <= scrollMarker) {
+            current = item.navId;
+          }
         }
-      }
-      setActiveId(current);
+        setActiveId((prev) => (prev === current ? prev : current));
+      });
+    };
+
+    const releaseScrollLock = () => {
+      scrollLockUntilRef.current = 0;
     };
 
     handleScrollSpy();
     window.addEventListener('scroll', handleScrollSpy, { passive: true });
-    return () => window.removeEventListener('scroll', handleScrollSpy);
-  }, [location.pathname]);
+    window.addEventListener('wheel', releaseScrollLock, { passive: true });
+    window.addEventListener('touchstart', releaseScrollLock, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScrollSpy);
+      window.removeEventListener('wheel', releaseScrollLock);
+      window.removeEventListener('touchstart', releaseScrollLock);
+    };
+  }, [location.pathname, location.hash]);
 
   const handleNavClick = (item: NavItem) => {
     setMobileOpen(false);
+    setActiveId(item.id);
 
     if (item.id === 'home') {
       if (location.pathname === '/') {
+        scrollLockUntilRef.current = performance.now() + 950;
         window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
       } else {
         navigate('/');
@@ -111,8 +197,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
     if (location.pathname === '/' && item.sectionId) {
       const target = document.getElementById(item.sectionId);
       if (target) {
+        scrollLockUntilRef.current = performance.now() + 950;
         target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-        setActiveId(item.id);
         return;
       }
     }
@@ -131,8 +217,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
         <nav
           aria-label="Primary navigation"
           className={cn(
-            'glass-nav-bar relative z-10 flex w-full items-center justify-between rounded-full px-4 py-2.5 transition-all duration-300 sm:px-5',
-            scrolled ? 'scale-[0.99]' : 'scale-100'
+            'glass-nav-bar relative z-10 flex w-full items-center justify-between rounded-full px-4 py-2.5 transition-[box-shadow,border-color,background-color] duration-300 sm:px-5',
+            scrolled && 'shadow-glass'
           )}
         >
           <Link
@@ -144,35 +230,44 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
             <MeritIQLogo size="sm" />
           </Link>
 
-          {/* Center: Desktop glass links with bubble pill indicator */}
-          <div className="hidden items-center gap-1 lg:flex">
+          {/* Center: Desktop glass links with silky GPU-accelerated sliding bubble */}
+          <div
+            ref={navContainerRef}
+            className="relative hidden items-center gap-1 lg:flex"
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+                width: `${pillStyle.width}px`,
+                opacity: pillStyle.opacity,
+                transition: pillStyle.animated
+                  ? 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), width 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease'
+                  : 'opacity 220ms ease',
+              }}
+              className="pointer-events-none absolute inset-y-0 left-0 rounded-full border border-line-subtle/20 bg-line-subtle/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] will-change-[transform,width]"
+            >
+              <span className="absolute bottom-[3px] left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-lime-600 shadow-[0_0_8px_rgba(101,163,13,0.65)] dark:bg-[#C8FF2E] dark:shadow-[0_0_10px_#C8FF2E]" />
+            </span>
+
             {NAV_ITEMS.map((item) => {
               const isActive = activeId === item.id;
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    itemRefs.current[item.id] = el;
+                  }}
                   type="button"
                   onClick={() => handleNavClick(item)}
                   className={cn(
-                    'relative rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors',
+                    'relative z-10 whitespace-nowrap rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors duration-300',
                     isActive
                       ? 'text-text-main'
                       : 'text-text-muted hover:text-text-main'
                   )}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="navbar-active-bubble"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full border border-line-subtle/20 bg-line-subtle/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF2E] shadow-[0_0_8px_#C8FF2E]" />
-                    )}
-                    {item.label}
-                  </span>
+                  {item.label}
                 </button>
               );
             })}
