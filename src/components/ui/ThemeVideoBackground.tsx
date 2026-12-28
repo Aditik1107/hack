@@ -47,7 +47,7 @@ export const ThemeVideoBackground: React.FC = () => {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-bg-primary transition-colors duration-300"
     >
-      {/* Flowing silver-mesh background video graded to merge into the theme */}
+      {/* Heavily toned-down ambient motion layer so decorative waves never distract from data */}
       <video
         ref={videoRef}
         src={VIDEO_SRC}
@@ -58,43 +58,55 @@ export const ThemeVideoBackground: React.FC = () => {
         preload="auto"
         style={{
           filter: isDark
-            ? 'invert(1) grayscale(1) brightness(1.85) contrast(1.8)'
-            : 'grayscale(1) brightness(0.84) contrast(1.42)',
+            ? 'invert(1) grayscale(1) brightness(0.95) contrast(1.05)'
+            : 'grayscale(1) brightness(1.05) contrast(0.95)',
         }}
         className={
           isDark
-            ? 'h-full w-full scale-[1.03] object-cover opacity-[0.68]'
-            : 'h-full w-full scale-[1.03] object-cover opacity-[0.64]'
+            ? 'h-full w-full scale-[1.02] object-cover opacity-[0.07] blur-[1px]'
+            : 'h-full w-full scale-[1.02] object-cover opacity-[0.05] blur-[1px]'
         }
       />
 
-      {/* Monochrome depth glaze to keep typography legible while waves stay crisp */}
+      {/* Purposeful structural architectural gridlines */}
+      <div
+        className="absolute inset-0 bg-ambient-grid"
+        style={{
+          opacity: isDark ? 0.72 : 0.65,
+          maskImage:
+            'radial-gradient(ellipse 92% 76% at 50% 24%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 68%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 92% 76% at 50% 24%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 68%, transparent 100%)',
+        }}
+      />
+
+      {/* Crisp vertical framing guide rails aligned to the main 7xl container */}
+      <div className="mx-auto hidden h-full max-w-7xl border-x border-line-subtle/[0.07] lg:block">
+        <div className="grid h-full grid-cols-4 divide-x divide-line-subtle/[0.04]">
+          <div />
+          <div />
+          <div />
+          <div />
+        </div>
+      </div>
+
+      {/* Calm tonal depth glaze to anchor tables and evaluation cards */}
       <div
         className="absolute inset-0 transition-opacity duration-300"
         style={{
           background: isDark
-            ? 'linear-gradient(180deg, rgba(7,8,10,0.3) 0%, rgba(7,8,10,0.05) 28%, rgba(7,8,10,0.16) 52%, rgba(7,8,10,0.06) 76%, rgba(7,8,10,0.38) 100%)'
-            : 'linear-gradient(180deg, rgba(250,250,252,0.28) 0%, rgba(250,250,252,0.08) 22%, rgba(250,250,252,0.52) 50%, rgba(250,250,252,0.08) 78%, rgba(250,250,252,0.3) 100%)',
+            ? 'linear-gradient(180deg, rgba(7,8,10,0.45) 0%, rgba(7,8,10,0.18) 38%, rgba(7,8,10,0.52) 100%)'
+            : 'linear-gradient(180deg, rgba(250,250,252,0.42) 0%, rgba(250,250,252,0.18) 42%, rgba(241,243,247,0.48) 100%)',
         }}
       />
 
-      {/* Subtle corner vignette */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: isDark
-            ? 'radial-gradient(ellipse 88% 78% at 50% 48%, transparent 35%, rgba(7,8,10,0.48) 100%)'
-            : 'radial-gradient(ellipse 90% 80% at 50% 48%, transparent 45%, rgba(241,243,246,0.45) 100%)',
-        }}
-      />
-
-      {/* Subtle atmospheric accent glaze (obsidian-lime in dark; crisp pure silver-white airiness in light) */}
+      {/* Subtle restrained top accent glow in dark mode */}
       {isDark && (
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 50% 36% at 50% 56%, rgba(200,255,46,0.09) 0%, rgba(200,255,46,0.02) 48%, transparent 76%), radial-gradient(ellipse 42% 24% at 50% 6%, rgba(200,255,46,0.05) 0%, transparent 72%)',
+              'radial-gradient(ellipse 46% 24% at 50% 0%, rgba(200,255,46,0.06) 0%, transparent 72%)',
           }}
         />
       )}

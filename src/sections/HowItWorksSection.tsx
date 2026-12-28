@@ -55,10 +55,10 @@ export const HowItWorksSection: React.FC = () => {
                     onClick={() => setActiveStep(idx)}
                     aria-label={`Select Step ${item.step}: ${item.title}`}
                     className={cn(
-                      'mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border font-mono text-sm font-bold transition-all md:absolute md:left-0 md:top-5 md:mb-0 lg:left-1/2 lg:-translate-x-1/2',
+                      'mb-3 flex h-11 w-11 items-center justify-center rounded-xl border bg-bg-card font-mono text-sm font-bold transition-colors md:absolute md:left-0 md:top-5 md:mb-0 lg:left-1/2 lg:-translate-x-1/2',
                       isActive
-                        ? 'scale-110 border-[#C8FF2E] bg-[#C8FF2E] text-[#090A0B] shadow-glow-lime'
-                        : 'border-line-subtle/15 bg-bg-card text-text-muted hover:border-line-subtle/40 hover:text-text-main'
+                        ? 'border-lime-600/80 text-lime-700 ring-2 ring-lime-600/20 dark:border-[#C8FF2E]/80 dark:text-[#C8FF2E] dark:ring-[#C8FF2E]/20'
+                        : 'border-line-subtle/20 text-text-soft hover:border-line-subtle/45 hover:text-text-main'
                     )}
                   >
                     {item.step}
@@ -75,28 +75,28 @@ export const HowItWorksSection: React.FC = () => {
                       }
                     }}
                     className={cn(
-                      'cursor-pointer rounded-3xl p-6 transition-all duration-300',
+                      'cursor-pointer rounded-xl border bg-bg-card/90 p-5 transition-colors duration-200 sm:p-6',
                       isLeft ? 'lg:col-start-1 lg:mr-6' : 'lg:col-start-2 lg:ml-6',
                       isActive
-                        ? 'glass-panel gradient-border-box shadow-glow-silver'
-                        : 'glass-panel-hover'
+                        ? 'border-line-subtle/30 border-l-2 border-l-lime-600 dark:border-l-[#C8FF2E]'
+                        : 'border-line-subtle/15 hover:border-line-subtle/30'
                     )}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-line-subtle/15 bg-bg-inset text-text-main">
-                          <Icon className="h-5 w-5" />
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-subtle/15 bg-bg-inset text-text-main">
+                          <Icon className="h-4 w-4" />
                         </span>
                         <div>
-                          <p className="font-mono text-xs text-lime-700 dark:text-[#C8FF2E]">
+                          <p className="font-mono text-[11px] uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                             Step {item.step}
                           </p>
-                          <h3 className="font-display text-xl font-bold text-text-main">
+                          <h3 className="font-display text-lg font-bold text-text-main sm:text-xl">
                             {item.title}
                           </h3>
                         </div>
                       </div>
-                      <span className="rounded-full border border-line-subtle/15 bg-bg-inset px-3 py-1 text-xs font-medium text-text-soft">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-muted">
                         {item.tag}
                       </span>
                     </div>

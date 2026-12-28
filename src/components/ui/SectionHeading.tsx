@@ -34,14 +34,17 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
     >
       <div
         className={cn(
-          'inline-flex items-center gap-2 rounded-full border border-line-subtle/15 bg-bg-card/80 px-3.5 py-1 text-xs font-medium tracking-wide text-text-soft',
-          align === 'center' ? 'mx-auto' : ''
+          'flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-700 dark:text-[#C8FF2E]',
+          align === 'center' ? 'justify-center' : 'justify-start'
         )}
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF2E] shadow-[0_0_8px_#C8FF2E]" />
+        <span className="h-px w-6 bg-lime-600/55 dark:bg-[#C8FF2E]/55" aria-hidden="true" />
         <span>{eyebrow}</span>
+        {align === 'center' && (
+          <span className="h-px w-6 bg-lime-600/55 dark:bg-[#C8FF2E]/55" aria-hidden="true" />
+        )}
       </div>
-      <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl lg:text-5xl">
+      <h2 className="mt-3.5 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl lg:text-5xl">
         {title}
       </h2>
       {subtitle && (

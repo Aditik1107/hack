@@ -21,10 +21,10 @@ type ApplicantTab = 'Profile' | 'Assignments' | 'Verification' | 'Results';
 const TABS: ApplicantTab[] = ['Profile', 'Assignments', 'Verification', 'Results'];
 
 const HIGHLIGHTS = [
-  'Anonymous candidate ID',
-  'Skill-based profile',
-  'Real-world assignments',
-  'Fair, evidence-based review',
+  'Campaign-scoped anonymous ID (MI-XXXXXXXX)',
+  '100-point rubric practical project submissions',
+  '6-format verification quizzes (Bug Spotter, Code Trace & Trade-Off Matrix)',
+  'Timed coding challenges unlocked after blind Stage 2 review',
 ];
 
 export const ApplicantSection: React.FC = () => {
@@ -42,15 +42,16 @@ export const ApplicantSection: React.FC = () => {
           transition={{ duration: 0.5 }}
           className="lg:col-span-5"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-line-subtle/15 bg-bg-card px-3.5 py-1 text-xs font-medium text-text-soft">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF2E]" />
-            For Applicants
-          </span>
-          <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
+          <p className="inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-700 dark:text-[#C8FF2E]">
+            <span className="h-px w-6 bg-lime-600/55 dark:bg-[#C8FF2E]/55" aria-hidden="true" />
+            <span>For Applicants</span>
+          </p>
+          <h2 className="mt-3.5 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
             Let Your Skills Speak First.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-text-muted">
-            Stand out through real work, not college labels.
+            Prove ability through real assignments, interactive code diagnostics, and timed coding
+            tests before your college name ever appears.
           </p>
 
           <ul className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -81,16 +82,20 @@ export const ApplicantSection: React.FC = () => {
           transition={{ duration: 0.55 }}
           className="lg:col-span-7"
         >
-          <div className="glass-panel gradient-border-box overflow-hidden rounded-3xl p-5 shadow-glass sm:p-7">
+          <div className="overflow-hidden rounded-2xl border border-line-subtle/20 bg-bg-card/95 shadow-glass">
+            {/* Compact App Header Strip */}
+            <div className="flex items-center justify-between border-b border-line-subtle/15 bg-bg-secondary/80 px-5 py-2.5 font-mono text-[11px] text-text-muted">
+              <span>Candidate Workspace • {APPLICANT_DEMO.candidateId}</span>
+              <span className="text-lime-700 dark:text-[#C8FF2E]">{APPLICANT_DEMO.status}</span>
+            </div>
+
+            <div className="p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle/10 pb-5">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-line-subtle/15 bg-bg-inset px-2.5 py-1 font-mono text-xs font-semibold text-text-main">
                     <EyeOff className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                     {APPLICANT_DEMO.candidateId}
-                  </span>
-                  <span className="rounded-full border border-line-subtle/15 bg-line-subtle/10 px-2.5 py-0.5 text-xs font-medium text-text-soft">
-                    {APPLICANT_DEMO.status}
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-text-muted">
@@ -99,14 +104,14 @@ export const ApplicantSection: React.FC = () => {
               </div>
 
               <div className="flex gap-4">
-                <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset px-3.5 py-2 text-right">
-                  <p className="text-[11px] text-text-muted">Assignment</p>
+                <div className="rounded-lg border border-line-subtle/15 bg-bg-inset px-3.5 py-2 text-right">
+                  <p className="text-[11px] text-text-muted">Rubric Score</p>
                   <p className="font-mono text-lg font-bold text-text-main">
                     <AnimatedCounter value={APPLICANT_DEMO.assignmentScore} suffix="/100" />
                   </p>
                 </div>
-                <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset px-3.5 py-2 text-right">
-                  <p className="text-[11px] text-text-muted">Verification</p>
+                <div className="rounded-lg border border-line-subtle/15 bg-bg-inset px-3.5 py-2 text-right">
+                  <p className="text-[11px] text-text-muted">Quiz Signal</p>
                   <p className="font-mono text-lg font-bold text-lime-700 dark:text-[#C8FF2E]">
                     <AnimatedCounter value={APPLICANT_DEMO.verificationScore} suffix="/100" />
                   </p>
@@ -117,7 +122,7 @@ export const ApplicantSection: React.FC = () => {
             <div
               role="tablist"
               aria-label="Applicant dashboard preview tabs"
-              className="mt-5 flex flex-wrap gap-2 rounded-2xl border border-line-subtle/10 bg-bg-inset p-1.5"
+              className="mt-5 flex flex-wrap gap-1 border-b border-line-subtle/15"
             >
               {TABS.map((tab) => {
                 const selected = activeTab === tab;
@@ -129,10 +134,10 @@ export const ApplicantSection: React.FC = () => {
                     type="button"
                     onClick={() => setActiveTab(tab)}
                     className={cn(
-                      'flex-1 rounded-xl px-3 py-2 text-xs font-semibold transition sm:text-sm',
+                      'relative -mb-px border-b-2 px-3.5 py-2.5 text-xs font-semibold transition sm:text-sm',
                       selected
-                        ? 'bg-zinc-950 text-white dark:bg-[#C8FF2E] dark:text-[#090A0B]'
-                        : 'text-text-muted hover:bg-line-subtle/5 hover:text-text-main'
+                        ? 'border-lime-600 text-text-main dark:border-[#C8FF2E] dark:text-[#C8FF2E]'
+                        : 'border-transparent text-text-muted hover:border-line-subtle/30 hover:text-text-main'
                     )}
                   >
                     {tab}
@@ -291,6 +296,7 @@ export const ApplicantSection: React.FC = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
+            </div>
             </div>
           </div>
         </motion.div>

@@ -29,8 +29,9 @@ export const MeritNetworkSection: React.FC = () => {
           subtitle="Four stages turn practical work into fair shortlists."
         />
 
-        <div className="mt-12 grid items-start gap-6 lg:grid-cols-12">
-          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-6">
+        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-12">
+          {/* Left: Structured 4-Stage Index Ledger (varied from floating rounded cards) */}
+          <div className="overflow-hidden rounded-xl border border-line-subtle/20 bg-bg-card/90 divide-y divide-line-subtle/15 lg:col-span-5">
             {ECOSYSTEM_NODES.map((node) => {
               const Icon = NODE_ICONS[node.id];
               const isSelected = selectedNodeId === node.id;
@@ -41,35 +42,52 @@ export const MeritNetworkSection: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedNodeId(node.id)}
                   className={cn(
-                    'group flex flex-col items-start rounded-2xl border p-5 text-left transition-all duration-200',
+                    'group relative flex w-full items-center gap-4 px-5 py-4 text-left transition-colors duration-200',
                     isSelected
-                      ? 'border-[#C8FF2E]/55 bg-bg-card shadow-glow-lime'
-                      : 'border-line-subtle/12 bg-bg-card/60 hover:border-line-subtle/30'
+                      ? 'bg-lime-500/[0.08] dark:bg-[#C8FF2E]/[0.07]'
+                      : 'hover:bg-bg-inset/80'
                   )}
                 >
-                  <div className="flex w-full items-center justify-between">
-                    <span
-                      className={cn(
-                        'flex h-10 w-10 items-center justify-center rounded-xl border',
-                        isSelected
-                          ? 'border-[#C8FF2E]/45 bg-[#C8FF2E]/15 text-lime-700 dark:text-[#C8FF2E]'
-                          : 'border-line-subtle/15 bg-bg-inset text-text-soft'
-                      )}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="font-mono text-[11px] text-text-muted">{node.step}</span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute inset-y-0 left-0 w-[3px] transition-colors',
+                      isSelected ? 'bg-lime-600 dark:bg-[#C8FF2E]' : 'bg-transparent'
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors',
+                      isSelected
+                        ? 'border-lime-600/50 bg-lime-500/15 text-lime-700 dark:border-[#C8FF2E]/50 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
+                        : 'border-line-subtle/20 bg-bg-inset text-text-soft group-hover:text-text-main'
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate font-display text-sm font-bold text-text-main sm:text-base">
+                        {node.label}
+                      </p>
+                      <span
+                        className={cn(
+                          'shrink-0 font-mono text-[11px] font-medium',
+                          isSelected ? 'text-lime-700 dark:text-[#C8FF2E]' : 'text-text-muted'
+                        )}
+                      >
+                        {node.step}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-text-muted">{node.shortTitle}</p>
                   </div>
-                  <p className="mt-4 font-display text-base font-bold text-text-main">
-                    {node.label}
-                  </p>
-                  <p className="mt-1 text-xs text-text-muted">{node.shortTitle}</p>
                 </button>
               );
             })}
           </div>
 
-          <div className="lg:col-span-6">
+          {/* Right: Editorial Specification Sheet */}
+          <div className="lg:col-span-7">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeNode.id}
@@ -77,31 +95,36 @@ export const MeritNetworkSection: React.FC = () => {
                 animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
                 exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="glass-panel gradient-border-box rounded-3xl p-6 shadow-glass sm:p-8"
+                className="flex h-full flex-col justify-between rounded-xl border border-line-subtle/20 border-t-2 border-t-lime-600 bg-bg-card/95 p-6 shadow-glass sm:p-8 dark:border-t-[#C8FF2E]"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line-subtle/15 bg-bg-inset px-3 py-1 text-xs font-semibold text-text-main">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF2E]" />
-                    {activeNode.label}
-                  </span>
-                  <span className="font-mono text-xs text-text-muted">{activeNode.step}</span>
+                <div>
+                  <div className="flex items-center justify-between gap-3 border-b border-line-subtle/15 pb-4">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-lime-700 dark:text-[#C8FF2E]">
+                      {activeNode.step} — {activeNode.label}
+                    </span>
+                    <span className="font-mono text-[11px] text-text-muted">
+                      Stage Spec
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 font-display text-2xl font-bold text-text-main">
+                    {activeNode.shortTitle}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-text-soft sm:text-base">
+                    {activeNode.summary}
+                  </p>
                 </div>
 
-                <h3 className="mt-4 font-display text-2xl font-bold text-text-main">
-                  {activeNode.shortTitle}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-text-soft sm:text-base">
-                  {activeNode.summary}
-                </p>
-
-                <div className="mt-6 grid grid-cols-2 gap-3">
-                  {activeNode.metrics.map((m) => (
+                <div className="mt-8 grid grid-cols-2 divide-x divide-line-subtle/15 border-t border-line-subtle/15 pt-5">
+                  {activeNode.metrics.map((m, idx) => (
                     <div
                       key={m.label}
-                      className="rounded-xl border border-line-subtle/10 bg-bg-inset px-4 py-3"
+                      className={idx === 0 ? 'pr-4' : 'pl-5'}
                     >
-                      <p className="text-xs text-text-muted">{m.label}</p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-lime-700 dark:text-[#C8FF2E]">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
+                        {m.label}
+                      </p>
+                      <p className="mt-1 font-mono text-sm font-semibold text-text-main">
                         {m.value}
                       </p>
                     </div>

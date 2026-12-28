@@ -21,11 +21,11 @@ import { cn } from '@/utils/cn';
 type SortField = 'rank' | 'assignment' | 'verification' | 'overall';
 
 const COMPANY_CAPABILITIES = [
-  'Publish skill-based campaigns',
-  'Assign practical tasks',
-  'Verify skills with AI follow-ups',
-  'Compare anonymous rankings',
-  'Reveal identity after shortlist lock',
+  'Author custom tasks or generate MeritIQ assignments & coding OAs',
+  'Grade deliverables on weighted 100-point technical rubrics',
+  'Extract 6-dimension skill signals beyond plain MCQs',
+  'Unlock Stage 3 timed coding OAs per blind candidate',
+  'Inspect SHA-256 proctoring logs & reveal identities after lock',
 ];
 
 export const CompanySection: React.FC = () => {
@@ -106,13 +106,13 @@ export const CompanySection: React.FC = () => {
           transition={{ duration: 0.55 }}
           className="order-2 lg:order-1 lg:col-span-7"
         >
-          <div className="glass-panel gradient-border-box overflow-hidden rounded-3xl p-5 shadow-glass sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle/10 pb-5">
+          <div className="overflow-hidden rounded-xl border border-line-subtle/20 bg-bg-card/95 shadow-glass">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle/15 bg-bg-secondary/70 px-5 py-4 sm:px-6">
               <div>
-                <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
-                  Demo Campaign
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-lime-700 dark:text-[#C8FF2E]">
+                  Recruiter Ranking Console • Demo
                 </p>
-                <h3 className="mt-1 font-display text-xl font-bold text-text-main">
+                <h3 className="mt-1 font-display text-lg font-bold text-text-main sm:text-xl">
                   Junior Data Analyst
                 </h3>
               </div>
@@ -121,10 +121,10 @@ export const CompanySection: React.FC = () => {
                 type="button"
                 onClick={handleToggleLock}
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition',
+                  'inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition',
                   shortlistLocked
                     ? 'border-[#C8FF2E]/60 bg-[#C8FF2E] text-[#090A0B]'
-                    : 'border-line-subtle/20 bg-bg-inset text-text-main hover:border-[#C8FF2E]/60'
+                    : 'border-line-subtle/25 bg-bg-card text-text-main hover:border-[#C8FF2E]/60'
                 )}
               >
                 {shortlistLocked ? (
@@ -141,34 +141,43 @@ export const CompanySection: React.FC = () => {
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset p-3">
-                <p className="text-[11px] text-text-muted">Applicants</p>
+            <div className="grid grid-cols-2 divide-x divide-y divide-line-subtle/15 border-b border-line-subtle/15 sm:grid-cols-4 sm:divide-y-0">
+              <div className="px-4 py-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
+                  Applicants
+                </p>
                 <p className="mt-1 font-mono text-lg font-bold text-text-main">
                   <AnimatedCounter value={148} />
                 </p>
               </div>
-              <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset p-3">
-                <p className="text-[11px] text-text-muted">Submitted</p>
+              <div className="px-4 py-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
+                  Rubric Graded
+                </p>
                 <p className="mt-1 font-mono text-lg font-bold text-text-soft">
                   <AnimatedCounter value={96} />
                 </p>
               </div>
-              <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset p-3">
-                <p className="text-[11px] text-text-muted">Verified</p>
+              <div className="px-4 py-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
+                  Quiz Verified
+                </p>
                 <p className="mt-1 font-mono text-lg font-bold text-lime-700 dark:text-[#C8FF2E]">
                   <AnimatedCounter value={72} />
                 </p>
               </div>
-              <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset p-3">
-                <p className="text-[11px] text-text-muted">Shortlist Limit</p>
+              <div className="px-4 py-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
+                  Shortlist Cap
+                </p>
                 <p className="mt-1 font-mono text-lg font-bold text-text-main">
                   {shortlistedCount} / 25
                 </p>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-text-muted">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-text-soft" />
                 <span>Min Score:</span>
@@ -318,6 +327,7 @@ export const CompanySection: React.FC = () => {
                 </p>
               </div>
             )}
+            </div>
           </div>
         </motion.div>
 
@@ -328,11 +338,11 @@ export const CompanySection: React.FC = () => {
           transition={{ duration: 0.5 }}
           className="order-1 lg:order-2 lg:col-span-5"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-line-subtle/15 bg-bg-card px-3.5 py-1 text-xs font-medium text-text-soft">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF2E]" />
-            For Companies
-          </span>
-          <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
+          <p className="inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-700 dark:text-[#C8FF2E]">
+            <span className="h-px w-6 bg-lime-600/55 dark:bg-[#C8FF2E]/55" aria-hidden="true" />
+            <span>For Companies</span>
+          </p>
+          <h2 className="mt-3.5 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
             Hire on Proof, Not Labels.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-text-muted">
