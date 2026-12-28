@@ -28,6 +28,7 @@ const ApplicantOnboarding = lazy(() =>
   import('@/pages/ApplicantOnboarding').then((m) => ({ default: m.ApplicantOnboarding }))
 );
 const AssignmentWorkspacePage = lazy(() => import('@/pages/AssignmentWorkspacePage'));
+const SecureAssessmentPage = lazy(() => import('@/pages/SecureAssessmentPage'));
 const ApplicantResultPage = lazy(() => import('@/pages/ApplicantResultPage'));
 const CompanyDashboard = lazy(() =>
   import('@/pages/CompanyDashboard').then((m) => ({ default: m.CompanyDashboard }))
@@ -199,6 +200,16 @@ const AppRoutes: React.FC = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/applicant/assessments/:applicationId/:stageSlug"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRole="applicant" requireOnboarding>
+                  <SecureAssessmentPage />
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
           {/* Week 2 Protected Company Routes */}
           <Route
@@ -247,6 +258,16 @@ const AppRoutes: React.FC = () => {
               <ProtectedRoute>
                 <RoleGuard allowedRole="company" requireOnboarding>
                   <CompanyDashboard initialTab="evaluations" />
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/company/assessments"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRole="company" requireOnboarding>
+                  <CompanyDashboard initialTab="assessments" />
                 </RoleGuard>
               </ProtectedRoute>
             }

@@ -1,5 +1,6 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { AuthServiceResponse } from '../types/auth';
+import type { CampaignOAConfig } from '../types/assessment';
 import type {
   CampaignAssignment,
   CampaignDraftInput,
@@ -168,7 +169,7 @@ export async function fetchCompanyCampaigns(
 
   const campaignIds = typedCampaigns.map((c) => c.id);
 
-  const [skillsRes, assignmentsRes, criteriaRes] = await Promise.all([
+  const [skillsRes, assignmentsRes, criteriaRes, oaRes] = await Promise.all([
     supabase
       .from('campaign_skills')
       .select('*')
@@ -176,6 +177,7 @@ export async function fetchCompanyCampaigns(
       .order('created_at', { ascending: true }),
     supabase.from('campaign_assignments').select('*').in('campaign_id', campaignIds),
     supabase.from('campaign_evaluation_criteria').select('*').in('campaign_id', campaignIds),
+    supabase.from('campaign_oa_configs').select('*').in('campaign_id', campaignIds),
   ]);
 
   if (skillsRes.error || assignmentsRes.error || criteriaRes.error) {
@@ -192,12 +194,14 @@ export async function fetchCompanyCampaigns(
   const allSkills = (skillsRes.data ?? []) as CampaignSkill[];
   const allAssignments = (assignmentsRes.data ?? []) as CampaignAssignment[];
   const allCriteria = (criteriaRes.data ?? []) as CampaignEvaluationCriteria[];
+  const allOAs = (!oaRes.error && oaRes.data ? oaRes.data : []) as CampaignOAConfig[];
 
   const bundles: CompanyCampaignBundle[] = typedCampaigns.map((campaign) => ({
     campaign,
     skills: allSkills.filter((s) => s.campaign_id === campaign.id),
     assignment: allAssignments.find((a) => a.campaign_id === campaign.id) ?? null,
     evaluationCriteria: allCriteria.find((e) => e.campaign_id === campaign.id) ?? null,
+    oaConfig: allOAs.find((o) => o.campaign_id === campaign.id) ?? null,
   }));
 
   return { ok: true, message: 'Campaigns loaded.', data: bundles };
@@ -224,7 +228,7 @@ export async function fetchCampaignById(
     };
   }
 
-  const [skillsRes, assignmentRes, criteriaRes] = await Promise.all([
+  const [skillsRes, assignmentRes, criteriaRes, oaRes] = await Promise.all([
     supabase
       .from('campaign_skills')
       .select('*')
@@ -236,6 +240,7 @@ export async function fetchCampaignById(
       .select('*')
       .eq('campaign_id', campaignId)
       .maybeSingle(),
+    supabase.from('campaign_oa_configs').select('*').eq('campaign_id', campaignId).maybeSingle(),
   ]);
 
   if (skillsRes.error || assignmentRes.error || criteriaRes.error) {
@@ -257,6 +262,7 @@ export async function fetchCampaignById(
       skills: (skillsRes.data ?? []) as CampaignSkill[],
       assignment: (assignmentRes.data as CampaignAssignment | null) ?? null,
       evaluationCriteria: (criteriaRes.data as CampaignEvaluationCriteria | null) ?? null,
+      oaConfig: (!oaRes.error ? (oaRes.data as CampaignOAConfig | null) : null) ?? null,
     },
   };
 }
@@ -365,6 +371,7 @@ export async function saveCampaign(
   // Upsert practical assignment
   const assignmentPayload = {
     campaign_id: savedCampaignId,
+    assignment_source: input.assignment_source ?? 'company_provided',
     assignment_title: input.assignment_title.trim(),
     instructions: input.instructions.trim(),
     submission_deadline: input.submission_deadline?.trim()

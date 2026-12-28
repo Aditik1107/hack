@@ -76,6 +76,7 @@ export const campaignStep3Schema = z.object({
 });
 
 export const campaignStep4Schema = z.object({
+  assignment_source: z.enum(['company_provided', 'meritiq_generated']).default('company_provided'),
   assignment_title: z
     .string()
     .trim()

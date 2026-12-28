@@ -6,7 +6,6 @@ import {
   Loader2,
   Save,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { EmptyState } from '@/components/dashboard/EmptyState';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -77,7 +76,6 @@ export function ApplicantShortlistedSection({
   if (updates.length === 0) {
     return (
       <EmptyState
-        icon={<Sparkles className="h-7 w-7" />}
         badge="0 Shortlisted Selections Yet"
         title="No Shortlist Updates Yet"
         description="Shortlisted roles and interview availability options will appear here."

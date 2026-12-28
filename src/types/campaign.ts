@@ -1,3 +1,5 @@
+import type { CampaignOAConfig, ContentAuthoringSource } from './assessment';
+
 export type CampaignStatus = 'draft' | 'published' | 'closed';
 
 export type JobType = 'Full-time' | 'Internship' | 'Part-time';
@@ -51,6 +53,7 @@ export interface CampaignSkill {
 export interface CampaignAssignment {
   id: string;
   campaign_id: string;
+  assignment_source?: ContentAuthoringSource;
   assignment_title: string;
   instructions: string;
   submission_deadline: string | null;
@@ -80,6 +83,7 @@ export interface CompanyCampaignBundle {
   skills: CampaignSkill[];
   assignment: CampaignAssignment | null;
   evaluationCriteria: CampaignEvaluationCriteria | null;
+  oaConfig?: CampaignOAConfig | null;
 }
 
 export interface PublishedOpportunity {
@@ -121,6 +125,7 @@ export interface CampaignDraftInput {
   submission_format: string;
   internal_reviewer_notes: string;
   // Step 4: Practical Assignment
+  assignment_source: ContentAuthoringSource;
   assignment_title: string;
   instructions: string;
   submission_deadline: string | null;

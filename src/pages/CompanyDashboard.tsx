@@ -19,6 +19,7 @@ import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { CompanyProfileForm } from '@/components/company/CompanyProfileForm';
 import { CompanyCampaignList } from '@/components/campaigns/CompanyCampaignList';
 import { CompanyApplicationsReview } from '@/components/applications/CompanyApplicationsReview';
+import { CompanyAssessmentsReview } from '@/components/assessments/CompanyAssessmentsReview';
 import { CompanyEvaluationWorkspace } from '@/components/evaluations/CompanyEvaluationWorkspace';
 import { CompanyRankingDashboard } from '@/components/rankings/CompanyRankingDashboard';
 import { BlindShortlistWorkspace } from '@/components/shortlist/BlindShortlistWorkspace';
@@ -56,6 +57,7 @@ const ROUTE_BY_TAB: Partial<Record<CompanySectionTab, string>> = {
   overview: '/company/dashboard',
   profile: '/company/profile',
   campaigns: '/company/campaigns',
+  assessments: '/company/assessments',
   evaluations: '/company/evaluations',
   rankings: '/company/rankings',
   shortlist: '/company/shortlist',
@@ -502,6 +504,18 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                       handleSelectTab('evaluations');
                     }}
                   />
+                </motion.div>
+              )}
+
+              {activeTab === 'assessments' && (
+                <motion.div
+                  key="c-assessments"
+                  initial={reducedMotion ? undefined : { opacity: 0, y: 8 }}
+                  animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+                  exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <CompanyAssessmentsReview />
                 </motion.div>
               )}
 

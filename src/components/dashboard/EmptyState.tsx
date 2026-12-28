@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 
 interface EmptyStateProps {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   title: string;
   description: string;
   badge?: string;
@@ -26,11 +26,15 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       transition={{ duration: 0.3 }}
       className="glass-panel gradient-border-box flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center shadow-glass"
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7C5CFF]/15 text-sky-600 dark:text-[#00D4FF] ring-1 ring-[#7C5CFF]/30">
-        {icon}
-      </div>
+      {icon && (
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7C5CFF]/15 text-sky-600 dark:text-[#00D4FF] ring-1 ring-[#7C5CFF]/30">
+          {icon}
+        </div>
+      )}
       {badge && (
-        <span className="mt-4 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-medium text-emerald-700 dark:border-[#A8FFCB]/30 dark:bg-[#A8FFCB]/10 dark:text-[#A8FFCB]">
+        <span
+          className={`${icon ? 'mt-4' : ''} rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-medium text-emerald-700 dark:border-[#A8FFCB]/30 dark:bg-[#A8FFCB]/10 dark:text-[#A8FFCB]`}
+        >
           {badge}
         </span>
       )}

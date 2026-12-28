@@ -191,7 +191,7 @@ export function CompanyCampaignList({
         />
       ) : (
         <div className="space-y-4">
-          {filtered.map(({ campaign, skills, assignment }) => {
+          {filtered.map(({ campaign, skills, assignment, oaConfig }) => {
             const reqSkills = skills.filter((s) => s.skill_category === 'required_technical');
             const isBusy = busyId === campaign.id;
 
@@ -324,13 +324,25 @@ export function CompanyCampaignList({
                   </div>
                 )}
 
-                {assignment?.assignment_title && (
-                  <p className="mt-3 border-t border-line-subtle/10 pt-2.5 text-xs text-text-muted">
-                    Practical Assignment:{' '}
-                    <span className="font-semibold text-text-main">
-                      {assignment.assignment_title}
-                    </span>
-                  </p>
+                {(assignment?.assignment_title || oaConfig) && (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-subtle/10 pt-2.5 text-xs text-text-muted">
+                    {assignment?.assignment_title && (
+                      <span>
+                        Assignment ({assignment.assignment_source === 'meritiq_generated' ? 'MeritIQ' : 'Company'}):{' '}
+                        <span className="font-semibold text-text-main">
+                          {assignment.assignment_title}
+                        </span>
+                      </span>
+                    )}
+                    {oaConfig?.enabled && (
+                      <span>
+                        Coding / OA ({oaConfig.oa_source === 'meritiq_generated' ? 'MeritIQ' : 'Company'}):{' '}
+                        <span className="font-semibold text-text-main">
+                          {oaConfig.oa_mode.toUpperCase()} • {oaConfig.duration_minutes}m • {oaConfig.proctoring_level}
+                        </span>
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             );

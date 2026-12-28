@@ -5,6 +5,7 @@ import {
   Building2,
   Calendar,
   ClipboardList,
+  Code2,
   FileCheck2,
   LayoutDashboard,
   LogOut,
@@ -22,6 +23,7 @@ export type CompanySectionTab =
   | 'campaigns'
   | 'applicants'
   | 'assignments'
+  | 'assessments'
   | 'evaluations'
   | 'rankings'
   | 'shortlist'
@@ -47,6 +49,7 @@ const ITEMS: Array<{
   { id: 'campaigns', label: 'Hiring Campaigns', icon: Megaphone },
   { id: 'applicants', label: 'Applicants', icon: Users },
   { id: 'assignments', label: 'Assignments', icon: ClipboardList },
+  { id: 'assessments', label: 'Coding / OA & Quizzes', icon: Code2 },
   { id: 'evaluations', label: 'AI Evaluations', icon: BrainCircuit },
   { id: 'rankings', label: 'Rankings', icon: BarChart3 },
   { id: 'shortlist', label: 'Shortlist', icon: FileCheck2 },

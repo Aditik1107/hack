@@ -6,6 +6,7 @@ import {
   Briefcase,
   CheckCircle2,
   ClipboardList,
+  Code2,
   Eye,
   FileCode2,
   FileUp,
@@ -17,8 +18,10 @@ import {
   Save,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Upload,
+  Wrench,
   X,
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -53,10 +56,15 @@ import {
   validateCampaignRefFile,
 } from '@/services/campaignService';
 import {
+  fetchCampaignOAConfig,
+  saveCampaignOAConfig,
+} from '@/services/assessmentService';
+import {
   fetchCampaignRankingConfig,
   saveCampaignRankingConfig,
   validateConfigWeightsClient,
 } from '@/services/rankingService';
+import type { CampaignOAConfig } from '@/types/assessment';
 import type {
   CampaignDraftInput,
   CompanyCampaignBundle,
@@ -66,16 +74,46 @@ import {
   DEFAULT_RANKING_WEIGHTS,
   type CampaignRankingConfig,
 } from '@/types/ranking';
+import {
+  generateMeritAssignment,
+  generateMeritCodingOA,
+} from '@/utils/meritAssessmentGenerator';
 import { AIJobAssistant } from './AIJobAssistant';
+import { CampaignOAConfigStep } from './CampaignOAConfigStep';
 
 const WIZARD_STEPS = [
   { id: 1, title: 'Job Info', icon: Briefcase },
   { id: 2, title: 'Skills', icon: Layers },
   { id: 3, title: 'Criteria', icon: SlidersHorizontal },
   { id: 4, title: 'Assignment', icon: FileCode2 },
-  { id: 5, title: 'Shortlisting', icon: ClipboardList },
-  { id: 6, title: 'Preview & Publish', icon: Eye },
+  { id: 5, title: 'Coding / OA', icon: Code2 },
+  { id: 6, title: 'Shortlisting', icon: ClipboardList },
+  { id: 7, title: 'Preview & Publish', icon: Eye },
 ] as const;
+
+function buildDefaultOAConfig(campaignId = ''): CampaignOAConfig {
+  return {
+    campaign_id: campaignId,
+    enabled: true,
+    oa_source: 'meritiq_generated',
+    oa_title: '',
+    oa_instructions: '',
+    oa_mode: 'hybrid',
+    duration_minutes: 60,
+    passing_score: 65,
+    proctoring_level: 'strict',
+    require_webcam: true,
+    require_fullscreen: true,
+    max_violations: 5,
+    auto_submit_on_max_violations: true,
+    require_post_assignment_quiz: true,
+    post_assignment_quiz_duration_minutes: 15,
+    require_post_oa_quiz: true,
+    post_oa_quiz_duration_minutes: 15,
+    coding_problems: [],
+    mcq_questions: [],
+  };
+}
 
 interface CampaignWizardProps {
   userId: string;
@@ -108,6 +146,7 @@ function toInitialValues(bundle?: CompanyCampaignBundle | null): CampaignDraftIn
       evaluation_parameters: DEFAULT_EVALUATION_PARAMETERS,
       submission_format: SUBMISSION_FORMAT_PRESETS[0],
       internal_reviewer_notes: '',
+      assignment_source: 'meritiq_generated',
       assignment_title: '',
       instructions: '',
       submission_deadline: '',
@@ -157,6 +196,7 @@ function toInitialValues(bundle?: CompanyCampaignBundle | null): CampaignDraftIn
         : DEFAULT_EVALUATION_PARAMETERS,
     submission_format: evaluationCriteria?.submission_format ?? SUBMISSION_FORMAT_PRESETS[0],
     internal_reviewer_notes: evaluationCriteria?.internal_reviewer_notes ?? '',
+    assignment_source: assignment?.assignment_source ?? 'company_provided',
     assignment_title: assignment?.assignment_title ?? '',
     instructions: assignment?.instructions ?? '',
     submission_deadline: subDeadlineLocal,
@@ -196,6 +236,11 @@ export function CampaignWizard({
   const [rankingWeights, setRankingWeights] = useState<Omit<CampaignRankingConfig, 'campaign_id'>>(
     () => ({ ...DEFAULT_RANKING_WEIGHTS })
   );
+  const [oaConfig, setOaConfig] = useState<CampaignOAConfig>(() =>
+    existingBundle?.oaConfig
+      ? { ...buildDefaultOAConfig(existingBundle.campaign.id), ...existingBundle.oaConfig }
+      : buildDefaultOAConfig(existingBundle?.campaign.id ?? '')
+  );
 
   useEffect(() => {
     const campaignId = existingBundle?.campaign.id;
@@ -206,6 +251,11 @@ export function CampaignWizard({
     }).then((res) => {
       if (res.ok && res.data) {
         setRankingWeights(res.data);
+      }
+    });
+    void fetchCampaignOAConfig(campaignId).then((res) => {
+      if (res.ok && res.data) {
+        setOaConfig({ ...buildDefaultOAConfig(campaignId), ...res.data });
       }
     });
   }, [existingBundle]);
@@ -240,7 +290,31 @@ export function CampaignWizard({
     if (targetStep === 2) schema = campaignStep2Schema;
     if (targetStep === 3) schema = campaignStep3Schema;
     if (targetStep === 4) schema = campaignStep4Schema;
-    if (targetStep === 5) schema = campaignStep5Schema;
+    if (targetStep === 6) schema = campaignStep5Schema;
+
+    if (targetStep === 5) {
+      if (
+        oaConfig.enabled &&
+        oaConfig.oa_source === 'meritiq_generated' &&
+        oaConfig.coding_problems.length === 0 &&
+        oaConfig.mcq_questions.length === 0
+      ) {
+        const gen = generateMeritCodingOA({
+          jobTitle: current.job_title,
+          requiredSkills: current.required_technical_skills,
+          oaMode: oaConfig.oa_mode,
+        });
+        setOaConfig((prev) => ({
+          ...prev,
+          oa_title: prev.oa_title || gen.oa_title,
+          oa_instructions: prev.oa_instructions || gen.oa_instructions,
+          coding_problems: gen.coding_problems,
+          mcq_questions: gen.mcq_questions,
+        }));
+      }
+      setStepErrors({});
+      return true;
+    }
 
     if (!schema) {
       setStepErrors({});
@@ -270,7 +344,7 @@ export function CampaignWizard({
       nextErrors.evaluation_parameters = `Parameter weights must sum to 100% (currently ${totalParamWeight}%).`;
     }
 
-    if (targetStep === 5) {
+    if (targetStep === 6) {
       const weightCheck = validateConfigWeightsClient(rankingWeights);
       if (!weightCheck.valid) {
         nextErrors.ranking_weights = weightCheck.message ?? 'Ranking weights must sum to 100%.';
@@ -290,7 +364,7 @@ export function CampaignWizard({
       });
       return;
     }
-    setStep((prev) => Math.min(6, prev + 1));
+    setStep((prev) => Math.min(7, prev + 1));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -363,12 +437,34 @@ export function CampaignWizard({
         maximum_shortlist_size: current.max_shortlist_size,
       });
     }
+    let finalOaToSave = { ...oaConfig, campaign_id: res.data.campaign.id };
+    if (
+      finalOaToSave.enabled &&
+      finalOaToSave.oa_source === 'meritiq_generated' &&
+      finalOaToSave.coding_problems.length === 0 &&
+      finalOaToSave.mcq_questions.length === 0
+    ) {
+      const gen = generateMeritCodingOA({
+        jobTitle: current.job_title,
+        requiredSkills: current.required_technical_skills,
+        oaMode: finalOaToSave.oa_mode,
+      });
+      finalOaToSave = {
+        ...finalOaToSave,
+        oa_title: finalOaToSave.oa_title || gen.oa_title,
+        oa_instructions: finalOaToSave.oa_instructions || gen.oa_instructions,
+        coding_problems: gen.coding_problems,
+        mcq_questions: gen.mcq_questions,
+      };
+      setOaConfig(finalOaToSave);
+    }
+    await saveCampaignOAConfig(finalOaToSave);
     pushToast({
       title: 'Draft saved',
-      description: 'Campaign draft persisted privately to Supabase.',
+      description: 'Campaign draft, Assignment & Coding/OA settings persisted to Supabase.',
       variant: 'success',
     });
-    onSaved(res.data);
+    onSaved({ ...res.data, oaConfig: finalOaToSave });
   };
 
   const handleOpenPublishConfirm = () => {
@@ -413,12 +509,35 @@ export function CampaignWizard({
       });
     }
 
+    let finalOaToSave = { ...oaConfig, campaign_id: res.data.campaign.id };
+    if (
+      finalOaToSave.enabled &&
+      finalOaToSave.oa_source === 'meritiq_generated' &&
+      finalOaToSave.coding_problems.length === 0 &&
+      finalOaToSave.mcq_questions.length === 0
+    ) {
+      const gen = generateMeritCodingOA({
+        jobTitle: currentVals.job_title,
+        requiredSkills: currentVals.required_technical_skills,
+        oaMode: finalOaToSave.oa_mode,
+      });
+      finalOaToSave = {
+        ...finalOaToSave,
+        oa_title: finalOaToSave.oa_title || gen.oa_title,
+        oa_instructions: finalOaToSave.oa_instructions || gen.oa_instructions,
+        coding_problems: gen.coding_problems,
+        mcq_questions: gen.mcq_questions,
+      };
+      setOaConfig(finalOaToSave);
+    }
+    await saveCampaignOAConfig(finalOaToSave);
+
     pushToast({
       title: 'Campaign published',
-      description: 'Applicants can now view this role and practical assignment.',
+      description: 'Applicants can now apply and progress through Assignment, Quizzes & Secure OA.',
       variant: 'success',
     });
-    onSaved(res.data);
+    onSaved({ ...res.data, oaConfig: finalOaToSave });
   };
 
   const handleCloseCampaign = async () => {
@@ -599,7 +718,7 @@ export function CampaignWizard({
 
       {/* Multi-step Progress Stepper */}
       <div className="glass-panel rounded-2xl p-3 shadow-glass">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {WIZARD_STEPS.map((item) => {
             const Icon = item.icon;
             const isActive = step === item.id;
@@ -1175,9 +1294,115 @@ export function CampaignWizard({
                   Step 4: Practical Assignment
                 </h2>
                 <p className="text-xs text-text-muted">
-                  Shown to applicants before they apply.
+                  Choose whether MeritIQ generates the practical task or your company provides it.
                 </p>
               </div>
+
+              {/* Assignment Source Selector: Created by MeritIQ vs Company Provided */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setValue('assignment_source', 'meritiq_generated', { shouldDirty: true });
+                    if (!getValues('assignment_title').trim() || !getValues('instructions').trim()) {
+                      const gen = generateMeritAssignment({
+                        jobTitle: getValues('job_title'),
+                        jobDescription: getValues('job_description'),
+                        requiredSkills: getValues('required_technical_skills'),
+                        requiredCapabilities: getValues('required_capabilities'),
+                      });
+                      setValue('assignment_title', gen.assignment_title, { shouldDirty: true });
+                      setValue('instructions', gen.instructions, { shouldDirty: true });
+                      setValue('accepted_formats', gen.accepted_formats, { shouldDirty: true });
+                      setValue('evaluation_rubric', gen.evaluation_rubric, { shouldDirty: true });
+                      pushToast({
+                        title: 'MeritIQ Assignment Generated',
+                        description: 'Tailored practical assignment drafted from your JD & skills.',
+                        variant: 'success',
+                      });
+                    }
+                  }}
+                  className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+                    values.assignment_source === 'meritiq_generated'
+                      ? 'border-lime-600/60 bg-lime-500/10 ring-1 ring-lime-600/30 dark:border-[#C8FF2E]/60 dark:bg-[#C8FF2E]/10 dark:ring-[#C8FF2E]/30'
+                      : 'border-line-subtle/15 bg-bg-inset/50 hover:border-line-subtle/35'
+                  }`}
+                >
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]">
+                    <Sparkles className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-bold text-text-main">Created by MeritIQ</p>
+                      {values.assignment_source === 'meritiq_generated' && (
+                        <CheckCircle2 className="h-4 w-4 text-lime-600 dark:text-[#C8FF2E]" />
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-text-muted">
+                      Auto-draft a role-aligned practical task and rubric from your Job Description &amp; skills.
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setValue('assignment_source', 'company_provided', { shouldDirty: true })
+                  }
+                  className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+                    values.assignment_source === 'company_provided'
+                      ? 'border-lime-600/60 bg-lime-500/10 ring-1 ring-lime-600/30 dark:border-[#C8FF2E]/60 dark:bg-[#C8FF2E]/10 dark:ring-[#C8FF2E]/30'
+                      : 'border-line-subtle/15 bg-bg-inset/50 hover:border-line-subtle/35'
+                  }`}
+                >
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-500/15 text-text-main">
+                    <Wrench className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-bold text-text-main">Company Provided</p>
+                      {values.assignment_source === 'company_provided' && (
+                        <CheckCircle2 className="h-4 w-4 text-lime-600 dark:text-[#C8FF2E]" />
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-text-muted">
+                      Provide your own internal practical brief, custom rubric, and starter files.
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              {values.assignment_source === 'meritiq_generated' && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-lime-600/30 bg-lime-500/5 px-4 py-3 text-xs dark:border-[#C8FF2E]/30 dark:bg-[#C8FF2E]/5">
+                  <span className="text-text-muted">
+                    MeritIQ drafts your brief &amp; rubric from Step 1–3. You can customize any field below.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const gen = generateMeritAssignment({
+                        jobTitle: getValues('job_title'),
+                        jobDescription: getValues('job_description'),
+                        requiredSkills: getValues('required_technical_skills'),
+                        requiredCapabilities: getValues('required_capabilities'),
+                      });
+                      setValue('assignment_title', gen.assignment_title, { shouldDirty: true });
+                      setValue('instructions', gen.instructions, { shouldDirty: true });
+                      setValue('accepted_formats', gen.accepted_formats, { shouldDirty: true });
+                      setValue('evaluation_rubric', gen.evaluation_rubric, { shouldDirty: true });
+                      pushToast({
+                        title: 'Assignment regenerated',
+                        description: 'Updated assignment fields using your latest JD and skills.',
+                        variant: 'success',
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/45 bg-lime-500/15 px-3 py-1.5 font-semibold text-text-main hover:bg-lime-500/25 dark:border-[#C8FF2E]/45 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Generate with MeritIQ
+                  </button>
+                </div>
+              )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormInput
@@ -1297,7 +1522,27 @@ export function CampaignWizard({
 
           {step === 5 && (
             <motion.div
-              key="step-5"
+              key="step-5-oa"
+              initial={reducedMotion ? undefined : { opacity: 0, y: 8 }}
+              animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+            >
+              <CampaignOAConfigStep
+                jobTitle={values.job_title}
+                requiredSkills={values.required_technical_skills}
+                config={oaConfig}
+                onChange={setOaConfig}
+                onNotify={(title, description) =>
+                  pushToast({ title, description, variant: 'success' })
+                }
+              />
+            </motion.div>
+          )}
+
+          {step === 6 && (
+            <motion.div
+              key="step-6"
               initial={reducedMotion ? undefined : { opacity: 0, y: 8 }}
               animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
               exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
@@ -1306,7 +1551,7 @@ export function CampaignWizard({
             >
               <div>
                 <h2 className="font-display text-lg font-bold text-text-main">
-                  Step 5: Blind Shortlisting Settings
+                  Step 6: Blind Shortlisting Settings
                 </h2>
                 <p className="text-xs text-text-muted">
                   Set shortlist cap and qualifying score. Identities stay hidden until lock.
@@ -1419,9 +1664,9 @@ export function CampaignWizard({
             </motion.div>
           )}
 
-          {step === 6 && (
+          {step === 7 && (
             <motion.div
-              key="step-6"
+              key="step-7"
               initial={reducedMotion ? undefined : { opacity: 0, y: 8 }}
               animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
               exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
@@ -1430,7 +1675,7 @@ export function CampaignWizard({
             >
               <div>
                 <h2 className="font-display text-lg font-bold text-text-main">
-                  Step 6: Preview &amp; Publish
+                  Step 7: Preview &amp; Publish
                 </h2>
                 <p className="text-xs text-text-muted">
                   Review your campaign before saving or publishing.
@@ -1491,7 +1736,7 @@ export function CampaignWizard({
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-                      Practical Assignment
+                      Practical Assignment ({values.assignment_source === 'meritiq_generated' ? 'Created by MeritIQ' : 'Company Provided'})
                     </p>
                     <p className="mt-1 text-sm font-semibold text-text-main">
                       {values.assignment_title || 'Not defined'}
@@ -1499,6 +1744,49 @@ export function CampaignWizard({
                     <p className="mt-0.5 text-xs text-text-muted">
                       Formats: {values.accepted_formats.join(', ')}
                     </p>
+                  </div>
+                </div>
+
+                {/* 4-Stage Assessment Pipeline Preview */}
+                <div className="rounded-xl border border-line-subtle/15 bg-bg-card p-3.5 text-xs">
+                  <p className="font-semibold text-text-main">
+                    4-Stage Blind Assessment Pipeline
+                  </p>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-4">
+                    <div className="rounded-lg border border-line-subtle/10 bg-bg-inset px-2.5 py-2">
+                      <span className="font-mono text-[10px] text-text-muted">STAGE 1</span>
+                      <p className="font-semibold text-text-main">Practical Assignment</p>
+                      <p className="text-[11px] text-text-muted">
+                        {values.assignment_source === 'meritiq_generated' ? 'By MeritIQ' : 'By Company'}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-line-subtle/10 bg-bg-inset px-2.5 py-2">
+                      <span className="font-mono text-[10px] text-text-muted">STAGE 2</span>
+                      <p className="font-semibold text-text-main">Post-Assignment Quiz</p>
+                      <p className="text-[11px] text-text-muted">
+                        {oaConfig.require_post_assignment_quiz
+                          ? `${oaConfig.post_assignment_quiz_duration_minutes}m Proctored`
+                          : 'Disabled'}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-line-subtle/10 bg-bg-inset px-2.5 py-2">
+                      <span className="font-mono text-[10px] text-text-muted">STAGE 3</span>
+                      <p className="font-semibold text-text-main">Secure Coding / OA</p>
+                      <p className="text-[11px] text-text-muted">
+                        {oaConfig.enabled
+                          ? `${oaConfig.oa_source === 'meritiq_generated' ? 'By MeritIQ' : 'By Company'} • ${oaConfig.duration_minutes}m (${oaConfig.proctoring_level})`
+                          : 'Disabled'}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-line-subtle/10 bg-bg-inset px-2.5 py-2">
+                      <span className="font-mono text-[10px] text-text-muted">STAGE 4</span>
+                      <p className="font-semibold text-text-main">Post-OA Quiz</p>
+                      <p className="text-[11px] text-text-muted">
+                        {oaConfig.enabled && oaConfig.require_post_oa_quiz
+                          ? `${oaConfig.post_oa_quiz_duration_minutes}m Code Authorship`
+                          : 'Disabled'}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
@@ -1565,7 +1853,7 @@ export function CampaignWizard({
             Previous Step
           </button>
 
-          {step < 6 && (
+          {step < 7 && (
             <button
               type="button"
               onClick={handleNext}

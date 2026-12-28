@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -393,6 +394,20 @@ export default function AssignmentWorkspacePage() {
                     : 'Recorded'}
                 </p>
               </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle/10 pt-4">
+              <p className="text-xs text-text-muted">
+                Next step unlocked: complete the proctored <strong className="text-text-main">Stage 2 Post-Assignment Verification Quiz</strong>, then proceed to the <strong className="text-text-main">Stage 3 Secure Coding / OA Test</strong> and <strong className="text-text-main">Stage 4 Post-OA Quiz</strong>.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate(`/applicant/assessments/${application.id}/post-assignment-quiz`)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-black px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 dark:bg-[#C8FF2E] dark:text-black"
+              >
+                <span>Start Stage 2: Post-Assignment Quiz</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         )}
