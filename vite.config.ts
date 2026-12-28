@@ -24,7 +24,6 @@ export default defineConfig({
           'motion-vendor': ['framer-motion'],
           'router-vendor': ['react-router-dom'],
           'supabase-vendor': ['@supabase/supabase-js'],
-          'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
         },
       },
     },

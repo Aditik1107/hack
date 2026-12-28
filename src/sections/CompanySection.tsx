@@ -21,11 +21,9 @@ import { cn } from '@/utils/cn';
 type SortField = 'rank' | 'assignment' | 'verification' | 'overall';
 
 const COMPANY_CAPABILITIES = [
-  'Author custom tasks or generate MeritIQ assignments & coding OAs',
-  'Grade deliverables on weighted 100-point technical rubrics',
-  'Extract 6-dimension skill signals beyond plain MCQs',
-  'Unlock Stage 3 timed coding OAs per blind candidate',
-  'Inspect SHA-256 proctoring logs & reveal identities after lock',
+  'Company-provided or MeritIQ-generated tasks & OAs',
+  '100-point rubrics & 6-dimension skill signals',
+  'Controlled Stage 3 OA unlock & blind shortlist reveal',
 ];
 
 export const CompanySection: React.FC = () => {
@@ -345,8 +343,8 @@ export const CompanySection: React.FC = () => {
           <h2 className="mt-3.5 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
             Hire on Proof, Not Labels.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-text-muted">
-            Shortlist candidates who can do the work, not just write great resumes.
+          <p className="mt-3 text-sm leading-relaxed text-text-muted sm:text-base">
+            Shortlist candidates who can do the work, not just polish resumes.
           </p>
 
           <div className="mt-6 overflow-hidden rounded-xl border border-line-subtle/20 bg-zinc-950">

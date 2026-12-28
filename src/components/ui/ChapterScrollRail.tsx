@@ -4,13 +4,12 @@ import { cn } from '@/utils/cn';
 
 const CHAPTERS = [
   { id: 'hero', code: '01', label: 'Start' },
-  { id: 'studio-3d', code: '02', label: '3D Lab' },
-  { id: 'ecosystem', code: '03', label: '4-Stage Rail' },
-  { id: 'how-it-works', code: '04', label: 'Process' },
-  { id: 'for-applicants', code: '05', label: 'Candidates' },
-  { id: 'for-companies', code: '06', label: 'Companies' },
-  { id: 'trust', code: '07', label: '3D Vault' },
-  { id: 'about', code: '08', label: 'Mission' },
+  { id: 'studio-3d', code: '02', label: 'Live Demo' },
+  { id: 'ecosystem', code: '03', label: '4 Stages' },
+  { id: 'for-applicants', code: '04', label: 'Candidates' },
+  { id: 'for-companies', code: '05', label: 'Companies' },
+  { id: 'trust', code: '06', label: 'Privacy' },
+  { id: 'about', code: '07', label: 'About' },
 ];
 
 export const ChapterScrollRail: React.FC = () => {

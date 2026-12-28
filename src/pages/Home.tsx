@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ChapterScrollRail } from '@/components/ui/ChapterScrollRail';
+import { ScrollRevealSection } from '@/components/ui/ScrollRevealSection';
 import { HeroSection } from '@/sections/HeroSection';
 import { InteractiveStudioSection } from '@/sections/InteractiveStudioSection';
 import { HorizontalWorkflowDeck } from '@/sections/HorizontalWorkflowDeck';
-import { HowItWorksSection } from '@/sections/HowItWorksSection';
 import { ApplicantSection } from '@/sections/ApplicantSection';
 import { CompanySection } from '@/sections/CompanySection';
 import { TrustSection } from '@/sections/TrustSection';
@@ -34,12 +34,21 @@ export const Home: React.FC = () => {
       <HeroSection />
       <InteractiveStudioSection />
       <HorizontalWorkflowDeck />
-      <HowItWorksSection />
-      <ApplicantSection />
-      <CompanySection />
-      <TrustSection />
-      <AboutSection />
-      <FinalCTASection />
+      <ScrollRevealSection appReveal>
+        <ApplicantSection />
+      </ScrollRevealSection>
+      <ScrollRevealSection appReveal>
+        <CompanySection />
+      </ScrollRevealSection>
+      <ScrollRevealSection>
+        <TrustSection />
+      </ScrollRevealSection>
+      <ScrollRevealSection>
+        <AboutSection />
+      </ScrollRevealSection>
+      <ScrollRevealSection>
+        <FinalCTASection />
+      </ScrollRevealSection>
     </>
   );
 };

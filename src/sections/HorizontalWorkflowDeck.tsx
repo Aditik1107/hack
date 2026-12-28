@@ -54,9 +54,17 @@ export const HorizontalWorkflowDeck: React.FC = () => {
     offset: ['start start', 'end end'],
   });
 
-  // Slide 4 cards smoothly from 0% to -64% horizontally across the viewport
+  // Envelope scroll spans entering from below through unpinning & exiting above
+  const { scrollYProgress: envelopeProgress } = useScroll({
+    target: trackRef,
+    offset: ['start 95%', 'end 5%'],
+  });
+
+  // Slide 4 cards smoothly from 0% to -66% horizontally while keeping all 4 pinned stages at full clarity
   const x = useTransform(scrollYProgress, [0, 1], ['0%', '-66%']);
   const progressScaleX = useTransform(scrollYProgress, [0, 1], [0.06, 1]);
+  const deckOpacity = useTransform(envelopeProgress, [0, 0.16, 0.84, 1], [0.12, 1, 1, 0.14]);
+  const deckScale = useTransform(envelopeProgress, [0, 0.18, 0.84, 1], [0.95, 1, 1, 0.97]);
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const idx = Math.min(ECOSYSTEM_NODES.length - 1, Math.floor(latest * ECOSYSTEM_NODES.length));
@@ -92,7 +100,8 @@ export const HorizontalWorkflowDeck: React.FC = () => {
         className="relative hidden lg:block"
         style={{ height: reducedMotion ? 'auto' : '270vh' }}
       >
-        <div
+        <motion.div
+          style={reducedMotion ? undefined : { opacity: deckOpacity, scale: deckScale }}
           className={cn(
             'overflow-hidden',
             reducedMotion ? 'py-20' : 'sticky top-0 flex h-screen flex-col justify-center'
@@ -240,7 +249,7 @@ export const HorizontalWorkflowDeck: React.FC = () => {
               })}
             </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* MOBILE / TABLET: Native Smooth Horizontal Snap Swipe Carousel */}

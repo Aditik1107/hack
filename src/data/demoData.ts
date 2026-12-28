@@ -8,57 +8,57 @@ export const ECOSYSTEM_NODES: EcosystemNodeData[] = [
   {
     id: 'skills',
     label: 'Practical Assignments',
-    shortTitle: '100-Point Rubric Work Samples',
+    shortTitle: '100-Point Rubric Tasks',
     step: 'Step 1',
     color: '#E5E7EB',
     accentBg: 'rgba(229, 231, 235, 0.12)',
     summary:
-      'Candidates submit GitHub repos, SQL/code deliverables, or hosted demos under a campaign-scoped Blind ID (MI-XXXXXXXX), graded against weighted 100-point rubric criteria.',
+      'Submit GitHub repos or live demos under a Blind ID, scored on clear 100-point rubrics.',
     metrics: [
-      { label: 'Scoring Format', value: '100-pt Weighted Rubric' },
-      { label: 'Authoring', value: 'Company or MeritIQ' },
+      { label: 'Scoring', value: '100-pt Rubric' },
+      { label: 'Authoring', value: 'Company / MeritIQ' },
     ],
   },
   {
     id: 'assignments',
-    label: '6-Format Verification Quiz',
-    shortTitle: 'Interactive Skill Signal Extraction',
+    label: '6-Format Quiz',
+    shortTitle: 'Beyond Plain MCQs',
     step: 'Step 2',
     color: '#D1D5DB',
     accentBg: 'rgba(156, 163, 175, 0.14)',
     summary:
-      'Instead of plain MCQs, candidates complete Bug Spotter, Code Output Trace, Pipeline Ordering, Multi-Select Audits, and 3-field Trade-Off Matrices grounded in their assignment.',
+      'Verify authorship through Bug Spotter, Code Trace, Pipeline Ordering, and Trade-Off diagnostics.',
     metrics: [
-      { label: 'Question Formats', value: '6 Interactive Types' },
-      { label: 'Output', value: 'Dimension Signal Map' },
+      { label: 'Formats', value: '6 Interactive Types' },
+      { label: 'Output', value: 'Skill Signal Map' },
     ],
   },
   {
     id: 'verification',
-    label: 'Timed Coding & OA Test',
-    shortTitle: 'Proctored Sandbox & Hidden Tests',
+    label: 'Timed Coding OA',
+    shortTitle: 'Proctored Code Sandbox',
     step: 'Step 3',
     color: '#C8FF2E',
     accentBg: 'rgba(200, 255, 46, 0.14)',
     summary:
-      'Unlocked by the hiring team after Stage 2 review: timed JavaScript, TypeScript, or Python coding challenges with live test execution, hidden server tests, and ExamSecure proctoring.',
+      'Unlocked by the company after Stage 2—timed JS/TS/Python tests with hidden server cases.',
     metrics: [
-      { label: 'Release Gate', value: 'Company-Unlocked' },
-      { label: 'Proctoring', value: 'SHA-256 Audit Log' },
+      { label: 'Release', value: 'Company-Unlocked' },
+      { label: 'Integrity', value: 'SHA-256 Proctoring' },
     ],
   },
   {
     id: 'shortlisting',
     label: 'Blind Shortlist Lock',
-    shortTitle: 'Evidence-Ranked Identity Reveal',
+    shortTitle: 'Reveal Only After Lock',
     step: 'Step 4',
     color: '#E5E7EB',
     accentBg: 'rgba(229, 231, 235, 0.12)',
     summary:
-      'Compare weighted rubric scores, extracted quiz signals, coding OA accuracy, and integrity trust scores—names and colleges unlock only after locking the shortlist.',
+      'Compare weighted evidence side by side; candidate names and colleges unlock only after lock.',
     metrics: [
-      { label: 'Unlock Trigger', value: 'Final Shortlist Lock' },
-      { label: 'Identity Exposure', value: 'Zero Pre-Lock PII' },
+      { label: 'Reveal', value: 'Shortlist Lock Only' },
+      { label: 'Pre-Lock PII', value: 'Zero Exposed' },
     ],
   },
 ];
@@ -165,23 +165,19 @@ export const COMPANY_DEMO_CANDIDATES: CompanyCandidateRow[] = [
 export const TRUST_PRINCIPLES = [
   {
     title: 'Campaign-Scoped Blind IDs',
-    description:
-      'Every application receives an isolated anonymous ID (MI-XXXXXXXX), hiding names, emails, and colleges throughout blind review.',
+    description: 'Isolated MI-IDs hide names, emails, and colleges throughout review.',
   },
   {
-    title: '100-Point Rubric & Hidden Test Suites',
-    description:
-      'Practical deliverables grade against weighted rubrics while timed coding OAs validate submissions against hidden server-side tests.',
+    title: '100-Point Rubrics & Hidden Tests',
+    description: 'Deliverables grade on weighted rubrics; coding OAs run hidden server tests.',
   },
   {
     title: '6-Format Authorship Quizzes',
-    description:
-      'Interactive Bug Spotter, Code Output Trace, Pipeline Ordering, and Trade-Off Matrix prompts verify real understanding of submitted code.',
+    description: 'Bug Spotter, Code Trace, Ordering, and Trade-Off prompts verify real mastery.',
   },
   {
-    title: 'SHA-256 Proctoring & Human Shortlist Lock',
-    description:
-      'On-device camera presence checks never upload photos; tamper-evident integrity logs assist reviewers, and humans lock every shortlist.',
+    title: 'SHA-256 Logs & Human Lock',
+    description: 'On-device checks upload zero photos; humans lock every final shortlist.',
   },
 ];
 

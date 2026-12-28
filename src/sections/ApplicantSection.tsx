@@ -21,10 +21,9 @@ type ApplicantTab = 'Profile' | 'Assignments' | 'Verification' | 'Results';
 const TABS: ApplicantTab[] = ['Profile', 'Assignments', 'Verification', 'Results'];
 
 const HIGHLIGHTS = [
-  'Campaign-scoped anonymous ID (MI-XXXXXXXX)',
-  '100-point rubric practical project submissions',
-  '6-format verification quizzes (Bug Spotter, Code Trace & Trade-Off Matrix)',
-  'Timed coding challenges unlocked after blind Stage 2 review',
+  'Anonymous ID per role (MI-XXXXXXXX)',
+  '100-point rubric project scoring',
+  '6-format verification & timed coding OAs',
 ];
 
 export const ApplicantSection: React.FC = () => {
@@ -49,9 +48,8 @@ export const ApplicantSection: React.FC = () => {
           <h2 className="mt-3.5 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
             Let Your Skills Speak First.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-text-muted">
-            Prove ability through real assignments, interactive code diagnostics, and timed coding
-            tests before your college name ever appears.
+          <p className="mt-3 text-sm leading-relaxed text-text-muted sm:text-base">
+            Prove ability through real code before your college name ever appears.
           </p>
 
           <div className="mt-6 overflow-hidden rounded-xl border border-line-subtle/20 bg-zinc-950">
