@@ -134,17 +134,19 @@ export const HeroStarfieldCanvas: React.FC<HeroStarfieldCanvasProps> = ({
         if (silhouetteMask <= 0.02) continue;
 
         const twinkle = reducedMotion ? 1 : 0.55 + 0.45 * Math.sin(t * s.twinkleSpeed + s.phase);
-        const alpha = s.baseAlpha * twinkle * silhouetteMask;
+        const lightFade = isDark ? 1 : Math.min(1, Math.max(0, (drawX - width * 0.34) / (width * 0.16)));
+        const alpha = s.baseAlpha * twinkle * silhouetteMask * lightFade;
+        if (alpha <= 0.02) continue;
 
-        // Subtle star glow halo
+        // Subtle star glow halo (crisp silver-white in dark mode, delicate slate-silver in light mode)
         if (s.r > 1.25) {
           const grad = ctx.createRadialGradient(drawX, drawY, 0, drawX, drawY, s.r * 3.8);
           if (isDark) {
             grad.addColorStop(0, `rgba(243, 244, 246, ${alpha * 0.55})`);
             grad.addColorStop(1, 'rgba(243, 244, 246, 0)');
           } else {
-            grad.addColorStop(0, `rgba(45, 50, 60, ${alpha * 0.3})`);
-            grad.addColorStop(1, 'rgba(45, 50, 60, 0)');
+            grad.addColorStop(0, `rgba(100, 110, 128, ${alpha * 0.28})`);
+            grad.addColorStop(1, 'rgba(100, 110, 128, 0)');
           }
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -155,7 +157,7 @@ export const HeroStarfieldCanvas: React.FC<HeroStarfieldCanvasProps> = ({
         // Crisp core star point
         ctx.fillStyle = isDark
           ? `rgba(245, 247, 250, ${alpha})`
-          : `rgba(38, 42, 50, ${alpha * 0.45})`;
+          : `rgba(71, 80, 96, ${alpha * 0.42})`;
         ctx.beginPath();
         ctx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
         ctx.fill();
