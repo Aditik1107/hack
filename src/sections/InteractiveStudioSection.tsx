@@ -182,8 +182,8 @@ export const InteractiveStudioSection: React.FC = () => {
                     <div className="space-y-4">
                       <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-line-subtle/15 bg-zinc-950">
                         <img
-                          src="/assets/stage-candidate.jpg"
-                          alt="Developer solving a blind assessment"
+                          src="/assets/studio-candidate.jpg"
+                          alt="Software engineer solving a blind assessment in a minimalist studio"
                           loading="lazy"
                           className="h-full w-full object-cover object-center"
                         />
@@ -319,8 +319,8 @@ export const InteractiveStudioSection: React.FC = () => {
                     <div className="space-y-4">
                       <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-line-subtle/15 bg-zinc-950">
                         <img
-                          src="/assets/stage-team.jpg"
-                          alt="Hiring engineers calibrating blind weights"
+                          src="/assets/studio-company.jpg"
+                          alt="Hiring manager and senior engineer reviewing blind rubrics together"
                           loading="lazy"
                           className="h-full w-full object-cover object-center"
                         />

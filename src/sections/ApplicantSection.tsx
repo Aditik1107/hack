@@ -52,16 +52,7 @@ export const ApplicantSection: React.FC = () => {
             Prove ability through real code before your college name ever appears.
           </p>
 
-          <div className="mt-6 aspect-[16/9] w-full overflow-hidden rounded-xl border border-line-subtle/20 bg-zinc-950">
-            <img
-              src="/assets/stage-candidate.jpg"
-              alt="Engineer focused on solving a practical technical task in blind hiring mode"
-              loading="lazy"
-              className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
-            />
-          </div>
-
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             {HIGHLIGHTS.map((point) => (
               <li key={point} className="flex items-center gap-3 text-sm text-text-soft">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-lime-700 dark:text-[#C8FF2E]" />

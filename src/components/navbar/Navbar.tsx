@@ -210,7 +210,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
       const target = document.getElementById(item.sectionId);
       if (target) {
         scrollLockUntilRef.current = performance.now() + 1050;
-        const offset = item.sectionId === 'ecosystem' ? 0 : 76;
+        const offset = 76;
         const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
         window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
         return;

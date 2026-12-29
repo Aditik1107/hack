@@ -47,7 +47,7 @@ export const ChapterScrollRail: React.FC = () => {
   const jumpTo = (id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
-    const offset = id === 'hero' || id === 'ecosystem' ? 0 : 76;
+    const offset = id === 'hero' ? 0 : 76;
     const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
     window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
   };

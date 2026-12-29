@@ -26,7 +26,7 @@ export const Home: React.FC<HomeProps> = ({ onOpenRoleModal }) => {
     const timer = window.setTimeout(() => {
       const target = document.getElementById(id);
       if (target) {
-        const offset = id === 'hero' || id === 'ecosystem' ? 0 : 76;
+        const offset = id === 'hero' ? 0 : 76;
         const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
         window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
       }
@@ -39,7 +39,9 @@ export const Home: React.FC<HomeProps> = ({ onOpenRoleModal }) => {
       <ChapterScrollRail />
       <HeroSection onOpenRoleModal={onOpenRoleModal} />
       <InteractiveStudioSection />
-      <HorizontalWorkflowDeck />
+      <ScrollRevealSection>
+        <HorizontalWorkflowDeck />
+      </ScrollRevealSection>
       <ScrollRevealSection appReveal>
         <ApplicantSection />
       </ScrollRevealSection>
