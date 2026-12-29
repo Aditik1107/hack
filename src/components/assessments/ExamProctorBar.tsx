@@ -21,6 +21,7 @@ interface ExamProctorBarProps {
   savingText: string;
   videoRef: React.RefObject<HTMLVideoElement>;
   onRequestFullscreen: () => void;
+  extraControls?: React.ReactNode;
 }
 
 function formatTimer(totalSec: number): string {
@@ -41,6 +42,7 @@ export function ExamProctorBar({
   savingText,
   videoRef,
   onRequestFullscreen,
+  extraControls,
 }: ExamProctorBarProps) {
   const isUrgent = remainingSeconds <= 180;
   const strikeRatio = proctorState.violationCount / Math.max(1, proctorState.maxViolations);
@@ -69,6 +71,7 @@ export function ExamProctorBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {extraControls}
           {/* Local Blind-Safe Webcam Preview */}
           {requireWebcam && (
             <div className="flex items-center gap-2 rounded-xl border border-line-subtle/15 bg-bg-inset px-2 py-1">

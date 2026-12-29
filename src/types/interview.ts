@@ -2,6 +2,35 @@ import type { ApplicationStatus } from './application';
 
 export type InterviewType = 'Online' | 'In-person';
 
+export type InterviewDeliveryMode =
+  | 'ai_interview'
+  | 'meritiq_preferred'
+  | 'manual_company';
+
+export const INTERVIEW_MODE_META: Record<
+  InterviewDeliveryMode,
+  { label: string; shortLabel: string; description: string }
+> = {
+  ai_interview: {
+    label: 'AI Interview',
+    shortLabel: 'AI Interview',
+    description:
+      'Structured blind-rubric AI technical Q&A grounded in candidate code & quiz probe areas.',
+  },
+  meritiq_preferred: {
+    label: 'MeritIQ-Preferred Assessment',
+    shortLabel: 'MeritIQ-Preferred',
+    description:
+      'Guided hybrid panel using MeritIQ line-level evidence packet, probe questions, and 1–5 rubric.',
+  },
+  manual_company: {
+    label: 'Manual Company-Led',
+    shortLabel: 'Manual Company-Led',
+    description:
+      'Standard recruiter/engineer-led video or on-site interview using your company workflow.',
+  },
+};
+
 export type InterviewStageStatus =
   | 'pending_outreach'
   | 'pending_scheduling'
@@ -38,6 +67,7 @@ export interface InterviewRecordDetail {
   cancellation_reason: string;
   applicant_availability_note?: string;
   external_calendar_provider?: string | null;
+  interview_mode?: InterviewDeliveryMode;
 }
 
 export interface InterviewFeedbackRecord {

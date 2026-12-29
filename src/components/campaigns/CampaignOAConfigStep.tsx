@@ -23,6 +23,7 @@ import type {
   OAMcqQuestion,
   OATestMode,
   ProctoringLevel,
+  QuizMixPreset,
 } from '@/types/assessment';
 
 interface CampaignOAConfigStepProps {
@@ -232,6 +233,52 @@ export function CampaignOAConfigStep({
             </p>
           </div>
         </label>
+      </div>
+
+      {/* Additive FH-4 Controls: Optional Two-Stage Gate + Quiz Format Mix */}
+      <div className="grid gap-3 rounded-2xl border border-lime-600/25 bg-lime-500/[0.04] p-4 dark:border-[#C8FF2E]/25 dark:bg-[#C8FF2E]/[0.04] md:grid-cols-2">
+        <label className="flex cursor-pointer items-start gap-2.5">
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 accent-lime-600 dark:accent-[#C8FF2E]"
+            checked={config.two_stage_gate_enabled ?? true}
+            onChange={(e) => patch({ two_stage_gate_enabled: e.target.checked })}
+          />
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="text-xs font-bold text-text-main">
+                Two-Stage OA Release Gate
+              </p>
+              <span className="rounded-full border border-lime-600/35 bg-lime-500/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-lime-700 dark:border-[#C8FF2E]/35 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]">
+                {(config.two_stage_gate_enabled ?? true) ? 'Gated (Recommended)' : 'Immediate'}
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-text-muted">
+              Stage 1 AI-allowed Assignment + Skill Recheck Quiz → Company manually unlocks Stage 2 Secure OA (tab-switch &amp; copy-paste guardrails + fast post-OA AI-usage quiz).
+            </p>
+          </div>
+        </label>
+
+        <div className="space-y-1.5">
+          <label className="block text-xs font-bold text-text-main">
+            Verification Quiz Format Mix
+          </label>
+          <select
+            value={config.quiz_mix_preset ?? 'fh4_30_40_30'}
+            onChange={(e) => patch({ quiz_mix_preset: e.target.value as QuizMixPreset })}
+            className="w-full rounded-xl border border-line-subtle/20 bg-bg-card px-3 py-2 text-xs font-medium text-text-main"
+          >
+            <option value="fh4_30_40_30">
+              30% MCQ / 40% Match-Order / 30% Short Answer (Bhashini Voice Ready)
+            </option>
+            <option value="adaptive_6type">
+              6-Type Adaptive Suite (Multi-Select, Bug Spotter, Trace, Ordering, Matrix)
+            </option>
+          </select>
+          <p className="text-[11px] text-text-muted">
+            Both formats run under sticky server countdown timer and zero-PII blind grading.
+          </p>
+        </div>
       </div>
 
       {config.enabled && (

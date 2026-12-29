@@ -8,10 +8,13 @@ import {
   GitBranch,
   HelpCircle,
   ListOrdered,
+  MessageSquareText,
   RotateCcw,
   Sparkles,
   Terminal,
 } from 'lucide-react';
+import { BhashiniVoiceButton } from '@/components/ui/BhashiniVoiceButton';
+import type { BhashiniTransportMode, SupportedLanguage } from '@/services/bhashiniService';
 import type {
   RichQuizAnswerValue,
   RichQuizQuestion,
@@ -22,6 +25,8 @@ interface RichQuizSectionProps {
   questions: RichQuizQuestion[];
   answers: Record<string, RichQuizAnswerValue>;
   onChange: (questionId: string, value: RichQuizAnswerValue) => void;
+  language?: SupportedLanguage;
+  bhashiniMode?: BhashiniTransportMode;
 }
 
 const TYPE_META: Record<
@@ -58,6 +63,11 @@ const TYPE_META: Record<
     hint: 'Structured 3-part breakdown extracting concrete technical signal',
     Icon: GitBranch,
   },
+  short_answer: {
+    label: 'Short Answer (Voice / Text)',
+    hint: 'Concise 2–3 sentence technical explanation (EN / HI / MR voice supported)',
+    Icon: MessageSquareText,
+  },
 };
 
 export function isRichQuestionAnswered(
@@ -83,6 +93,8 @@ export function isRichQuestionAnswered(
       const vals = Object.values(ans.matrix_values ?? {});
       return vals.filter((v) => v.trim().length > 0).length >= 2;
     }
+    case 'short_answer':
+      return (ans.short_answer_text?.trim().length ?? 0) >= 20;
     default:
       return false;
   }
@@ -98,8 +110,15 @@ function parseCodeLines(snippet: string): Array<{ lineNo: number; text: string }
   });
 }
 
-export function RichQuizSection({ questions, answers, onChange }: RichQuizSectionProps) {
+export function RichQuizSection({
+  questions,
+  answers,
+  onChange,
+  language = 'en',
+  bhashiniMode = 'cached',
+}: RichQuizSectionProps) {
   const answeredCount = questions.filter((q) => isRichQuestionAnswered(q, answers[q.id])).length;
+  const hasShortAnswerMix = questions.some((q) => q.type === 'short_answer');
 
   return (
     <div className="space-y-5">
@@ -114,7 +133,9 @@ export function RichQuizSection({ questions, answers, onChange }: RichQuizSectio
               Multi-Format Engineering Verification Suite
             </p>
             <p className="text-[11px] text-text-muted">
-              Combines multi-select auditing, interactive bug spotting, execution sequencing, code tracing &amp; structured trade-off diagnostics.
+              {hasShortAnswerMix
+                ? '30% MCQ • 40% Match-Order • 30% Short Answer (with optional Bhashini EN / हिन्दी / मराठी Voice-to-Text).'
+                : 'Combines multi-select auditing, interactive bug spotting, execution sequencing, code tracing & structured trade-off diagnostics.'}
             </p>
           </div>
         </div>
@@ -295,9 +316,23 @@ export function RichQuizSection({ questions, answers, onChange }: RichQuizSectio
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-text-main">
-                    Concise 1-Sentence Fix {ans.selected_line ? `(for Line ${ans.selected_line})` : ''}
-                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="block text-xs font-semibold text-text-main">
+                      Concise 1-Sentence Fix {ans.selected_line ? `(for Line ${ans.selected_line})` : ''}
+                    </label>
+                    <BhashiniVoiceButton
+                      language={language}
+                      mode={bhashiniMode}
+                      onTranscript={(spoken) =>
+                        onChange(q.id, {
+                          ...ans,
+                          fix_explanation: ans.fix_explanation
+                            ? `${ans.fix_explanation.trim()} ${spoken}`
+                            : spoken,
+                        })
+                      }
+                    />
+                  </div>
                   <input
                     type="text"
                     value={ans.fix_explanation ?? ''}
@@ -418,13 +453,28 @@ export function RichQuizSection({ questions, answers, onChange }: RichQuizSectio
                       key={`${q.id}-field-${field.key}`}
                       className="rounded-2xl border border-line-subtle/15 bg-bg-inset/70 p-3.5 space-y-1.5"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="text-xs font-semibold text-text-main">
                           {field.label}
                         </label>
-                        <span className="font-mono text-[10px] text-text-muted">
-                          {val.trim().length} chars
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <BhashiniVoiceButton
+                            language={language}
+                            mode={bhashiniMode}
+                            onTranscript={(spoken) =>
+                              onChange(q.id, {
+                                ...ans,
+                                matrix_values: {
+                                  ...(ans.matrix_values ?? {}),
+                                  [field.key]: val ? `${val.trim()} ${spoken}` : spoken,
+                                },
+                              })
+                            }
+                          />
+                          <span className="font-mono text-[10px] text-text-muted">
+                            {val.trim().length} chars
+                          </span>
+                        </div>
                       </div>
                       <textarea
                         rows={2}
@@ -444,6 +494,43 @@ export function RichQuizSection({ questions, answers, onChange }: RichQuizSectio
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* 7. SHORT ANSWER WITH BHASHINI VOICE-TO-TEXT */}
+            {q.type === 'short_answer' && (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
+                    Technical Concepts Evaluated • Never English Fluency
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <BhashiniVoiceButton
+                      language={language}
+                      mode={bhashiniMode}
+                      onTranscript={(spoken) =>
+                        onChange(q.id, {
+                          ...ans,
+                          short_answer_text: ans.short_answer_text
+                            ? `${ans.short_answer_text.trim()} ${spoken}`
+                            : spoken,
+                        })
+                      }
+                    />
+                    <span className="font-mono text-[10px] text-text-muted">
+                      {(ans.short_answer_text ?? '').trim().length} chars
+                    </span>
+                  </div>
+                </div>
+                <textarea
+                  rows={3}
+                  value={ans.short_answer_text ?? ''}
+                  onChange={(e) =>
+                    onChange(q.id, { ...ans, short_answer_text: e.target.value })
+                  }
+                  placeholder="Write a concise technical explanation (or use Voice EN / HI / MR)..."
+                  className="w-full select-text rounded-2xl border border-line-subtle/20 bg-bg-inset p-3 text-xs leading-relaxed text-text-main placeholder:text-text-muted focus:border-lime-600 focus:outline-none dark:focus:border-[#C8FF2E]"
+                />
               </div>
             )}
           </div>

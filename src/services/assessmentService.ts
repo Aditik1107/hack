@@ -86,6 +86,8 @@ export async function saveCampaignOAConfig(
       5,
       Math.min(90, Math.round(Number(config.post_oa_quiz_duration_minutes) || 15))
     ),
+    two_stage_gate_enabled: config.two_stage_gate_enabled ?? true,
+    quiz_mix_preset: config.quiz_mix_preset ?? 'fh4_30_40_30',
     coding_problems: config.coding_problems ?? [],
     mcq_questions: config.mcq_questions ?? [],
   };

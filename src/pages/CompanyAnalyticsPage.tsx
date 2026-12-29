@@ -12,6 +12,7 @@ import {
   Info,
   Megaphone,
   RefreshCw,
+  Scale,
   ShieldCheck,
   Sparkles,
   Users,
@@ -23,6 +24,7 @@ import {
   ScoreDistributionChart,
   SelectionOfferBreakdownChart,
 } from '@/components/analytics/AnalyticsCharts';
+import { FairnessBiasAuditTab } from '@/components/analytics/FairnessBiasAuditTab';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { EmptyState } from '@/components/dashboard/EmptyState';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -50,6 +52,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
   const [snapshot, setSnapshot] = useState<CompanyAnalyticsSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeAnalyticsTab, setActiveAnalyticsTab] = useState<'overview' | 'bias_audit'>('overview');
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
@@ -221,8 +224,38 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
             </div>
           </div>
 
-          {/* Campaign & Date Range Filters */}
-          <div className="mt-5 grid gap-3 border-t border-line-subtle/10 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Additive FH-4 View Switcher: Existing Analytics untouched | Fairness & Bias Audit */}
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line-subtle/10 pt-4">
+            <button
+              type="button"
+              onClick={() => setActiveAnalyticsTab('overview')}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                activeAnalyticsTab === 'overview'
+                  ? 'border-lime-600/60 bg-lime-500/15 text-text-main dark:border-[#C8FF2E]/60 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
+                  : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
+              }`}
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              <span>Recruitment Analytics</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveAnalyticsTab('bias_audit')}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                activeAnalyticsTab === 'bias_audit'
+                  ? 'border-lime-600/60 bg-lime-500/15 text-text-main dark:border-[#C8FF2E]/60 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
+                  : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
+              }`}
+            >
+              <Scale className="h-3.5 w-3.5" />
+              <span>Fairness &amp; Bias Audit (0.98 DI • RP-4)</span>
+            </button>
+          </div>
+
+          {activeAnalyticsTab === 'overview' && (
+            <>
+              {/* Campaign & Date Range Filters */}
+              <div className="mt-4 grid gap-3 border-t border-line-subtle/10 pt-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label className="mb-1 block text-[11px] font-medium text-text-muted">
                 Hiring Campaign
@@ -312,8 +345,14 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
               </span>
             </div>
           )}
+            </>
+          )}
         </div>
 
+        {activeAnalyticsTab === 'bias_audit' ? (
+          <FairnessBiasAuditTab />
+        ) : (
+          <>
         {/* 8 Key Recruitment Metric Cards */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="glass-panel rounded-2xl p-4 shadow-glass">
@@ -591,6 +630,8 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
             )}
           </div>
         </div>
+          </>
+        )}
 
       </div>
     </div>

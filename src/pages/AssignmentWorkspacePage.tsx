@@ -23,6 +23,10 @@ import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { FormInput } from '@/components/forms/FormInput';
 import { FormTextarea } from '@/components/forms/FormTextarea';
+import { BhashiniBar } from '@/components/ui/BhashiniBar';
+import { BhashiniVoiceButton } from '@/components/ui/BhashiniVoiceButton';
+import { OfflineSyncBadge } from '@/components/ui/OfflineSyncBadge';
+import { RP4ReceiptPill } from '@/components/ui/RP4ReceiptPill';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAssignmentIntegrityMonitor } from '@/hooks/useAssignmentIntegrityMonitor';
 import {
@@ -34,8 +38,26 @@ import {
   uploadSubmissionFile,
   validateSubmissionFile,
 } from '@/services/applicationService';
+import {
+  getSavedBhashiniMode,
+  getSavedLanguage,
+  getWorkspaceCopy,
+  type BhashiniTransportMode,
+  type SupportedLanguage,
+} from '@/services/bhashiniService';
 import { getCampaignReferenceUrl } from '@/services/campaignService';
+import {
+  getLatestRP4ForApplication,
+  recordRP4ProofEvent,
+  type RP4LedgerRecord,
+} from '@/services/rp4LedgerService';
 import type { ApplicantApplicationBundle } from '@/types/application';
+import {
+  clearOfflineDraft,
+  loadOfflineDraft,
+  markOfflineDraftSynced,
+  saveOfflineDraft,
+} from '@/utils/offlineDraftStore';
 
 function formatCountdown(deadlineIso: string | null | undefined, nowMs: number): {
   label: string;
@@ -79,6 +101,33 @@ export default function AssignmentWorkspacePage() {
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
+  // FH-4 Additive States: Bhashini multilingual + IndexedDB offline autosave + Rings RP-4 receipt
+  const [language, setLanguage] = useState<SupportedLanguage>(() => getSavedLanguage());
+  const [bhashiniMode, setBhashiniMode] = useState<BhashiniTransportMode>(() =>
+    getSavedBhashiniMode()
+  );
+  const [online, setOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [savedOffline, setSavedOffline] = useState(false);
+  const [pendingSync, setPendingSync] = useState(false);
+  const [lastOfflineSavedAt, setLastOfflineSavedAt] = useState<string | null>(null);
+  const [retryingSync, setRetryingSync] = useState(false);
+  const [rp4Receipt, setRp4Receipt] = useState<RP4LedgerRecord | null>(null);
+  const copy = useMemo(() => getWorkspaceCopy(language), [language]);
+  const draftStorageKey = applicationId ? `assignment:${applicationId}` : '';
+
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 30000);
     return () => window.clearInterval(id);
@@ -99,12 +148,40 @@ export default function AssignmentWorkspacePage() {
       }
       setBundle(res.data);
       const sub = res.data.submission;
+      const existingRp4 = getLatestRP4ForApplication(
+        res.data.application.id,
+        res.data.application.anonymous_applicant_id
+      );
+      if (existingRp4) {
+        setRp4Receipt(existingRp4);
+      }
+
       if (sub) {
         setSubmissionText(sub.submission_text ?? '');
         setSubmissionUrl(sub.submission_url ?? '');
         setFilePath(sub.file_path ?? null);
         setFileName(sub.file_name ?? null);
         setFileSizeBytes(sub.file_size_bytes ?? null);
+      }
+
+      // Restore unsynced IndexedDB / localStorage draft if newer (2G/3G offline resilience)
+      if (sub?.submission_status !== 'submitted') {
+        void loadOfflineDraft<{ submissionText: string; submissionUrl: string }>(
+          `assignment:${res.data.application.id}`
+        ).then((offline) => {
+          if (cancelled || !offline || offline.synced) return;
+          if (offline.payload.submissionText && !sub?.submission_text) {
+            setSubmissionText(offline.payload.submissionText);
+          } else if (offline.payload.submissionText.length > (sub?.submission_text?.length ?? 0)) {
+            setSubmissionText(offline.payload.submissionText);
+          }
+          if (offline.payload.submissionUrl) {
+            setSubmissionUrl(offline.payload.submissionUrl);
+          }
+          setSavedOffline(true);
+          setPendingSync(true);
+          setLastOfflineSavedAt(offline.updatedAt);
+        });
       }
     });
 
@@ -123,6 +200,24 @@ export default function AssignmentWorkspacePage() {
     initialSignals: bundle?.submission?.integrity_signals,
     enabled: Boolean(bundle && !isLocked),
   });
+
+  // Debounced IndexedDB + localStorage offline autosave for 2G/3G resilience
+  useEffect(() => {
+    if (!draftStorageKey || !bundle || isLocked) return;
+    if (!submissionText.trim() && !submissionUrl.trim()) return;
+    const id = window.setTimeout(() => {
+      void saveOfflineDraft(
+        draftStorageKey,
+        { submissionText, submissionUrl },
+        false
+      ).then((env) => {
+        setSavedOffline(true);
+        setPendingSync(true);
+        setLastOfflineSavedAt(env.updatedAt);
+      });
+    }, 900);
+    return () => window.clearTimeout(id);
+  }, [draftStorageKey, bundle, isLocked, submissionText, submissionUrl]);
 
   if (loading) {
     return (
@@ -226,6 +321,7 @@ export default function AssignmentWorkspacePage() {
   const handleSaveDraft = async () => {
     if (isLocked) return;
     setSavingDraft(true);
+    setRetryingSync(true);
     const res = await saveSubmissionDraft(application.id, {
       submission_text: submissionText,
       file_path: filePath,
@@ -235,12 +331,33 @@ export default function AssignmentWorkspacePage() {
       integrity_signals: signals,
     });
     setSavingDraft(false);
+    setRetryingSync(false);
 
     if (!res.ok || !res.data) {
-      pushToast({ title: 'Save failed', description: res.message, variant: 'warning' });
+      if (draftStorageKey) {
+        const env = await saveOfflineDraft(
+          draftStorageKey,
+          { submissionText, submissionUrl },
+          false
+        );
+        setSavedOffline(true);
+        setPendingSync(true);
+        setLastOfflineSavedAt(env.updatedAt);
+      }
+      pushToast({
+        title: 'Saved offline locally',
+        description: `${res.message} Your draft stays safe in IndexedDB — click Retry Sync anytime.`,
+        variant: 'warning',
+      });
       return;
     }
 
+    if (draftStorageKey) {
+      await markOfflineDraftSynced(draftStorageKey);
+    }
+    setSavedOffline(true);
+    setPendingSync(false);
+    setLastOfflineSavedAt(new Date().toISOString());
     setBundle((prev) => (prev ? { ...prev, submission: res.data! } : prev));
     pushToast({
       title: 'Draft saved',
@@ -298,9 +415,22 @@ export default function AssignmentWorkspacePage() {
     if (refreshed.ok && refreshed.data) {
       setBundle(refreshed.data);
     }
+    if (draftStorageKey) {
+      await clearOfflineDraft(draftStorageKey);
+      setPendingSync(false);
+    }
+    // Emit Rings RP-4 hash-only tamper-evident receipt (ZERO PII)
+    const rp4 = await recordRP4ProofEvent({
+      applicationId: application.id,
+      campaignId: campaign.id,
+      anonymousApplicantId: application.anonymous_applicant_id,
+      eventType: 'assignment_submitted',
+      artifactDigestInput: `${submissionText}|${submissionUrl}|${fileName ?? ''}`,
+    });
+    setRp4Receipt(rp4);
     pushToast({
       title: 'Assignment submitted',
-      description: 'Submission locked and confirmation receipt generated.',
+      description: 'Submission locked and Rings RP-4 hash receipt generated.',
       variant: 'success',
     });
   };
@@ -334,17 +464,33 @@ export default function AssignmentWorkspacePage() {
             </div>
           </div>
 
-          <div
-            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
-              isLocked
-                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-[#A8FFCB]'
-                : countdown.expired
-                  ? 'border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-300'
-                  : 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300'
-            }`}
-          >
-            {isLocked ? <CheckCircle2 className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
-            <span>{isLocked ? 'Submitted & Locked' : countdown.label}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <OfflineSyncBadge
+              online={online}
+              savedOffline={savedOffline}
+              pendingSync={pendingSync}
+              lastSavedAt={lastOfflineSavedAt}
+              retrying={retryingSync}
+              onRetrySync={() => void handleSaveDraft()}
+            />
+            <BhashiniBar
+              language={language}
+              onLanguageChange={setLanguage}
+              mode={bhashiniMode}
+              onModeChange={setBhashiniMode}
+            />
+            <div
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                isLocked
+                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-[#A8FFCB]'
+                  : countdown.expired
+                    ? 'border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-300'
+                    : 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+              }`}
+            >
+              {isLocked ? <CheckCircle2 className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
+              <span>{isLocked ? 'Submitted & Locked' : countdown.label}</span>
+            </div>
           </div>
         </div>
 
@@ -365,12 +511,22 @@ export default function AssignmentWorkspacePage() {
                   </p>
                 </div>
               </div>
-              {isLocked && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-[#A8FFCB]">
-                  <Lock className="h-3 w-3" />
-                  Locked
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {rp4Receipt && (
+                  <RP4ReceiptPill
+                    hash={rp4Receipt.payload_sha256}
+                    anonymousId={rp4Receipt.anonymous_applicant_id}
+                    eventType={rp4Receipt.event_type}
+                    timestamp={rp4Receipt.created_at}
+                  />
+                )}
+                {isLocked && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-[#A8FFCB]">
+                    <Lock className="h-3 w-3" />
+                    Locked
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="mt-4 grid gap-3 border-t border-line-subtle/10 pt-4 text-xs sm:grid-cols-3">
@@ -493,14 +649,28 @@ export default function AssignmentWorkspacePage() {
             </span>
           </div>
 
-          <FormTextarea
-            label="Implementation Notes, Summary & Walkthrough"
-            rows={7}
-            disabled={isLocked}
-            value={submissionText}
-            onChange={(e) => setSubmissionText(e.target.value)}
-            placeholder="Summarize your solution architecture, key trade-offs, setup/run steps, and any assumptions made..."
-          />
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] text-text-muted">{copy.voicePromptHint}</span>
+              {!isLocked && (
+                <BhashiniVoiceButton
+                  language={language}
+                  mode={bhashiniMode}
+                  onTranscript={(spoken) =>
+                    setSubmissionText((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+                  }
+                />
+              )}
+            </div>
+            <FormTextarea
+              label="Implementation Notes, Summary & Walkthrough"
+              rows={7}
+              disabled={isLocked}
+              value={submissionText}
+              onChange={(e) => setSubmissionText(e.target.value)}
+              placeholder="Summarize your solution architecture, key trade-offs, setup/run steps, and any assumptions made..."
+            />
+          </div>
 
           <FormInput
             label="External Project / Repository URL (Optional)"

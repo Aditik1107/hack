@@ -28,12 +28,18 @@ import { useToast } from '@/components/ui/ToastProvider';
 import {
   cancelCompanyInterview,
   fetchCompanyInterviews,
+  getSavedDefaultInterviewMode,
+  getSavedInterviewModeMap,
+  persistInterviewDeliveryMode,
+  saveDefaultInterviewMode,
   scheduleCompanyInterview,
   submitInterviewFeedbackAndStage,
 } from '@/services/interviewService';
 import {
   CALENDAR_INTEGRATION_STATUS,
+  INTERVIEW_MODE_META,
   type CompanyInterviewItem,
+  type InterviewDeliveryMode,
   type InterviewRecommendation,
   type InterviewType,
 } from '@/types/interview';
@@ -86,6 +92,27 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
   const [instructions, setInstructions] = useState('');
   const [confirmScheduleStep, setConfirmScheduleStep] = useState(false);
   const [scheduling, setScheduling] = useState(false);
+
+  // Additive FH-4 Interview Mode Selector state
+  const [defaultInterviewMode, setDefaultInterviewMode] = useState<InterviewDeliveryMode>(() =>
+    getSavedDefaultInterviewMode()
+  );
+  const [modalInterviewMode, setModalInterviewMode] = useState<InterviewDeliveryMode>(() =>
+    getSavedDefaultInterviewMode()
+  );
+  const [modeByApp, setModeByApp] = useState<Record<string, InterviewDeliveryMode>>(() =>
+    getSavedInterviewModeMap()
+  );
+
+  const handleSelectGlobalMode = (mode: InterviewDeliveryMode) => {
+    setDefaultInterviewMode(mode);
+    saveDefaultInterviewMode(mode);
+    pushToast({
+      title: `Interview mode: ${INTERVIEW_MODE_META[mode].label}`,
+      description: INTERVIEW_MODE_META[mode].description,
+      variant: 'info',
+    });
+  };
 
   // Cancel Modal
   const [cancelTarget, setCancelTarget] = useState<CompanyInterviewItem | null>(null);
@@ -162,6 +189,9 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
     setInterviewerName(item.interview?.interviewer_name || '');
     setInterviewerEmail(item.interview?.interviewer_email || '');
     setInstructions(item.interview?.instructions || '');
+    setModalInterviewMode(
+      item.interview?.interview_mode ?? modeByApp[item.application_id] ?? defaultInterviewMode
+    );
     setConfirmScheduleStep(false);
   };
 
@@ -204,6 +234,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
       interviewerName,
       interviewerEmail,
       instructions,
+      interviewMode: modalInterviewMode,
     });
     setScheduling(false);
 
@@ -212,6 +243,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
       return;
     }
 
+    setModeByApp((prev) => ({ ...prev, [scheduleTarget.application_id]: modalInterviewMode }));
     setScheduleTarget(null);
     pushToast({ title: 'Interview scheduled', description: res.message, variant: 'success' });
     await loadInterviews();
@@ -346,6 +378,45 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                 Calendar
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* Additive FH-4 Interview Mode Selector */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle/10 pt-4">
+          <div className="space-y-0.5">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
+              Interview Delivery Mode
+            </p>
+            <p className="text-[11px] text-text-muted">
+              {INTERVIEW_MODE_META[defaultInterviewMode].description}
+            </p>
+          </div>
+          <div
+            role="radiogroup"
+            aria-label="Interview delivery mode"
+            className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-line-subtle/15 bg-bg-inset p-1"
+          >
+            {(
+              ['ai_interview', 'meritiq_preferred', 'manual_company'] as InterviewDeliveryMode[]
+            ).map((mode) => {
+              const active = defaultInterviewMode === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => handleSelectGlobalMode(mode)}
+                  className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold transition ${
+                    active
+                      ? 'bg-zinc-950 text-[#C8FF2E] shadow-sm dark:bg-[#C8FF2E] dark:text-[#090A0B]'
+                      : 'text-text-muted hover:text-text-main'
+                  }`}
+                >
+                  {INTERVIEW_MODE_META[mode].label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -509,6 +580,15 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                           Interview: {iv.interview_status.replace('_', ' ')}
                         </span>
                       )}
+                      {(() => {
+                        const rowMode =
+                          iv?.interview_mode ?? modeByApp[item.application_id] ?? defaultInterviewMode;
+                        return (
+                          <span className="rounded-full border border-lime-600/35 bg-lime-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-lime-700 dark:border-[#C8FF2E]/35 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]">
+                            {INTERVIEW_MODE_META[rowMode].label}
+                          </span>
+                        );
+                      })()}
                     </div>
 
                     <h2 className="font-display text-xl font-bold text-text-main">
@@ -717,6 +797,30 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                     >
                       <option value="Online">Online (Video Call)</option>
                       <option value="In-person">In-person</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-text-main">
+                      Interview Delivery Mode
+                    </label>
+                    <select
+                      value={modalInterviewMode}
+                      onChange={(e) => {
+                        const nextMode = e.target.value as InterviewDeliveryMode;
+                        setModalInterviewMode(nextMode);
+                        if (scheduleTarget) {
+                          void persistInterviewDeliveryMode(
+                            scheduleTarget.application_id,
+                            nextMode,
+                            scheduleTarget.interview?.id
+                          );
+                        }
+                      }}
+                      className="mt-1 w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2 text-text-main"
+                    >
+                      <option value="ai_interview">AI Interview</option>
+                      <option value="meritiq_preferred">MeritIQ-Preferred Assessment</option>
+                      <option value="manual_company">Manual Company-Led</option>
                     </select>
                   </div>
                   <div>

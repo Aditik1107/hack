@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Loader2, ShieldAlert } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { FormInput } from '@/components/forms/FormInput';
 import { useToast } from '@/components/ui/ToastProvider';
-import { getRememberMePreference, isUsingLocalDatabase } from '@/lib/supabase';
+import { getRememberMePreference } from '@/lib/supabase';
 import { AuthShell } from '@/features/auth/AuthShell';
 import { useAuth } from '@/hooks/useAuth';
 import { loginSchema, type LoginFormValues } from '@/schemas/authSchema';
@@ -14,6 +14,7 @@ import { signInWithPassword } from '@/services/authService';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { pushToast } = useToast();
   const { isAuthenticated, isEmailVerified, role, onboardingCompleted, loading, refreshAccount } =
     useAuth();
@@ -34,6 +35,18 @@ export const Login: React.FC = () => {
       rememberMe: getRememberMePreference(),
     },
   });
+
+  // Auto-fill if redirected from Demo Credentials modal
+  useEffect(() => {
+    const demoRole = (location.state as { demoRole?: 'applicant' | 'company' } | null)?.demoRole;
+    if (demoRole === 'applicant') {
+      setValue('email', 'applicant@meritiq.demo', { shouldValidate: true });
+      setValue('password', 'MeritIQ2026!', { shouldValidate: true });
+    } else if (demoRole === 'company') {
+      setValue('email', 'company@meritiq.demo', { shouldValidate: true });
+      setValue('password', 'MeritIQ2026!', { shouldValidate: true });
+    }
+  }, [location.state, setValue]);
 
   // Automatically route authenticated users to their role-specific destination
   useEffect(() => {
@@ -162,45 +175,45 @@ export const Login: React.FC = () => {
           )}
         </MagneticButton>
 
-        {isUsingLocalDatabase && (
-          <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-3.5 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-text-main">
-                <span className="h-1.5 w-1.5 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
-                Local SQLite DB Ready
-              </span>
-              <span className="font-mono text-[11px] text-text-muted">Quick-fill demo</span>
-            </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setValue('email', 'applicant@meritiq.demo', { shouldValidate: true });
-                  setValue('password', 'MeritIQ2026!', { shouldValidate: true });
-                }}
-                className="rounded-xl border border-line-subtle/15 bg-bg-card px-3 py-2 text-left transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
-              >
-                <span className="block font-semibold text-text-main">Applicant Demo</span>
-                <span className="block truncate font-mono text-[10px] text-text-muted">
-                  applicant@meritiq.demo
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setValue('email', 'company@meritiq.demo', { shouldValidate: true });
-                  setValue('password', 'MeritIQ2026!', { shouldValidate: true });
-                }}
-                className="rounded-xl border border-line-subtle/15 bg-bg-card px-3 py-2 text-left transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
-              >
-                <span className="block font-semibold text-text-main">Company Demo</span>
-                <span className="block truncate font-mono text-[10px] text-text-muted">
-                  company@meritiq.demo
-                </span>
-              </button>
-            </div>
+        <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-3.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-text-main">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
+              Demo Credentials
+            </span>
+            <span className="font-mono text-[10.5px] text-text-muted">
+              Pass: MeritIQ2026! • Click to fill
+            </span>
           </div>
-        )}
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setValue('email', 'applicant@meritiq.demo', { shouldValidate: true });
+                setValue('password', 'MeritIQ2026!', { shouldValidate: true });
+              }}
+              className="rounded-xl border border-line-subtle/15 bg-bg-card px-3 py-2 text-left transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
+            >
+              <span className="block font-semibold text-text-main">Applicant Demo</span>
+              <span className="block truncate font-mono text-[10px] text-text-muted">
+                applicant@meritiq.demo
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setValue('email', 'company@meritiq.demo', { shouldValidate: true });
+                setValue('password', 'MeritIQ2026!', { shouldValidate: true });
+              }}
+              className="rounded-xl border border-line-subtle/15 bg-bg-card px-3 py-2 text-left transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
+            >
+              <span className="block font-semibold text-text-main">Company Demo</span>
+              <span className="block truncate font-mono text-[10px] text-text-muted">
+                company@meritiq.demo
+              </span>
+            </button>
+          </div>
+        </div>
 
         <div className="border-t border-line-subtle/10 pt-4 text-center text-xs text-text-muted">
           New to MeritIQ?{' '}

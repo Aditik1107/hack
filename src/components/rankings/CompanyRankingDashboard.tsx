@@ -7,6 +7,7 @@ import {
   BarChart3,
   CheckCircle2,
   ClipboardCheck,
+  Code2,
   Columns2,
   Flag,
   History,
@@ -14,14 +15,21 @@ import {
   Lock,
   RefreshCw,
   Save,
+  Scale,
   Search,
   ShieldCheck,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { EmptyState } from '@/components/dashboard/EmptyState';
+import {
+  CodeEvidenceDrawer,
+  type CodeEvidencePayload,
+} from '@/components/evaluations/CodeEvidenceDrawer';
 import { useToast } from '@/components/ui/ToastProvider';
+import { resolveCodeEvidencePayload } from '@/utils/codeEvidenceBuilder';
 import {
   fetchCampaignRankingConfig,
   fetchRankedCandidates,
@@ -89,6 +97,27 @@ export function CompanyRankingDashboard({
   const [confirmationNote, setConfirmationNote] = useState('');
   const [finalizingShortlist, setFinalizingShortlist] = useState(false);
   const [inspectCandidate, setInspectCandidate] = useState<RankedCandidateItem | null>(null);
+  const [evidencePayload, setEvidencePayload] = useState<CodeEvidencePayload | null>(null);
+  const [loadingEvidenceId, setLoadingEvidenceId] = useState<string | null>(null);
+
+  const handleOpenCodeEvidence = async (candidate: RankedCandidateItem) => {
+    setLoadingEvidenceId(candidate.application_id);
+    const sb = candidate.score_breakdown;
+    const payload = await resolveCodeEvidencePayload({
+      applicationId: candidate.application_id,
+      blindId: candidate.anonymous_applicant_id,
+      roleTitle: activeCampaign?.job_title ?? 'Blind Technical Evaluation',
+      overallScore: candidate.overall_score,
+      technicalScore: sb?.technical_skill_score ?? null,
+      problemSolvingScore: sb?.problem_solving_score ?? null,
+      completenessScore: sb?.assignment_score ?? null,
+      questionScore: sb?.question_performance_score ?? null,
+      evidenceHighlights: sb?.evidence_highlights ?? [],
+      needsReview: candidate.evaluation_status === 'needs_review',
+    });
+    setLoadingEvidenceId(null);
+    setEvidencePayload(payload);
+  };
 
   useEffect(() => {
     if (!selectedCampaignId && campaigns.length > 0) {
@@ -393,6 +422,14 @@ export function CompanyRankingDashboard({
               <History className="h-3.5 w-3.5 text-[#00D4FF]" />
               <span>Audit Log ({auditLogs.length})</span>
             </button>
+
+            <Link
+              to="/reviewer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-700 transition hover:border-amber-500/60 dark:text-amber-300"
+            >
+              <Scale className="h-3.5 w-3.5" />
+              <span>Human Review Queue</span>
+            </Link>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -867,6 +904,19 @@ export function CompanyRankingDashboard({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      disabled={loadingEvidenceId === item.application_id}
+                      onClick={() => void handleOpenCodeEvidence(item)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 bg-lime-500/10 px-3 py-1.5 text-xs font-semibold text-lime-800 transition hover:border-lime-600/75 dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E] disabled:opacity-50"
+                    >
+                      {loadingEvidenceId === item.application_id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Code2 className="h-3.5 w-3.5" />
+                      )}
+                      <span>View Code Evidence</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setInspectCandidate(item)}
                       className="rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-text-main"
                     >
@@ -1065,6 +1115,12 @@ export function CompanyRankingDashboard({
           </div>
         </div>
       )}
+      {/* Additive Line-Level Code Evidence Drawer */}
+      <CodeEvidenceDrawer
+        open={Boolean(evidencePayload)}
+        evidence={evidencePayload}
+        onClose={() => setEvidencePayload(null)}
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
+import { useNetworkQuality } from '@/hooks/useNetworkQuality';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 
 const VIDEO_SRC = '/assets/theme-bg.mp4';
@@ -8,11 +9,17 @@ export const ThemeVideoBackground: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const { theme } = useTheme();
   const reducedMotion = useReducedMotionPreference();
+  const { isSlowConnection } = useNetworkQuality();
   const isDark = theme === 'dark';
   // Defer fetching the heavy 13MB ambient video until critical hero & studio images have loaded
+  // Skip entirely on Slow 2G/3G or Save-Data mobile connections for blazing-fast FCP
   const [videoReadyToFetch, setVideoReadyToFetch] = useState(false);
 
   useEffect(() => {
+    if (isSlowConnection || reducedMotion) {
+      setVideoReadyToFetch(false);
+      return;
+    }
     let cancelled = false;
     let timer = 0;
     const scheduleEnable = () => {
@@ -35,7 +42,7 @@ export const ThemeVideoBackground: React.FC = () => {
       window.clearTimeout(timer);
       window.removeEventListener('load', scheduleEnable);
     };
-  }, []);
+  }, [isSlowConnection, reducedMotion]);
 
   useEffect(() => {
     if (!videoReadyToFetch) return;

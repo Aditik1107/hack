@@ -1,6 +1,16 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import {
+  Building2,
+  Check,
+  Copy,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MeritIQLogo } from '@/components/ui/MeritIQLogo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -35,7 +45,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [activeId, setActiveId] = useState('home');
+
+  const handleCopyCredential = (key: string, value: string) => {
+    void navigator.clipboard?.writeText(value).then(() => {
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey(null), 1500);
+    });
+  };
+
+  const handleOpenDemoLogin = (demoRole: 'applicant' | 'company') => {
+    setDemoModalOpen(false);
+    setMobileOpen(false);
+    navigate('/login', { state: { demoRole } });
+  };
   const [echoPulse, setEchoPulse] = useState<{ id: string; key: number } | null>(null);
 
   const navContainerRef = useRef<HTMLDivElement | null>(null);
@@ -308,8 +333,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
             })}
           </div>
 
-          {/* Right: Theme Toggle & Auth Actions */}
+          {/* Right: Demo Credentials Pill, Theme Toggle & Auth Actions */}
           <div className="hidden items-center gap-2 lg:flex">
+            <button
+              type="button"
+              onClick={() => setDemoModalOpen(true)}
+              className={cn(
+                'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 font-mono text-[11px] font-semibold transition',
+                demoModalOpen
+                  ? 'border-lime-600/80 bg-lime-500/20 text-lime-800 dark:border-[#C8FF2E] dark:bg-[#C8FF2E]/20 dark:text-[#C8FF2E]'
+                  : 'border-lime-600/30 bg-lime-500/10 text-lime-700 hover:border-lime-600/70 hover:bg-lime-500/15 dark:border-[#C8FF2E]/30 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E] dark:hover:border-[#C8FF2E]/70'
+              )}
+              title="View Applicant & Company demo login credentials"
+            >
+              <KeyRound className="h-3 w-3" />
+              <span>Demo Credentials</span>
+            </button>
             <ThemeToggle />
             {isAuthenticated && role ? (
               <>
@@ -351,6 +390,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
 
           {/* Mobile controls */}
           <div className="flex items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                setDemoModalOpen(true);
+              }}
+              className={cn(
+                'inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 font-mono text-[10.5px] font-semibold transition',
+                demoModalOpen
+                  ? 'border-lime-600/80 bg-lime-500/20 text-lime-800 dark:border-[#C8FF2E] dark:bg-[#C8FF2E]/20 dark:text-[#C8FF2E]'
+                  : 'border-lime-600/35 bg-lime-500/10 text-lime-700 dark:border-[#C8FF2E]/35 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]'
+              )}
+            >
+              <KeyRound className="h-3 w-3" />
+              <span>Demo</span>
+            </button>
             <ThemeToggle />
             <button
               type="button"
@@ -396,6 +451,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setDemoModalOpen(true);
+                  }}
+                  className="mt-1 flex w-full items-center justify-between rounded-2xl border border-lime-600/30 bg-lime-500/10 px-4 py-2.5 text-left text-sm font-semibold text-lime-700 transition dark:border-[#C8FF2E]/30 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <KeyRound className="h-4 w-4" />
+                    <span>Demo Credentials</span>
+                  </span>
+                  <span className="font-mono text-[10px] uppercase">Login</span>
+                </button>
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line-subtle/10 pt-4">
@@ -450,6 +519,174 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Demo Credentials Modal */}
+      {demoModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="MeritIQ Demo Credentials"
+          onClick={() => setDemoModalOpen(false)}
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-surface w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-lime-700 dark:text-[#C8FF2E]">
+                  Live Cloud Supabase Accounts
+                </p>
+                <h2 className="mt-1 font-display text-xl font-bold text-text-main">
+                  Demo Login Credentials
+                </h2>
+                <p className="mt-0.5 text-xs text-text-muted">
+                  Test both Applicant and Company workspaces directly with pre-seeded data.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDemoModalOpen(false)}
+                aria-label="Close demo credentials"
+                className="rounded-xl border border-line-subtle/20 bg-bg-card p-1.5 text-text-muted hover:text-text-main"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {/* Applicant Demo Card */}
+              <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/80 p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]">
+                    <UserCheck className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-display text-sm font-bold text-text-main">Applicant Demo</p>
+                    <p className="font-mono text-[10px] text-text-muted">Candidate Workspace</p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 font-mono text-[11px]">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-line-subtle/15 bg-bg-card px-2.5 py-1.5">
+                    <span className="truncate text-text-main">applicant@meritiq.demo</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCredential('app-email', 'applicant@meritiq.demo')}
+                      className="shrink-0 text-text-muted hover:text-text-main"
+                      aria-label="Copy applicant email"
+                    >
+                      {copiedKey === 'app-email' ? (
+                        <Check className="h-3.5 w-3.5 text-lime-600 dark:text-[#C8FF2E]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-line-subtle/15 bg-bg-card px-2.5 py-1.5">
+                    <span className="text-text-soft">MeritIQ2026!</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCredential('app-pass', 'MeritIQ2026!')}
+                      className="shrink-0 text-text-muted hover:text-text-main"
+                      aria-label="Copy applicant password"
+                    >
+                      {copiedKey === 'app-pass' ? (
+                        <Check className="h-3.5 w-3.5 text-lime-600 dark:text-[#C8FF2E]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenDemoLogin('applicant')}
+                  className="w-full rounded-xl bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
+                >
+                  Fill &amp; Login as Applicant
+                </button>
+              </div>
+
+              {/* Company Demo Card */}
+              <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/80 p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]">
+                    <Building2 className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-display text-sm font-bold text-text-main">Company Demo</p>
+                    <p className="font-mono text-[10px] text-text-muted">Recruiter Workspace</p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 font-mono text-[11px]">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-line-subtle/15 bg-bg-card px-2.5 py-1.5">
+                    <span className="truncate text-text-main">company@meritiq.demo</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCredential('comp-email', 'company@meritiq.demo')}
+                      className="shrink-0 text-text-muted hover:text-text-main"
+                      aria-label="Copy company email"
+                    >
+                      {copiedKey === 'comp-email' ? (
+                        <Check className="h-3.5 w-3.5 text-lime-600 dark:text-[#C8FF2E]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-line-subtle/15 bg-bg-card px-2.5 py-1.5">
+                    <span className="text-text-soft">MeritIQ2026!</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCredential('comp-pass', 'MeritIQ2026!')}
+                      className="shrink-0 text-text-muted hover:text-text-main"
+                      aria-label="Copy company password"
+                    >
+                      {copiedKey === 'comp-pass' ? (
+                        <Check className="h-3.5 w-3.5 text-lime-600 dark:text-[#C8FF2E]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenDemoLogin('company')}
+                  className="w-full rounded-xl bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
+                >
+                  Fill &amp; Login as Company
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle/15 pt-3 text-[11px] text-text-muted">
+              <span>Zero-login sandbox routes:</span>
+              <div className="flex items-center gap-3 font-mono">
+                <Link
+                  to="/demo"
+                  onClick={() => setDemoModalOpen(false)}
+                  className="font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
+                >
+                  /demo (Blind Comparison)
+                </Link>
+                <Link
+                  to="/reviewer"
+                  onClick={() => setDemoModalOpen(false)}
+                  className="font-semibold text-text-main hover:underline"
+                >
+                  /reviewer (Review Queue)
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

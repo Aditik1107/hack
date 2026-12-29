@@ -4,6 +4,7 @@ import {
   BrainCircuit,
   CheckCircle2,
   ClipboardCheck,
+  Code2,
   ExternalLink,
   FileCode2,
   FileUp,
@@ -16,9 +17,14 @@ import {
   Wand2,
 } from 'lucide-react';
 import { EmptyState } from '@/components/dashboard/EmptyState';
+import {
+  CodeEvidenceDrawer,
+  type CodeEvidencePayload,
+} from '@/components/evaluations/CodeEvidenceDrawer';
 import { FormInput } from '@/components/forms/FormInput';
 import { FormTextarea } from '@/components/forms/FormTextarea';
 import { useToast } from '@/components/ui/ToastProvider';
+import { resolveCodeEvidencePayload } from '@/utils/codeEvidenceBuilder';
 import { getSubmissionFileUrl } from '@/services/applicationService';
 import {
   checkEvaluatorHealth,
@@ -104,6 +110,8 @@ export function CompanyEvaluationWorkspace({
   const [reviewerNotes, setReviewerNotes] = useState('');
   const [finalReviewStatus, setFinalReviewStatus] = useState<FinalReviewStatus>('pending');
   const [savingReviewerEval, setSavingReviewerEval] = useState(false);
+  const [evidencePayload, setEvidencePayload] = useState<CodeEvidencePayload | null>(null);
+  const [loadingEvidence, setLoadingEvidence] = useState(false);
 
   useEffect(() => {
     void checkEvaluatorHealth().then(setHealth);
@@ -295,6 +303,30 @@ export function CompanyEvaluationWorkspace({
     window.open(res.data, '_blank', 'noopener,noreferrer');
   };
 
+  const handleOpenCodeEvidence = async () => {
+    if (!selectedItem) return;
+    setLoadingEvidence(true);
+    const ev = selectedBundle?.evaluation;
+    const payload = await resolveCodeEvidencePayload({
+      applicationId: selectedItem.application_id,
+      blindId: selectedItem.anonymous_applicant_id,
+      roleTitle: selectedItem.job_title,
+      fileName: selectedItem.file_name,
+      submissionText: selectedItem.submission_text,
+      overallScore:
+        selectedBundle?.reviewerEval?.reviewer_score ?? ev?.overall_score ?? null,
+      technicalScore: ev?.technical_score ?? null,
+      problemSolvingScore: ev?.problem_solving_score ?? null,
+      completenessScore: ev?.completeness_score ?? null,
+      evidenceHighlights: ev?.evaluation_report?.evidence_items ?? [],
+      clarificationAreas: ev?.evaluation_report?.areas_needing_clarification ?? [],
+      needsReview:
+        selectedBundle?.reviewerEval?.final_review_status === 'needs_clarification',
+    });
+    setLoadingEvidence(false);
+    setEvidencePayload(payload);
+  };
+
   return (
     <div className="space-y-6">
       {/* Backend AI Health & Blind Principle Banner */}
@@ -476,6 +508,19 @@ export function CompanyEvaluationWorkspace({
                       </p>
                     )}
                     <div className="flex flex-wrap gap-2.5">
+                      <button
+                        type="button"
+                        disabled={loadingEvidence}
+                        onClick={() => void handleOpenCodeEvidence()}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/45 bg-lime-500/10 px-3 py-1.5 font-semibold text-lime-800 transition hover:border-lime-600/80 dark:border-[#C8FF2E]/45 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E] disabled:opacity-50"
+                      >
+                        {loadingEvidence ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Code2 className="h-3.5 w-3.5" />
+                        )}
+                        <span>View Code Evidence</span>
+                      </button>
                       {selectedItem.file_path && (
                         <button
                           type="button"
@@ -876,6 +921,12 @@ export function CompanyEvaluationWorkspace({
           </div>
         </div>
       )}
+      {/* Additive Line-Level Code Evidence Drawer */}
+      <CodeEvidenceDrawer
+        open={Boolean(evidencePayload)}
+        evidence={evidencePayload}
+        onClose={() => setEvidencePayload(null)}
+      />
     </div>
   );
 }

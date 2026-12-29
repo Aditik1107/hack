@@ -3,9 +3,75 @@ import type { AuthServiceResponse } from '@/types/auth';
 import type {
   ApplicantInterviewItem,
   CompanyInterviewItem,
+  InterviewDeliveryMode,
   InterviewRecommendation,
   InterviewType,
 } from '@/types/interview';
+
+const INTERVIEW_MODE_DEFAULT_KEY = 'meritiq-interview-mode-default';
+const INTERVIEW_MODE_MAP_KEY = 'meritiq-interview-mode-by-app';
+
+export function getSavedDefaultInterviewMode(): InterviewDeliveryMode {
+  try {
+    const val = window.localStorage.getItem(INTERVIEW_MODE_DEFAULT_KEY);
+    if (val === 'ai_interview' || val === 'meritiq_preferred' || val === 'manual_company') {
+      return val;
+    }
+  } catch {
+    // ignore
+  }
+  return 'meritiq_preferred';
+}
+
+export function saveDefaultInterviewMode(mode: InterviewDeliveryMode): void {
+  try {
+    window.localStorage.setItem(INTERVIEW_MODE_DEFAULT_KEY, mode);
+  } catch {
+    // ignore
+  }
+}
+
+export function getSavedInterviewModeMap(): Record<string, InterviewDeliveryMode> {
+  try {
+    const raw = window.localStorage.getItem(INTERVIEW_MODE_MAP_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Record<string, InterviewDeliveryMode>;
+  } catch {
+    return {};
+  }
+}
+
+export async function persistInterviewDeliveryMode(
+  applicationId: string,
+  mode: InterviewDeliveryMode,
+  interviewId?: string | null
+): Promise<void> {
+  try {
+    const map = getSavedInterviewModeMap();
+    map[applicationId] = mode;
+    window.localStorage.setItem(INTERVIEW_MODE_MAP_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      if (interviewId) {
+        await supabase
+          .from('interview_records')
+          .update({ interview_mode: mode })
+          .eq('id', interviewId);
+      } else {
+        await supabase
+          .from('interview_records')
+          .update({ interview_mode: mode })
+          .eq('application_id', applicationId);
+      }
+    } catch {
+      // Non-blocking persistence fallback
+    }
+  }
+}
 
 function mapInterviewError(error: { message?: string; code?: string } | null, fallback: string): string {
   if (!error?.message) return fallback;
@@ -89,6 +155,7 @@ export async function scheduleCompanyInterview(input: {
   interviewerName: string;
   interviewerEmail?: string;
   instructions?: string;
+  interviewMode?: InterviewDeliveryMode;
 }): Promise<AuthServiceResponse> {
   if (!isSupabaseConfigured || !supabase) {
     return { ok: false, code: 'supabase_unconfigured', message: 'Supabase is not configured.' };
@@ -141,6 +208,10 @@ export async function scheduleCompanyInterview(input: {
       code: 'network_error',
       message: mapInterviewError(error, 'Failed to schedule interview.'),
     };
+  }
+
+  if (input.interviewMode) {
+    await persistInterviewDeliveryMode(input.applicationId, input.interviewMode);
   }
 
   return {

@@ -40,6 +40,8 @@ const CompanyOnboarding = lazy(() =>
 const CompanyShortlistedPage = lazy(() => import('@/pages/CompanyShortlistedPage'));
 const CompanyDecisionsPage = lazy(() => import('@/pages/CompanyDecisionsPage'));
 const CampaignEditorPage = lazy(() => import('@/pages/CampaignEditorPage'));
+const JudgeDemoPage = lazy(() => import('@/pages/JudgeDemoPage'));
+const HumanReviewQueuePage = lazy(() => import('@/pages/HumanReviewQueuePage'));
 
 const ScrollToTopOnRoute: React.FC = () => {
   const { pathname, hash } = useLocation();
@@ -82,6 +84,10 @@ const AppRoutes: React.FC = () => {
           <Route path="/preview" element={<PlatformPreviewSection standalone />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/about" element={<About />} />
+
+          {/* FH-4 Zero-Login Judge Demo & Human Review Queue (Additive) */}
+          <Route path="/demo" element={<JudgeDemoPage />} />
+          <Route path="/reviewer" element={<HumanReviewQueuePage />} />
 
           {/* Week 2 Auth & Registration Routes */}
           <Route path="/register/applicant" element={<ApplicantRegister />} />

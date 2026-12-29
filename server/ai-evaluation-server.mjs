@@ -560,6 +560,144 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Server-side MeitY Bhashini Translation Proxy (secrets stay strictly in server process.env)
+  if (req.method === 'POST' && urlPath === '/api/bhashini/translate') {
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      sendJson(req, res, 400, { ok: false, error: err?.message || 'Invalid JSON body.' });
+      return;
+    }
+
+    const text = String(body.text || '').trim();
+    const sourceLang = String(body.sourceLang || 'en').slice(0, 5);
+    const targetLang = String(body.targetLang || 'hi').slice(0, 5);
+    const apiKey = process.env.BHASHINI_API_KEY || '';
+    const inferenceUrl =
+      process.env.BHASHINI_INFERENCE_URL ||
+      'https://dhruva-api.bhashini.gov.in/services/inference/pipeline';
+    const serviceId = process.env.BHASHINI_NMT_SERVICE_ID || '';
+
+    if (!text || !apiKey || !serviceId) {
+      sendJson(req, res, 200, {
+        ok: true,
+        mode: 'cached',
+        translatedText: text,
+        notice: 'Bhashini Live API credentials not set on server — using graceful cached fallback.',
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3200);
+    try {
+      const resp = await fetch(inferenceUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: apiKey,
+        },
+        body: JSON.stringify({
+          pipelineTasks: [
+            {
+              taskType: 'translation',
+              config: {
+                language: { sourceLanguage: sourceLang, targetLanguage: targetLang },
+                serviceId,
+              },
+            },
+          ],
+          inputData: { input: [{ source: text }] },
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      const data = await resp.json();
+      const translatedText =
+        data?.pipelineResponse?.[0]?.output?.[0]?.target || text;
+      sendJson(req, res, 200, { ok: true, mode: 'live', translatedText });
+    } catch {
+      clearTimeout(timeoutId);
+      sendJson(req, res, 200, {
+        ok: true,
+        mode: 'cached',
+        translatedText: text,
+        notice: 'Bhashini Live API timed out — fell back gracefully.',
+      });
+    }
+    return;
+  }
+
+  // Server-side MeitY Bhashini ASR Proxy (audio base64 -> text with timeout guard)
+  if (req.method === 'POST' && urlPath === '/api/bhashini/asr') {
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      sendJson(req, res, 400, { ok: false, error: err?.message || 'Invalid JSON body.' });
+      return;
+    }
+
+    const audioBase64 = String(body.audioBase64 || '').trim();
+    const sourceLang = String(body.sourceLang || 'en').slice(0, 5);
+    const apiKey = process.env.BHASHINI_API_KEY || '';
+    const inferenceUrl =
+      process.env.BHASHINI_INFERENCE_URL ||
+      'https://dhruva-api.bhashini.gov.in/services/inference/pipeline';
+    const serviceId = process.env.BHASHINI_ASR_SERVICE_ID || '';
+
+    if (!audioBase64 || !apiKey || !serviceId) {
+      sendJson(req, res, 200, {
+        ok: false,
+        mode: 'cached',
+        transcript: '',
+        notice: 'Bhashini Live ASR not configured — client Web Speech or text typing active.',
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    try {
+      const resp = await fetch(inferenceUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: apiKey,
+        },
+        body: JSON.stringify({
+          pipelineTasks: [
+            {
+              taskType: 'asr',
+              config: {
+                language: { sourceLanguage: sourceLang },
+                serviceId,
+                audioFormat: 'wav',
+                samplingRate: 16000,
+              },
+            },
+          ],
+          inputData: { audio: [{ audioContent: audioBase64 }] },
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      const data = await resp.json();
+      const transcript = data?.pipelineResponse?.[0]?.output?.[0]?.source || '';
+      sendJson(req, res, 200, { ok: Boolean(transcript), mode: 'live', transcript });
+    } catch {
+      clearTimeout(timeoutId);
+      sendJson(req, res, 200, {
+        ok: false,
+        mode: 'cached',
+        transcript: '',
+        notice: 'Bhashini ASR timed out — please continue typing.',
+      });
+    }
+    return;
+  }
+
   sendJson(req, res, 404, { ok: false, error: 'Route not found.' });
 });
 

@@ -4,6 +4,7 @@ import type {
   CodingProblem,
   OAMcqQuestion,
   OATestMode,
+  QuizMixPreset,
   RichQuizQuestion,
 } from '@/types/assessment';
 
@@ -547,6 +548,7 @@ export function generatePostAssignmentQuizSnapshot(params: {
   submissionText: string;
   submissionUrl?: string | null;
   fileName?: string | null;
+  quizMixPreset?: QuizMixPreset;
 }): AssessmentSnapshotPayload {
   const subText = (params.submissionText || '').trim();
   const hasUrl = Boolean(params.submissionUrl?.trim());
@@ -746,6 +748,172 @@ export function generatePostAssignmentQuizSnapshot(params: {
     },
   ];
 
+  if (params.quizMixPreset === 'fh4_30_40_30') {
+    const fh4Questions: RichQuizQuestion[] = [
+      // 30% MCQ (30 pts across 3 items)
+      {
+        id: 'paq-fh4-mcq1',
+        type: 'mcq',
+        topic: 'Scaling & Concurrency Decision',
+        signal_dimension: 'architecture',
+        difficulty: 'medium',
+        prompt:
+          track === 'frontend'
+            ? 'Users report stale search responses flickering over slow 3G connections. Which fix guarantees latest-wins state?'
+            : 'Under burst mobile retries, duplicate rows occasionally slip past an application SELECT-then-INSERT check. What guarantees strict uniqueness?',
+        options:
+          track === 'frontend'
+            ? [
+                'AbortController cleanup / sequence token cancelling stale in-flight requests',
+                'Disabling browser caching via meta tags',
+                'Using array index keys inside React lists',
+                'Delaying fetch with setTimeout(100)',
+              ]
+            : [
+                'Adding a 50ms sleep before INSERT',
+                'A database UNIQUE constraint paired with atomic ON CONFLICT / upsert handling',
+                'Disabling the submit button via CSS only',
+                'Logging duplicates asynchronously after commit',
+              ],
+        correct_option_index: track === 'frontend' ? 0 : 1,
+        points: 10,
+      },
+      {
+        id: 'paq-fh4-mcq2',
+        type: 'multi_select',
+        topic: 'Production Security & Edge-Case Audit',
+        signal_dimension: 'security',
+        difficulty: 'medium',
+        prompt: `Select ALL safeguards relevant to "${params.assignmentTitle || params.jobTitle}" (30% MCQ tier):`,
+        options:
+          track === 'frontend'
+            ? [
+                'Validating untrusted inputs before state mutations',
+                'Avoiding raw innerHTML injection on user strings',
+                'Embedding secret API keys in VITE_* frontend bundles',
+                'Gracefully handling empty/null payloads and offline retries',
+              ]
+            : [
+                'Parameterized SQL queries instead of string interpolation',
+                'Server-side RLS / JWT ownership verification on writes',
+                'Trusting client-supplied role flags from JSON payloads',
+                'Explicit null/empty boundary checks before processing',
+              ],
+        correct_option_indices: [0, 1, 3],
+        points: 10,
+      },
+      {
+        id: 'paq-fh4-mcq3',
+        type: 'mcq',
+        topic: 'Complexity Bound Check',
+        signal_dimension: 'complexity',
+        difficulty: 'foundational',
+        prompt:
+          'When replacing nested duplicate scans O(n^2) with a normalized hash map / set lookup, what is the expected time and auxiliary space complexity?',
+        options: [
+          'O(n) time, O(n) auxiliary space',
+          'O(1) time, O(1) space',
+          'O(n log n) time, O(1) space',
+          'O(n^2) time, O(log n) space',
+        ],
+        correct_option_index: 0,
+        points: 10,
+      },
+      // 40% Match-Order (40 pts across 2 ordering/matching tasks)
+      {
+        id: 'paq-fh4-order1',
+        type: 'ordering',
+        topic: 'Execution Pipeline Match-Order (1/2)',
+        signal_dimension: 'sequencing',
+        difficulty: 'medium',
+        prompt:
+          'Match & order these runtime execution stages into the safest production sequence (top = executes first):',
+        steps: orderingSteps,
+        correct_order: orderingCorrect,
+        points: 20,
+      },
+      {
+        id: 'paq-fh4-order2',
+        type: 'ordering',
+        topic: 'Edge-Case Guard & Verification Order (2/2)',
+        signal_dimension: 'debugging',
+        difficulty: 'medium',
+        prompt:
+          'Order the deterministic input-validation and edge-case pipeline from earliest guard to final commit:',
+        steps: [
+          'Persist validated result & emit audit hash',
+          'Reject null / malformed payload at entry boundary',
+          'Normalize strings, whitespace, and deduplication keys',
+          'Execute core domain logic & verify output invariants',
+        ],
+        correct_order: [
+          'Reject null / malformed payload at entry boundary',
+          'Normalize strings, whitespace, and deduplication keys',
+          'Execute core domain logic & verify output invariants',
+          'Persist validated result & emit audit hash',
+        ],
+        points: 20,
+      },
+      // 30% Short Answer (30 pts across 2 submission-grounded prompts with Bhashini Voice support)
+      {
+        id: 'paq-fh4-short1',
+        type: 'short_answer',
+        topic: 'Submission Authorship & Edge-Case Defense (1/2)',
+        signal_dimension: 'tradeoffs',
+        difficulty: 'medium',
+        prompt: `Referring directly to ${artifactLabel}, explain one concrete edge case you guarded against and what would fail if that guard were removed:`,
+        context_hint:
+          'Type or use Bhashini Voice-to-Text (EN / HI / MR). Concepts are evaluated — never English fluency.',
+        expected_keywords: [
+          'edge',
+          'null',
+          'empty',
+          'duplicate',
+          'error',
+          'validation',
+          'retry',
+          'timeout',
+          'boundary',
+          'index',
+        ],
+        points: 15,
+      },
+      {
+        id: 'paq-fh4-short2',
+        type: 'short_answer',
+        topic: 'Bottleneck & 10x Scaling Trade-Off (2/2)',
+        signal_dimension: 'architecture',
+        difficulty: 'advanced',
+        prompt: `In ${artifactLabel} for "${params.assignmentTitle || params.jobTitle}", what is the first bottleneck under 10x load and what concrete architectural change would resolve it?`,
+        context_hint:
+          'Keep it concise (2–4 sentences). Mentions of indexes, caching, streaming, or complexity bounds earn full credit.',
+        expected_keywords: [
+          'scale',
+          'index',
+          'cache',
+          'memory',
+          'latency',
+          'queue',
+          'concurrency',
+          'o(',
+          'batch',
+          'stream',
+        ],
+        points: 15,
+      },
+    ];
+
+    return {
+      title: `${params.jobTitle} — Skill Recheck Quiz (30% MCQ / 40% Match-Order / 30% Short Answer)`,
+      instructions:
+        'Balanced multi-format skill recheck grounded in your Stage 1 Assignment: 30% MCQ, 40% Match-Order, and 30% Short Answer (with optional EN/HI/MR Bhashini Voice input). Stage 2 Secure OA unlocks once reviewed by the hiring team.',
+      coding_problems: [],
+      mcq_questions: [],
+      open_questions: [],
+      rich_questions: fh4Questions,
+    };
+  }
+
   return {
     title: `${params.jobTitle} — Intelligent Post-Assignment Verification Quiz`,
     instructions:
@@ -765,6 +933,7 @@ export function generatePostOAQuizSnapshot(params: {
   jobTitle: string;
   codingProblems: CodingProblem[];
   submittedCode: Record<string, CandidateCodeSubmission>;
+  quizMixPreset?: QuizMixPreset;
 }): AssessmentSnapshotPayload {
   const problems = params.codingProblems ?? [];
   const primaryProblem = problems[0];
@@ -908,6 +1077,125 @@ export function generatePostOAQuizSnapshot(params: {
       points: 20,
     },
   ];
+
+  if (params.quizMixPreset === 'fh4_30_40_30') {
+    const fh4PostOA: RichQuizQuestion[] = [
+      // 30% MCQ (30 pts)
+      {
+        id: 'poq-fh4-mcq1',
+        type: 'mcq',
+        topic: 'Time vs Space Trade-Off',
+        signal_dimension: 'complexity',
+        difficulty: 'foundational',
+        prompt:
+          'When replacing nested O(n^2) loops with a single-pass hash map or sliding window queue, what trade-off is introduced?',
+        options: [
+          'Higher auxiliary memory O(n) or O(k) in exchange for linear O(n) runtime',
+          'Non-deterministic outputs on sorted inputs',
+          'Guaranteed stack overflow above 100 items',
+          'Both time and auxiliary space drop to O(1)',
+        ],
+        correct_option_index: 0,
+        points: 15,
+      },
+      {
+        id: 'poq-fh4-mcq2',
+        type: 'multi_select',
+        topic: 'OA Boundary Coverage Audit',
+        signal_dimension: 'debugging',
+        difficulty: 'medium',
+        prompt: `Select ALL boundary inputs that break naive solutions for "${primaryProblem?.title ?? 'OA Coding Problem'}":`,
+        options: [
+          'Empty input array ([]) returning empty output safely',
+          'Duplicate consecutive timestamps or touching intervals',
+          'Large n = 10^5 triggering TLE on quadratic loops',
+          'Changing a local variable name from i to idx',
+        ],
+        correct_option_indices: [0, 1, 2],
+        points: 15,
+      },
+      // 40% Match-Order (40 pts)
+      {
+        id: 'poq-fh4-order1',
+        type: 'ordering',
+        topic: 'Algorithm Design Match-Order (1/2)',
+        signal_dimension: 'sequencing',
+        difficulty: 'foundational',
+        prompt: 'Order the steps for designing and proving a production-grade O(n) / O(n log n) OA solution:',
+        steps: [
+          'Dry-run boundary cases (empty, ties, max constraints)',
+          'Clarify input bounds and target Big-O budget',
+          'Choose data structure / loop invariant (queue, map, or sweep)',
+          'Implement linear pass and verify time/space complexity',
+        ],
+        correct_order: [
+          'Clarify input bounds and target Big-O budget',
+          'Choose data structure / loop invariant (queue, map, or sweep)',
+          'Implement linear pass and verify time/space complexity',
+          'Dry-run boundary cases (empty, ties, max constraints)',
+        ],
+        points: 20,
+      },
+      {
+        id: 'poq-fh4-order2',
+        type: 'ordering',
+        topic: 'Code Execution Trace Match-Order (2/2)',
+        signal_dimension: 'debugging',
+        difficulty: 'medium',
+        prompt: 'Sequence the runtime execution order of a sliding-window / deduplication sweep:',
+        steps: [
+          'Append accepted record to output buffer',
+          'Evict expired elements outside active window cutoff',
+          'Read next incoming item from sorted stream',
+          'Check current window capacity / duplicate map state',
+        ],
+        correct_order: [
+          'Read next incoming item from sorted stream',
+          'Evict expired elements outside active window cutoff',
+          'Check current window capacity / duplicate map state',
+          'Append accepted record to output buffer',
+        ],
+        points: 20,
+      },
+      // 30% Short Answer (30 pts) — fast post-OA AI-usage & authorship check
+      {
+        id: 'poq-fh4-short1',
+        type: 'short_answer',
+        topic: 'Fast Post-OA Authorship Check (1/2)',
+        signal_dimension: 'tradeoffs',
+        difficulty: 'medium',
+        prompt: primaryProblem
+          ? `Explain your exact worst-case Time and Space Big-O for "${primaryProblem.title}" (${detectedPattern}) and why your loop invariant stays valid on empty or duplicate inputs:`
+          : 'Explain your exact worst-case Time and Space Big-O and how your OA solution handles empty or duplicate boundary inputs:',
+        context_hint:
+          'Fast AI-usage & genuine authorship check. Contradictions vs. submitted code route to Human Review Queue (/reviewer).',
+        expected_keywords: ['o(', 'time', 'space', 'empty', 'duplicate', 'loop', 'window', 'map', 'queue', 'linear'],
+        points: 15,
+      },
+      {
+        id: 'poq-fh4-short2',
+        type: 'short_answer',
+        topic: 'Live Modification Reasoning (2/2)',
+        signal_dimension: 'architecture',
+        difficulty: 'advanced',
+        prompt:
+          'If input size grew to an unbounded 100x real-time stream that cannot fit in RAM, what single line/data structure in your submitted OA code would you change first?',
+        context_hint: 'Type or speak via Bhashini Voice-to-Text (2–3 sentences).',
+        expected_keywords: ['stream', 'memory', 'evict', 'window', 'bounded', 'chunk', 'redis', 'generator', 'lru', 'buffer'],
+        points: 15,
+      },
+    ];
+
+    return {
+      title: `${params.jobTitle} — Fast Post-OA Authorship Quiz (30% MCQ / 40% Match-Order / 30% Short Answer)`,
+      instructions:
+        'Rapid post-OA authorship verification grounded directly in your submitted code (30% MCQ / 40% Match-Order / 30% Short Answer). Any contradiction with your submitted code is flagged for human adjudication—never auto-rejected.',
+      coding_problems: [],
+      mcq_questions: [],
+      open_questions: [],
+      rich_questions: fh4PostOA,
+    };
+  }
 
   return {
     title: `${params.jobTitle} — Intelligent Post-OA Verification Quiz`,

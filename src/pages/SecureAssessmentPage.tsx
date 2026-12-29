@@ -27,6 +27,10 @@ import { ExamProctorBar } from '@/components/assessments/ExamProctorBar';
 import { RichQuizSection, isRichQuestionAnswered } from '@/components/assessments/RichQuizSection';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
+import { BhashiniBar } from '@/components/ui/BhashiniBar';
+import { BhashiniVoiceButton } from '@/components/ui/BhashiniVoiceButton';
+import { OfflineSyncBadge } from '@/components/ui/OfflineSyncBadge';
+import { RP4ReceiptPill } from '@/components/ui/RP4ReceiptPill';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useSecureExamProctor } from '@/hooks/useSecureExamProctor';
 import { fetchApplicantApplicationDetail } from '@/services/applicationService';
@@ -38,6 +42,23 @@ import {
   startOrResumeAssessmentSession,
   submitAssessmentSession,
 } from '@/services/assessmentService';
+import {
+  getSavedBhashiniMode,
+  getSavedLanguage,
+  type BhashiniTransportMode,
+  type SupportedLanguage,
+} from '@/services/bhashiniService';
+import {
+  getLatestRP4ForApplication,
+  recordRP4ProofEvent,
+  type RP4LedgerRecord,
+} from '@/services/rp4LedgerService';
+import {
+  clearOfflineDraft,
+  loadOfflineDraft,
+  markOfflineDraftSynced,
+  saveOfflineDraft,
+} from '@/utils/offlineDraftStore';
 import type {
   ActiveAssessmentSession,
   ApplicationOAUnlockState,
@@ -125,6 +146,32 @@ export default function SecureAssessmentPage() {
   const [savingText, setSavingText] = useState('Auto-save active');
   const [submitting, setSubmitting] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+
+  // FH-4 Additive States: Bhashini multilingual + Offline IndexedDB resume + Rings RP-4 receipt
+  const [language, setLanguage] = useState<SupportedLanguage>(() => getSavedLanguage());
+  const [bhashiniMode, setBhashiniMode] = useState<BhashiniTransportMode>(() =>
+    getSavedBhashiniMode()
+  );
+  const [online, setOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [savedOffline, setSavedOffline] = useState(false);
+  const [pendingSync, setPendingSync] = useState(false);
+  const [lastOfflineSavedAt, setLastOfflineSavedAt] = useState<string | null>(null);
+  const [retryingSync, setRetryingSync] = useState(false);
+  const [rp4Receipt, setRp4Receipt] = useState<RP4LedgerRecord | null>(null);
+  const offlineKey = applicationId ? `assessment:${applicationId}:${stage}` : '';
+
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   // Authoritative server-offset countdown
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
@@ -226,6 +273,8 @@ export default function SecureAssessmentPage() {
       }
 
       // Build fallback/dynamic snapshot for quiz stages (and fallback OA if empty)
+      const quizMixPreset = oaSummary?.quiz_mix_preset ?? 'fh4_30_40_30';
+      const twoStageGateEnabled = oaSummary?.two_stage_gate_enabled ?? true;
       let snap: AssessmentSnapshotPayload;
       if (stage === 'post_assignment_quiz') {
         snap = generatePostAssignmentQuizSnapshot({
@@ -235,6 +284,7 @@ export default function SecureAssessmentPage() {
           submissionText: submission.submission_text || '',
           submissionUrl: submission.submission_url,
           fileName: submission.file_name,
+          quizMixPreset,
         });
       } else if (stage === 'post_oa_quiz') {
         // Pull OA snapshot from local cache if available or generate general role-tailored OA code questions
@@ -257,6 +307,7 @@ export default function SecureAssessmentPage() {
           jobTitle: campaign.job_title,
           codingProblems: cachedProblems,
           submittedCode: cachedCode,
+          quizMixPreset,
         });
       } else {
         const genOa = generateMeritCodingOA({
@@ -277,14 +328,18 @@ export default function SecureAssessmentPage() {
 
       setPreparedSnapshot(snap);
 
-      // Controlled OA release gate: wait for explicit company unlock before starting Stage 3
+      // Controlled OA release gate: wait for explicit company unlock when Two-Stage Gate is enabled
       if (
         stage === 'coding_oa' &&
+        twoStageGateEnabled &&
         !unlockInfo?.oa_unlocked &&
         existingThisStage?.status !== 'in_progress'
       ) {
         setAwaitingOAUnlock(true);
       }
+
+      const latestRp4 = getLatestRP4ForApplication(application.id, application.anonymous_applicant_id);
+      if (latestRp4) setRp4Receipt(latestRp4);
 
       setLoading(false);
     };
@@ -376,6 +431,26 @@ export default function SecureAssessmentPage() {
           : prev
       );
 
+      if (offlineKey) {
+        await clearOfflineDraft(offlineKey);
+        setPendingSync(false);
+      }
+      // Record Rings RP-4 hash-only proof-of-work verification receipt (ZERO PII)
+      const rp4 = await recordRP4ProofEvent({
+        applicationId: applicationId ?? null,
+        anonymousApplicantId: session.anonymous_applicant_id,
+        eventType: stage === 'coding_oa' ? 'oa_submitted' : 'quiz_verified',
+        artifactDigestInput: JSON.stringify({
+          stage,
+          score: res.data.auto_score,
+          trust: res.data.proctor_trust_score,
+          answersKeys: Object.keys(answersRef.current.rich ?? {}).concat(
+            Object.keys(answersRef.current.code ?? {})
+          ),
+        }),
+      });
+      setRp4Receipt(rp4);
+
       pushToast({
         title:
           reason === 'max_violations'
@@ -443,22 +518,55 @@ export default function SecureAssessmentPage() {
     return () => window.clearInterval(id);
   }, [isActivelyProctored, session?.expires_at, serverOffsetMs, executeFinalSubmit]);
 
+  // Debounced IndexedDB / localStorage autosave on every answer/code edit (2G/3G resume)
+  useEffect(() => {
+    if (!isActivelyProctored || !offlineKey) return;
+    const id = window.setTimeout(() => {
+      void saveOfflineDraft(
+        offlineKey,
+        { answers: answersRef.current, remainingSeconds },
+        false
+      ).then((env) => {
+        setSavedOffline(true);
+        setPendingSync(true);
+        setLastOfflineSavedAt(env.updatedAt);
+      });
+    }, 900);
+    return () => window.clearTimeout(id);
+  }, [isActivelyProctored, offlineKey, answers, remainingSeconds]);
+
+  const handleRetrySyncNow = useCallback(async () => {
+    if (!session?.session_id || !session?.session_nonce) return;
+    setRetryingSync(true);
+    setSavingText('Syncing...');
+    const res = await saveAssessmentProgress(
+      session.session_id,
+      session.session_nonce,
+      answersRef.current
+    );
+    setRetryingSync(false);
+    if (res.ok) {
+      if (offlineKey) await markOfflineDraftSynced(offlineKey);
+      setPendingSync(false);
+      setSavedOffline(true);
+      setLastOfflineSavedAt(new Date().toISOString());
+      setSavingText(`Synced ${new Date().toLocaleTimeString()}`);
+    } else {
+      setPendingSync(true);
+      setSavingText('Saved offline — retry when ready');
+    }
+  }, [session?.session_id, session?.session_nonce, offlineKey]);
+
   // Auto-save progress to Supabase every 15 seconds (disconnect recovery)
   useEffect(() => {
     if (!isActivelyProctored || !session?.session_nonce) return;
 
-    const id = window.setInterval(async () => {
-      setSavingText('Syncing...');
-      const res = await saveAssessmentProgress(
-        session.session_id,
-        session.session_nonce!,
-        answersRef.current
-      );
-      setSavingText(res.ok ? `Synced ${new Date().toLocaleTimeString()}` : 'Sync retrying...');
+    const id = window.setInterval(() => {
+      void handleRetrySyncNow();
     }, 15000);
 
     return () => window.clearInterval(id);
-  }, [isActivelyProctored, session?.session_id, session?.session_nonce]);
+  }, [isActivelyProctored, session?.session_nonce, handleRetrySyncNow]);
 
   const handleCheckOAUnlock = async () => {
     if (!applicationId) return;
@@ -554,12 +662,33 @@ export default function SecureAssessmentPage() {
       }
     }
 
-    setAnswers({
+    let mergedAnswers: CandidateAssessmentAnswers = {
       mcq: active.candidate_answers?.mcq ?? {},
       open: active.candidate_answers?.open ?? {},
       rich: hydratedRich,
       code: hydratedCode,
-    });
+    };
+
+    // Merge unsynced IndexedDB offline draft if candidate dropped off 2G/3G mid-session
+    if (offlineKey) {
+      const offlineDraft = await loadOfflineDraft<{
+        answers?: CandidateAssessmentAnswers;
+      }>(offlineKey);
+      if (offlineDraft && !offlineDraft.synced && offlineDraft.payload?.answers) {
+        const off = offlineDraft.payload.answers;
+        mergedAnswers = {
+          mcq: { ...mergedAnswers.mcq, ...(off.mcq ?? {}) },
+          open: { ...mergedAnswers.open, ...(off.open ?? {}) },
+          rich: { ...mergedAnswers.rich, ...(off.rich ?? {}) },
+          code: { ...mergedAnswers.code, ...(off.code ?? {}) },
+        };
+        setSavedOffline(true);
+        setPendingSync(true);
+        setLastOfflineSavedAt(offlineDraft.updatedAt);
+      }
+    }
+
+    setAnswers(mergedAnswers);
 
     if (codingProbs.length > 0) setActiveSection('coding');
     else if (richQs.length > 0) setActiveSection('rich');
@@ -738,14 +867,24 @@ export default function SecureAssessmentPage() {
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
-              <Lock className="h-3 w-3" />
-              {session.status === 'flagged_auto_submitted'
-                ? 'Flagged Auto-Submit'
-                : session.status === 'auto_submitted_timeout'
-                  ? 'Time Expired'
-                  : 'Submitted'}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {rp4Receipt && (
+                <RP4ReceiptPill
+                  hash={rp4Receipt.payload_sha256}
+                  anonymousId={rp4Receipt.anonymous_applicant_id}
+                  eventType={rp4Receipt.event_type}
+                  timestamp={rp4Receipt.created_at}
+                />
+              )}
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
+                <Lock className="h-3 w-3" />
+                {session.status === 'flagged_auto_submitted'
+                  ? 'Flagged Auto-Submit'
+                  : session.status === 'auto_submitted_timeout'
+                    ? 'Time Expired'
+                    : 'Submitted'}
+              </span>
+            </div>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -908,6 +1047,20 @@ export default function SecureAssessmentPage() {
                 {previewInfo?.companyName} • {previewInfo?.jobTitle} • Blind ID:{' '}
                 <strong className="font-mono text-text-main">{previewInfo?.anonymousId}</strong>
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <BhashiniBar
+                  language={language}
+                  onLanguageChange={setLanguage}
+                  mode={bhashiniMode}
+                  onModeChange={setBhashiniMode}
+                />
+                <OfflineSyncBadge
+                  online={online}
+                  savedOffline={savedOffline}
+                  pendingSync={pendingSync}
+                  lastSavedAt={lastOfflineSavedAt}
+                />
+              </div>
             </div>
             <button
               type="button"
@@ -1008,6 +1161,24 @@ export default function SecureAssessmentPage() {
         savingText={savingText}
         videoRef={videoRef}
         onRequestFullscreen={() => void requestFullscreen()}
+        extraControls={
+          <>
+            <OfflineSyncBadge
+              online={online}
+              savedOffline={savedOffline}
+              pendingSync={pendingSync}
+              lastSavedAt={lastOfflineSavedAt}
+              retrying={retryingSync}
+              onRetrySync={() => void handleRetrySyncNow()}
+            />
+            <BhashiniBar
+              language={language}
+              onLanguageChange={setLanguage}
+              mode={bhashiniMode}
+              onModeChange={setBhashiniMode}
+            />
+          </>
+        }
       />
 
       {/* Fullscreen Exit / Concurrent Tab Lockout Shield */}
@@ -1367,6 +1538,8 @@ export default function SecureAssessmentPage() {
           <RichQuizSection
             questions={richQuestions}
             answers={answers.rich ?? {}}
+            language={language}
+            bhashiniMode={bhashiniMode}
             onChange={(qId, value) =>
               setAnswers((prev) => ({
                 ...prev,
@@ -1444,6 +1617,24 @@ export default function SecureAssessmentPage() {
                 {q.context_hint && (
                   <p className="text-xs text-text-muted">{q.context_hint}</p>
                 )}
+                <div className="flex justify-end">
+                  <BhashiniVoiceButton
+                    language={language}
+                    mode={bhashiniMode}
+                    onTranscript={(spoken) =>
+                      setAnswers((prev) => {
+                        const existing = prev.open?.[q.id] ?? '';
+                        return {
+                          ...prev,
+                          open: {
+                            ...(prev.open ?? {}),
+                            [q.id]: existing.trim() ? `${existing.trim()} ${spoken}` : spoken,
+                          },
+                        };
+                      })
+                    }
+                  />
+                </div>
                 <textarea
                   rows={5}
                   value={answers.open?.[q.id] ?? ''}

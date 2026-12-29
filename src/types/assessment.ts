@@ -86,7 +86,10 @@ export type RichQuizQuestionType =
   | 'code_trace'
   | 'bug_spotter'
   | 'ordering'
-  | 'tradeoff_matrix';
+  | 'tradeoff_matrix'
+  | 'short_answer';
+
+export type QuizMixPreset = 'fh4_30_40_30' | 'adaptive_6type';
 
 export interface RichQuizQuestion {
   id: string;
@@ -129,6 +132,7 @@ export interface RichQuizAnswerValue {
   fix_explanation?: string;
   ordered_steps?: string[];
   matrix_values?: Record<string, string>;
+  short_answer_text?: string;
 }
 
 export interface ExtractedQuizIntelligence {
@@ -158,6 +162,8 @@ export interface CampaignOAConfig {
   post_assignment_quiz_duration_minutes: number;
   require_post_oa_quiz: boolean;
   post_oa_quiz_duration_minutes: number;
+  two_stage_gate_enabled?: boolean;
+  quiz_mix_preset?: QuizMixPreset;
   coding_problems: CodingProblem[];
   mcq_questions: OAMcqQuestion[];
   created_at?: string;
@@ -182,6 +188,8 @@ export interface CampaignAssessmentSummary {
   post_assignment_quiz_duration_minutes: number;
   require_post_oa_quiz: boolean;
   post_oa_quiz_duration_minutes: number;
+  two_stage_gate_enabled?: boolean;
+  quiz_mix_preset?: QuizMixPreset;
   coding_problem_count: number;
   mcq_count: number;
 }
@@ -304,6 +312,8 @@ export interface ActiveAssessmentSession {
     auto_submit_on_max_violations: boolean;
     require_post_assignment_quiz: boolean;
     require_post_oa_quiz: boolean;
+    two_stage_gate_enabled?: boolean;
+    quiz_mix_preset?: QuizMixPreset;
   };
 }
 
