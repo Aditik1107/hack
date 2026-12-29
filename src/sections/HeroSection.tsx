@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { HeroLightEclipseStage } from '@/components/ui/HeroLightEclipseStage';
 import { HeroStarfieldCanvas } from '@/components/ui/HeroStarfieldCanvas';
 import { useTheme } from '@/context/ThemeContext';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
@@ -19,13 +20,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => 
   const heroRef = useRef<HTMLElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [heroLoaded, setHeroLoaded] = useState(false);
-
-  const webpSrc = isDark
-    ? '/assets/hero-eclipse-builder.webp'
-    : '/assets/hero-eclipse-builder-light.webp';
-  const jpgSrc = isDark
-    ? '/assets/hero-eclipse-builder.jpg'
-    : '/assets/hero-eclipse-builder-light.jpg';
 
   useLayoutEffect(() => {
     const img = imgRef.current;
@@ -50,129 +44,125 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => 
       className="relative z-[1] flex min-h-screen min-h-[100dvh] w-full flex-col justify-center overflow-hidden bg-[#F5F6F9] text-[#090A0B] transition-colors duration-300 dark:bg-[#07080A] dark:text-[#fafafa]"
       style={{ fontFamily: "'Manrope', 'Inter', system-ui, -apple-system, sans-serif" }}
     >
-      {/* Full-viewport monochrome eclipse & seated builder plate — identical full-bleed layout in Dark & Light */}
+      {/* Full-bleed Hero Visual Plate */}
       <motion.div
         aria-hidden="true"
         style={reducedMotion ? undefined : { y: plateY }}
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        {/* Sleek eclipse orbital loader shown cleanly while hero artwork streams in */}
-        <AnimatePresence>
-          {!heroLoaded && (
+        {isDark ? (
+          <>
+            {/* Sleek eclipse orbital loader shown cleanly while Dark Mode hero streams in */}
+            <AnimatePresence>
+              {!heroLoaded && (
+                <motion.div
+                  key="hero-eclipse-loader"
+                  initial={{ opacity: 1 }}
+                  exit={{ opacity: 0, scale: 1.06 }}
+                  transition={{ duration: 0.65, ease: EASE }}
+                  className="absolute inset-0 flex items-center justify-center lg:justify-end lg:pr-[11vw]"
+                >
+                  <div className="relative h-[54vmin] w-[54vmin] max-h-[520px] max-w-[520px]">
+                    <motion.div
+                      animate={
+                        reducedMotion
+                          ? undefined
+                          : { scale: [0.96, 1.04, 0.96], opacity: [0.35, 0.72, 0.35] }
+                      }
+                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                      className="absolute inset-0 rounded-full blur-2xl"
+                      style={{
+                        background:
+                          'radial-gradient(circle, transparent 54%, rgba(229,231,235,0.28) 67%, rgba(200,255,46,0.12) 73%, transparent 84%)',
+                      }}
+                    />
+                    <motion.div
+                      animate={reducedMotion ? undefined : { rotate: 360 }}
+                      transition={{ duration: 1.9, repeat: Infinity, ease: 'linear' }}
+                      className="absolute inset-[14%] rounded-full"
+                      style={{
+                        background:
+                          'conic-gradient(from 0deg, transparent 0deg, rgba(243,244,246,0.7) 70deg, rgba(200,255,46,0.85) 110deg, transparent 155deg)',
+                        WebkitMaskImage:
+                          'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1px))',
+                        maskImage:
+                          'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1px))',
+                      }}
+                    />
+                    <div className="absolute inset-[14%] rounded-full border border-white/15" />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Dark Mode eclipse & seated builder (unchanged) */}
             <motion.div
-              key="hero-eclipse-loader"
-              initial={{ opacity: 1 }}
-              exit={{ opacity: 0, scale: 1.06 }}
-              transition={{ duration: 0.65, ease: EASE }}
-              className="absolute inset-0 flex items-center justify-center lg:justify-end lg:pr-[11vw]"
-            >
-              <div className="relative h-[54vmin] w-[54vmin] max-h-[520px] max-w-[520px]">
-                <motion.div
-                  animate={
-                    reducedMotion
-                      ? undefined
-                      : { scale: [0.96, 1.04, 0.96], opacity: [0.35, 0.72, 0.35] }
-                  }
-                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute inset-0 rounded-full blur-2xl"
-                  style={{
-                    background: isDark
-                      ? 'radial-gradient(circle, transparent 54%, rgba(229,231,235,0.28) 67%, rgba(200,255,46,0.12) 73%, transparent 84%)'
-                      : 'radial-gradient(circle, transparent 54%, rgba(100,110,126,0.22) 67%, rgba(101,163,13,0.12) 73%, transparent 84%)',
-                  }}
-                />
-                <motion.div
-                  animate={reducedMotion ? undefined : { rotate: 360 }}
-                  transition={{ duration: 1.9, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-[14%] rounded-full"
-                  style={{
-                    background: isDark
-                      ? 'conic-gradient(from 0deg, transparent 0deg, rgba(243,244,246,0.7) 70deg, rgba(200,255,46,0.85) 110deg, transparent 155deg)'
-                      : 'conic-gradient(from 0deg, transparent 0deg, rgba(55,65,81,0.45) 70deg, rgba(101,163,13,0.75) 110deg, transparent 155deg)',
-                    WebkitMaskImage:
-                      'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1px))',
-                    maskImage:
-                      'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1px))',
-                  }}
-                />
-                <div className="absolute inset-[14%] rounded-full border border-line-subtle/15" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Fast WebP + progressive JPEG hero plate with smooth blur-to-sharp reveal */}
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, scale: 1.045 }}
-          animate={
-            heroLoaded
-              ? { opacity: 1, scale: 1 }
-              : reducedMotion
-                ? { opacity: 0 }
-                : { opacity: 0, scale: 1.045 }
-          }
-          transition={{ duration: 0.75, ease: EASE }}
-          className="absolute inset-0 h-full w-full will-change-transform"
-        >
-          <picture key={theme} className="block h-full w-full">
-            <source srcSet={webpSrc} type="image/webp" />
-            <motion.img
-              ref={imgRef}
-              src={jpgSrc}
-              alt=""
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              onLoad={() => setHeroLoaded(true)}
-              onError={() => setHeroLoaded(true)}
+              initial={reducedMotion ? false : { opacity: 0, scale: 1.045 }}
               animate={
-                reducedMotion || !heroLoaded
-                  ? undefined
-                  : {
-                      scale: [1, 1.03, 1],
-                    }
+                heroLoaded
+                  ? { opacity: 1, scale: 1 }
+                  : reducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 1.045 }
               }
-              transition={{
-                duration: 16,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="absolute inset-0 h-full w-full object-cover object-[66%_center] lg:object-[72%_center] will-change-transform"
-              style={{
-                filter: isDark
-                  ? heroLoaded
-                    ? 'grayscale(1) contrast(1.06) brightness(0.98)'
-                    : 'grayscale(1) blur(10px) brightness(0.85)'
-                  : heroLoaded
-                    ? 'contrast(1.03)'
-                    : 'blur(10px)',
-                transition: 'filter 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-            />
-          </picture>
-        </motion.div>
+              transition={{ duration: 0.75, ease: EASE }}
+              className="absolute inset-0 h-full w-full will-change-transform"
+            >
+              <picture className="block h-full w-full">
+                <source srcSet="/assets/hero-eclipse-builder.webp" type="image/webp" />
+                <motion.img
+                  ref={imgRef}
+                  src="/assets/hero-eclipse-builder.jpg"
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  onLoad={() => setHeroLoaded(true)}
+                  onError={() => setHeroLoaded(true)}
+                  animate={
+                    reducedMotion || !heroLoaded
+                      ? undefined
+                      : {
+                          scale: [1, 1.03, 1],
+                        }
+                  }
+                  transition={{
+                    duration: 16,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                  className="absolute inset-0 h-full w-full object-cover object-[66%_center] lg:object-[72%_center] will-change-transform"
+                  style={{
+                    filter: heroLoaded
+                      ? 'grayscale(1) contrast(1.06) brightness(0.98)'
+                      : 'grayscale(1) blur(10px) brightness(0.85)',
+                    transition: 'filter 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                />
+              </picture>
+            </motion.div>
 
-        {/* Soft left readability feather & tight edge-only bottom dissolve */}
-        <div
-          className="absolute inset-0 z-[1]"
-          style={{
-            background: isDark
-              ? [
+            {/* Clean subtle moving starfield strictly behind the seated boy */}
+            <HeroStarfieldCanvas />
+
+            {/* Soft left readability feather & tight edge-only bottom dissolve */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background: [
                   'linear-gradient(to bottom, rgba(7,8,10,0.12) 0%, rgba(7,8,10,0) 76%, rgba(7,8,10,0.28) 89%, rgba(7,8,10,0.72) 96%, #07080A 100%)',
                   'linear-gradient(to right, #07080A 0%, rgba(7,8,10,0.88) 18%, rgba(7,8,10,0.48) 36%, rgba(7,8,10,0) 56%, rgba(7,8,10,0.2) 100%)',
-                ].join(', ')
-              : [
-                  'linear-gradient(to bottom, rgba(245,246,249,0.08) 0%, rgba(245,246,249,0) 76%, rgba(245,246,249,0.34) 89%, rgba(245,246,249,0.78) 96%, #F5F6F9 100%)',
-                  'linear-gradient(to right, #F5F6F9 0%, rgba(245,246,249,0.92) 18%, rgba(245,246,249,0.52) 36%, rgba(245,246,249,0) 56%, rgba(245,246,249,0.14) 100%)',
                 ].join(', '),
-          }}
-        />
-
-        {/* Living twinkling starfield drifting smoothly behind the seated developer (above gradient glaze so stars stay vivid) */}
-        <HeroStarfieldCanvas />
+              }}
+            />
+          </>
+        ) : (
+          /* Light Mode: Razor-sharp brushed-silver solar eclipse + floating crystal glass Blind Dossier */
+          <HeroLightEclipseStage />
+        )}
       </motion.div>
 
-      {/* Left-aligned Editorial Hero Block (exact same layout in Light & Dark Mode) */}
+      {/* Left-aligned Editorial Hero Block (exact same layout & position in both Dark & Light modes) */}
       <motion.div
         style={reducedMotion ? undefined : { y: copyY, opacity: copyOpacity }}
         className="relative z-[4] mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-6 pt-28 pb-16 sm:px-12 lg:justify-start lg:px-[5.2vw] lg:pt-[25vh]"
