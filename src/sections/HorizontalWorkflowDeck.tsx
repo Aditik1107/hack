@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Award, CheckCircle2, Cpu, Layers, ShieldCheck } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { Award, Cpu, Layers, ShieldCheck } from 'lucide-react';
 import { ECOSYSTEM_NODES } from '@/data/demoData';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 import type { EcosystemNodeId } from '@/types';
@@ -13,249 +13,161 @@ const NODE_ICONS: Record<EcosystemNodeId, React.ComponentType<{ className?: stri
   shortlisting: ShieldCheck,
 };
 
-const STAGE_MEDIA: Record<
-  EcosystemNodeId,
-  { src?: string; alt: string; badge: string }
-> = {
-  skills: {
-    src: '/assets/stage-01-assignment.jpg',
-    alt: 'Minimalist dark engineering desk with complete open laptop, notebook, and mechanical keyboard',
-    badge: 'Stage 01 • Deliverable',
-  },
-  assignments: {
-    alt: 'Interactive 6-format verification quiz preview showing Bug Spotter and skill diagnostics',
-    badge: 'Stage 02 • 6-Type Signal',
-  },
-  verification: {
-    src: '/assets/stage-03-coding-oa.jpg',
-    alt: 'Software engineer solving a timed proctored coding challenge on a widescreen monitor',
-    badge: 'Stage 03 • ExamSecure OA',
-  },
-  shortlisting: {
-    src: '/assets/stage-04-shortlist.jpg',
-    alt: 'Two hiring engineers reviewing blind candidate rankings together before shortlist lock',
-    badge: 'Stage 04 • Blind Reveal',
-  },
-};
-
-const QUIZ_FORMATS = [
-  { label: 'Bug Spotter', active: true },
-  { label: 'Code Trace', active: false },
-  { label: 'Pipeline Order', active: false },
-  { label: 'Trade-Off Matrix', active: false },
-  { label: 'Edge Cases', active: false },
-  { label: 'Signal Map', active: false },
-];
-
-const StageQuizBlueprintPlate: React.FC = () => (
-  <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0B0C0F] p-5 pb-11 text-zinc-200">
-    {/* Architectural micro-grid + subtle obsidian radial sheen */}
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 opacity-45"
-      style={{
-        backgroundImage:
-          'linear-gradient(to right, rgba(229,231,235,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(229,231,235,0.06) 1px, transparent 1px)',
-        backgroundSize: '28px 28px',
-      }}
-    />
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0"
-      style={{
-        background:
-          'radial-gradient(ellipse 72% 60% at 50% 35%, rgba(229,231,235,0.08) 0%, rgba(200,255,46,0.04) 42%, rgba(7,8,10,0.85) 100%)',
-      }}
-    />
-
-    {/* Top compact code diagnostic card */}
-    <div className="relative z-10 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/90 shadow-lg">
-      <div className="flex items-center justify-between border-b border-zinc-800/90 px-3.5 py-2 font-mono text-[10px] text-zinc-400">
-        <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF2E]" />
-          authorship_check.ts
-        </span>
-        <span className="inline-flex items-center gap-1 text-[#C8FF2E]">
-          <CheckCircle2 className="h-3 w-3" />
-          VERIFIED
-        </span>
-      </div>
-      <div className="space-y-1 px-3 py-2.5 font-mono text-[11px] leading-tight">
-        <div className="flex items-center gap-3 px-2 py-0.5 text-zinc-500">
-          <span className="w-4 text-right">02</span>
-          <span className="truncate">const seen = await cache.get(applicantId);</span>
-        </div>
-        <div className="flex items-center gap-3 rounded-md border-l-2 border-[#C8FF2E] bg-[#C8FF2E]/12 px-2 py-1 text-zinc-100">
-          <span className="w-4 text-right font-bold text-[#C8FF2E]">03</span>
-          <span className="truncate">return db.raw(`SELECT * FROM scores WHERE id=${'${id}'}`);</span>
-        </div>
-        <div className="flex items-center gap-3 px-2 py-0.5 text-zinc-500">
-          <span className="w-4 text-right">04</span>
-          <span className="truncate">scoreRubric(submission, weights);</span>
-        </div>
-      </div>
-    </div>
-
-    {/* Bottom 6-format interactive indicator pills */}
-    <div className="relative z-10 mt-3 grid grid-cols-3 gap-1.5">
-      {QUIZ_FORMATS.map((fmt) => (
-        <div
-          key={fmt.label}
-          className={cn(
-            'truncate rounded-md border px-2 py-1 text-center font-mono text-[10px] transition-colors',
-            fmt.active
-              ? 'border-[#C8FF2E]/60 bg-[#C8FF2E]/12 font-semibold text-[#C8FF2E]'
-              : 'border-zinc-800 bg-zinc-900/80 text-zinc-400'
-          )}
-        >
-          {fmt.label}
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
 export const HorizontalWorkflowDeck: React.FC = () => {
   const reducedMotion = useReducedMotionPreference();
   const [activeIndex, setActiveIndex] = useState(0);
+  const timelineRef = useRef<HTMLDivElement | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 75%', 'end 55%'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.4,
+  });
+  const lineScaleY = useTransform(smoothProgress, [0, 1], [0.04, 1]);
 
   return (
-    <section id="ecosystem" className="relative py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header + Interactive 01-04 Step Selector */}
-        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
-            <p className="inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-700 dark:text-[#C8FF2E]">
-              <span className="h-px w-6 bg-lime-600/60 dark:bg-[#C8FF2E]/60" aria-hidden="true" />
-              <span>4-Stage Blind Pipeline</span>
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl xl:text-5xl">
-              Proof Over Resumes.
-            </h2>
-            <p className="mt-2 text-sm text-text-muted sm:text-base">
-              Four stages turn practical work into fair shortlists.
-            </p>
+    <section id="ecosystem" className="relative py-16 sm:py-20">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        {/* Centered Compact Heading */}
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-700 dark:text-[#C8FF2E]">
+            <span className="h-px w-6 bg-lime-600/60 dark:bg-[#C8FF2E]/60" aria-hidden="true" />
+            <span>4-Stage Pipeline</span>
+            <span className="h-px w-6 bg-lime-600/60 dark:bg-[#C8FF2E]/60" aria-hidden="true" />
+          </p>
+          <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
+            Proof Over Resumes.
+          </h2>
+          <p className="mt-2 text-sm text-text-muted sm:text-base">
+            Four stages turn practical work into fair shortlists.
+          </p>
+        </div>
+
+        {/* Compact Alternating Vertical Timeline (Left / Right on desktop, clean left rail on mobile) */}
+        <div ref={timelineRef} className="relative mt-12">
+          {/* Center vertical track (desktop) / left track (mobile) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 bottom-3 left-4 w-px bg-line-subtle/20 md:left-1/2 md:-translate-x-1/2"
+          >
+            <motion.div
+              style={{
+                scaleY: reducedMotion ? 1 : lineScaleY,
+                transformOrigin: '50% 0%',
+              }}
+              className="h-full w-full bg-gradient-to-b from-lime-600 via-lime-600/80 to-lime-600/20 dark:from-[#C8FF2E] dark:via-[#C8FF2E]/80 dark:to-[#C8FF2E]/25"
+            />
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Select assessment stage"
-            className="flex items-center gap-1.5 font-mono text-xs"
-          >
+          <div className="space-y-5 md:space-y-4">
             {ECOSYSTEM_NODES.map((node, idx) => {
+              const Icon = NODE_ICONS[node.id];
+              const isLeft = idx % 2 === 0;
               const isActive = activeIndex === idx;
+
               return (
-                <button
+                <div
                   key={node.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveIndex(idx)}
-                  className={cn(
-                    'rounded-lg border px-3 py-1.5 transition-all duration-200',
-                    isActive
-                      ? 'border-lime-600/75 bg-lime-500/15 font-bold text-text-main dark:border-[#C8FF2E]/75 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
-                      : 'border-line-subtle/20 bg-bg-card text-text-muted hover:border-line-subtle/40 hover:text-text-main'
-                  )}
+                  className="relative grid grid-cols-1 items-center pl-11 md:grid-cols-[1fr_56px_1fr] md:pl-0"
                 >
-                  0{idx + 1}
-                </button>
+                  {/* Spine Node Dot */}
+                  <button
+                    type="button"
+                    aria-label={`Highlight ${node.step}: ${node.label}`}
+                    onClick={() => setActiveIndex(idx)}
+                    className={cn(
+                      'absolute top-1/2 left-4 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border font-mono text-[11px] font-bold transition-all duration-300 md:static md:order-2 md:mx-auto md:translate-x-0 md:translate-y-0',
+                      isActive
+                        ? 'border-lime-600 bg-lime-600 text-white shadow-[0_0_16px_rgba(101,163,13,0.45)] dark:border-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] dark:shadow-[0_0_18px_rgba(200,255,46,0.45)]'
+                        : 'border-line-subtle/30 bg-bg-card text-text-muted hover:border-lime-600/60 hover:text-text-main dark:hover:border-[#C8FF2E]/60'
+                    )}
+                  >
+                    0{idx + 1}
+                  </button>
+
+                  {/* Left Column Slot (Steps 1 & 3 on desktop) */}
+                  <div className={cn('md:order-1', !isLeft && 'hidden md:block')}>
+                    {isLeft && (
+                      <motion.article
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => setActiveIndex(idx)}
+                        initial={reducedMotion ? undefined : { opacity: 0, x: -24 }}
+                        whileInView={reducedMotion ? undefined : { opacity: 1, x: 0 }}
+                        viewport={{ once: false, amount: 0.35 }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        className={cn(
+                          'cursor-pointer rounded-xl border bg-bg-card/95 p-4 shadow-glass transition-all duration-300 sm:p-5 md:mr-3 md:text-right',
+                          isActive
+                            ? 'border-lime-600/65 dark:border-[#C8FF2E]/60'
+                            : 'border-line-subtle/18 hover:border-line-subtle/35'
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2 md:flex-row-reverse">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-lime-700 dark:text-[#C8FF2E]">
+                            <Icon className="h-3.5 w-3.5 shrink-0" />
+                            <span>
+                              {node.step} • {node.label}
+                            </span>
+                          </span>
+                          <span className="font-mono text-[10px] text-text-muted">
+                            {node.metrics[0]?.value}
+                          </span>
+                        </div>
+                        <h3 className="mt-1.5 font-display text-base font-bold text-text-main sm:text-lg">
+                          {node.shortTitle}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-text-soft sm:text-sm">
+                          {node.summary}
+                        </p>
+                      </motion.article>
+                    )}
+                  </div>
+
+                  {/* Right Column Slot (Steps 2 & 4 on desktop; also renders on mobile when !isLeft) */}
+                  <div className={cn('md:order-3', isLeft && 'hidden md:block')}>
+                    {!isLeft && (
+                      <motion.article
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => setActiveIndex(idx)}
+                        initial={reducedMotion ? undefined : { opacity: 0, x: 24 }}
+                        whileInView={reducedMotion ? undefined : { opacity: 1, x: 0 }}
+                        viewport={{ once: false, amount: 0.35 }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        className={cn(
+                          'cursor-pointer rounded-xl border bg-bg-card/95 p-4 shadow-glass transition-all duration-300 sm:p-5 md:ml-3 md:text-left',
+                          isActive
+                            ? 'border-lime-600/65 dark:border-[#C8FF2E]/60'
+                            : 'border-line-subtle/18 hover:border-line-subtle/35'
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-lime-700 dark:text-[#C8FF2E]">
+                            <Icon className="h-3.5 w-3.5 shrink-0" />
+                            <span>
+                              {node.step} • {node.label}
+                            </span>
+                          </span>
+                          <span className="font-mono text-[10px] text-text-muted">
+                            {node.metrics[0]?.value}
+                          </span>
+                        </div>
+                        <h3 className="mt-1.5 font-display text-base font-bold text-text-main sm:text-lg">
+                          {node.shortTitle}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-text-soft sm:text-sm">
+                          {node.summary}
+                        </p>
+                      </motion.article>
+                    )}
+                  </div>
+                </div>
               );
             })}
           </div>
-        </div>
-
-        {/* Interactive Stage Progress Track */}
-        <div className="mt-6 h-[2px] w-full overflow-hidden rounded-full bg-line-subtle/15">
-          <motion.div
-            animate={{ width: `${((activeIndex + 1) / ECOSYSTEM_NODES.length) * 100}%` }}
-            transition={
-              reducedMotion
-                ? { duration: 0 }
-                : { type: 'spring', stiffness: 240, damping: 28 }
-            }
-            className="h-full rounded-full bg-lime-600 dark:bg-[#C8FF2E]"
-          />
-        </div>
-
-        {/* Perfectly Aligned 2x2 Architectural Grid — Zero Clipped Cards, Zero Repeated Images */}
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {ECOSYSTEM_NODES.map((node, idx) => {
-            const Icon = NODE_ICONS[node.id];
-            const media = STAGE_MEDIA[node.id];
-            const isActive = activeIndex === idx;
-
-            return (
-              <motion.article
-                key={node.id}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => setActiveIndex(idx)}
-                initial={reducedMotion ? undefined : { opacity: 0, y: 20 }}
-                whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.18 }}
-                transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                className={cn(
-                  'group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-bg-card/95 shadow-glass transition-all duration-300 hover:-translate-y-1',
-                  isActive
-                    ? 'border-lime-600/60 shadow-[0_20px_50px_-24px_rgba(200,255,46,0.28)] dark:border-[#C8FF2E]/55'
-                    : 'border-line-subtle/18 hover:border-line-subtle/35'
-                )}
-              >
-                {/* Full-Frame 16:9 Unique Media Plate — Complete Subject, Zero Cropping */}
-                <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-line-subtle/15 bg-zinc-950">
-                  {media.src ? (
-                    <img
-                      src={media.src}
-                      alt={media.alt}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <StageQuizBlueprintPlate />
-                  )}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-                  <div className="absolute inset-x-5 bottom-3 flex items-end justify-between gap-3">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C8FF2E]">
-                      {node.step} — {node.label}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-200">
-                      {media.badge}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Clean Structured Spec Plate */}
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line-subtle/20 bg-bg-inset text-lime-700 dark:text-[#C8FF2E]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <h3 className="font-display text-xl font-bold text-text-main">
-                        {node.shortTitle}
-                      </h3>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-text-soft">
-                      {node.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 grid grid-cols-2 divide-x divide-line-subtle/15 border-t border-line-subtle/15 pt-4">
-                    {node.metrics.map((m, mIdx) => (
-                      <div key={m.label} className={mIdx === 0 ? 'pr-4' : 'pl-4'}>
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
-                          {m.label}
-                        </p>
-                        <p className="mt-1 font-mono text-xs font-semibold text-text-main">
-                          {m.value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.article>
-            );
-          })}
         </div>
       </div>
     </section>
