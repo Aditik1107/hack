@@ -7,7 +7,7 @@ export const AboutSection: React.FC = () => {
   return (
     <section
       id="about"
-      className="relative bg-bg-secondary/45 pt-16 pb-10 backdrop-blur-[2px] sm:pt-20 sm:pb-12"
+      className="relative bg-bg-secondary/20 pt-16 pb-10 backdrop-blur-[1px] sm:pt-20 sm:pb-12 dark:bg-bg-secondary/35"
     >
       <div
         aria-hidden="true"

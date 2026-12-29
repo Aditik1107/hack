@@ -96,7 +96,7 @@ export const InteractiveStudioSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="studio-3d"
-      className="relative z-[1] bg-gradient-to-b from-[#F5F6F9] via-[#F5F6F9]/95 to-bg-secondary/50 pt-14 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/90 dark:to-bg-secondary/45"
+      className="relative z-[1] bg-gradient-to-b from-[#F5F6F9] via-[#F5F6F9]/25 to-transparent pt-14 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/30 dark:to-transparent"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Clean Minimal Header + Candidate / Company Switch */}
@@ -120,7 +120,7 @@ export const InteractiveStudioSection: React.FC = () => {
           <div
             role="tablist"
             aria-label="Choose interactive demo mode"
-            className="inline-flex rounded-xl border border-zinc-900/12 bg-white p-1 shadow-sm dark:border-line-subtle/20 dark:bg-bg-card dark:shadow-glass"
+            className="glass-surface inline-flex rounded-xl p-1"
           >
             <button
               type="button"
@@ -169,10 +169,10 @@ export const InteractiveStudioSection: React.FC = () => {
                     transformOrigin: '50% 0%',
                   }
             }
-            className="overflow-hidden rounded-2xl border border-zinc-900/12 bg-white shadow-[0_24px_60px_-20px_rgba(15,17,21,0.14),0_2px_6px_-2px_rgba(15,17,21,0.06)] will-change-transform dark:border-line-subtle/20 dark:bg-bg-card/95 dark:shadow-glass"
+            className="glass-surface overflow-hidden rounded-2xl will-change-transform"
           >
             {/* App Titlebar Chrome */}
-            <div className="flex items-center justify-between gap-3 border-b border-zinc-900/10 bg-[#F3F5F8] px-4 py-2.5 sm:px-6 dark:border-line-subtle/15 dark:bg-bg-secondary/90">
+            <div className="flex items-center justify-between gap-3 border-b border-line-subtle/15 bg-white/50 px-4 py-2.5 backdrop-blur-md sm:px-6 dark:bg-white/[0.04]">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-zinc-400/50 dark:bg-line-subtle/30" />
@@ -200,7 +200,7 @@ export const InteractiveStudioSection: React.FC = () => {
                   className="grid divide-y divide-zinc-900/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-line-subtle/15"
                 >
                   {/* Left: Full-Frame Editorial Studio Photo + Live Blind Pass Readout */}
-                  <div className="flex flex-col justify-between bg-[#F8F9FB] p-5 sm:p-6 lg:col-span-5 dark:bg-bg-secondary/50">
+                  <div className="flex flex-col justify-between bg-white/35 p-5 sm:p-6 lg:col-span-5 dark:bg-white/[0.02]">
                     <div className="space-y-4">
                       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-zinc-900/12 bg-zinc-950 shadow-sm dark:border-line-subtle/15">
                         {!loadedMap.candidate && (
@@ -226,7 +226,7 @@ export const InteractiveStudioSection: React.FC = () => {
                         </picture>
                       </div>
 
-                      <div className="space-y-3 rounded-xl border border-zinc-900/10 bg-white p-4 shadow-sm dark:border-line-subtle/15 dark:bg-bg-card dark:shadow-none">
+                      <div className="space-y-3 rounded-xl border border-line-subtle/15 bg-white/65 p-4 backdrop-blur-md dark:bg-white/[0.04]">
                         <div className="flex items-center justify-between text-xs">
                           <span className="inline-flex items-center gap-1.5 font-mono font-bold text-text-main">
                             <EyeOff className="h-3.5 w-3.5 text-[#4D7C0F] dark:text-[#C8FF2E]" />
@@ -352,7 +352,7 @@ export const InteractiveStudioSection: React.FC = () => {
                   className="grid divide-y divide-zinc-900/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-line-subtle/15"
                 >
                   {/* Left: Tactile Weight Controls + Full-Frame Editorial Team Photo */}
-                  <div className="flex flex-col justify-between bg-[#F8F9FB] p-5 sm:p-6 lg:col-span-5 dark:bg-bg-secondary/50">
+                  <div className="flex flex-col justify-between bg-white/35 p-5 sm:p-6 lg:col-span-5 dark:bg-white/[0.02]">
                     <div className="space-y-4">
                       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-zinc-900/12 bg-zinc-200 shadow-sm dark:border-line-subtle/15 dark:bg-zinc-950">
                         {!loadedMap.company && (
@@ -392,7 +392,7 @@ export const InteractiveStudioSection: React.FC = () => {
                         ).map((slider) => (
                           <label
                             key={slider.key}
-                            className="block rounded-lg border border-zinc-900/10 bg-white px-3 py-2 text-xs shadow-sm dark:border-line-subtle/15 dark:bg-bg-card dark:shadow-none"
+                            className="block rounded-lg border border-line-subtle/15 bg-white/65 px-3 py-2 text-xs backdrop-blur-md dark:bg-white/[0.04]"
                           >
                             <div className="flex items-center justify-between font-mono text-[11px]">
                               <span className="text-text-muted">{slider.label}</span>
@@ -460,17 +460,17 @@ export const InteractiveStudioSection: React.FC = () => {
                         </button>
                       </div>
 
-                      <div className="mt-4 space-y-2.5">
+                      <div className="glass-table-shell mt-4 divide-y divide-line-subtle/10 overflow-hidden rounded-xl">
                         {rankedCandidates.map((cand, idx) => (
                           <motion.div
                             key={cand.candidateId}
                             layout
                             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
                             className={cn(
-                              'flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs',
+                              'flex items-center justify-between gap-3 px-4 py-3 text-xs transition-colors',
                               idx === 0
-                                ? 'border-lime-600/45 bg-[#C8FF2E]/16 dark:border-[#C8FF2E]/45 dark:bg-[#C8FF2E]/[0.07]'
-                                : 'border-zinc-900/10 bg-[#F8F9FB] dark:border-line-subtle/15 dark:bg-bg-inset/60'
+                                ? 'bg-[#C8FF2E]/16 dark:bg-[#C8FF2E]/[0.08]'
+                                : 'hover:bg-zinc-950/[0.03] dark:hover:bg-white/[0.04]'
                             )}
                           >
                             <div className="flex items-center gap-3">

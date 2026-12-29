@@ -920,60 +920,62 @@ export function BlindShortlistWorkspace({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-line-subtle/15 text-text-muted">
-                  <th className="py-2 pr-3">Factor (No PII)</th>
-                  {compareCandidates.map((c) => (
-                    <th key={c.application_id} className="py-2 px-3 font-mono font-bold text-text-main">
-                      {c.anonymous_applicant_id} (#{c.ranking_position ?? '—'})
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-subtle/10">
-                <tr>
-                  <td className="py-2 pr-3 text-text-muted">Overall Score</td>
-                  {compareCandidates.map((c) => (
-                    <td key={`ov-${c.application_id}`} className="py-2 px-3 font-bold text-text-main">
-                      {c.overall_score ?? 'Pending'}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <td className="py-2 pr-3 text-text-muted">Assignment Score</td>
-                  {compareCandidates.map((c) => (
-                    <td key={`as-${c.application_id}`} className="py-2 px-3 text-text-main">
-                      {c.score_breakdown?.assignment_score ?? 'Pending'}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <td className="py-2 pr-3 text-text-muted">Technical Skills</td>
-                  {compareCandidates.map((c) => (
-                    <td key={`ts-${c.application_id}`} className="py-2 px-3 text-text-main">
-                      {c.score_breakdown?.technical_skill_score ?? 'Pending'}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <td className="py-2 pr-3 text-text-muted">Questions Score</td>
-                  {compareCandidates.map((c) => (
-                    <td key={`qs-${c.application_id}`} className="py-2 px-3 text-text-main">
-                      {c.score_breakdown?.question_performance_score ?? 'Pending'}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <td className="py-2 pr-3 text-text-muted">Matched Skills</td>
-                  {compareCandidates.map((c) => (
-                    <td key={`ms-${c.application_id}`} className="py-2 px-3 text-text-main">
-                      {c.score_breakdown?.skill_match_details?.matched?.join(', ') || 'None'}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
+            <div className="glass-table-shell overflow-x-auto rounded-2xl">
+              <table className="glass-table w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-line-subtle/15 text-text-muted">
+                    <th className="py-3 px-4">Factor (No PII)</th>
+                    {compareCandidates.map((c) => (
+                      <th key={c.application_id} className="py-3 px-4 font-mono font-bold text-text-main">
+                        {c.anonymous_applicant_id} (#{c.ranking_position ?? '—'})
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line-subtle/10">
+                  <tr>
+                    <td className="py-2.5 px-4 text-text-muted">Overall Score</td>
+                    {compareCandidates.map((c) => (
+                      <td key={`ov-${c.application_id}`} className="py-2.5 px-4 font-bold text-text-main">
+                        {c.overall_score ?? 'Pending'}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-4 text-text-muted">Assignment Score</td>
+                    {compareCandidates.map((c) => (
+                      <td key={`as-${c.application_id}`} className="py-2.5 px-4 text-text-main">
+                        {c.score_breakdown?.assignment_score ?? 'Pending'}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-4 text-text-muted">Technical Skills</td>
+                    {compareCandidates.map((c) => (
+                      <td key={`ts-${c.application_id}`} className="py-2.5 px-4 text-text-main">
+                        {c.score_breakdown?.technical_skill_score ?? 'Pending'}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-4 text-text-muted">Questions Score</td>
+                    {compareCandidates.map((c) => (
+                      <td key={`qs-${c.application_id}`} className="py-2.5 px-4 text-text-main">
+                        {c.score_breakdown?.question_performance_score ?? 'Pending'}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-4 text-text-muted">Matched Skills</td>
+                    {compareCandidates.map((c) => (
+                      <td key={`ms-${c.application_id}`} className="py-2.5 px-4 text-text-main">
+                        {c.score_breakdown?.skill_match_details?.matched?.join(', ') || 'None'}
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

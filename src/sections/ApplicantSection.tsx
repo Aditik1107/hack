@@ -80,9 +80,9 @@ export const ApplicantSection: React.FC = () => {
           transition={{ duration: 0.55 }}
           className="lg:col-span-7"
         >
-          <div className="overflow-hidden rounded-2xl border border-line-subtle/20 bg-bg-card/95 shadow-glass">
+          <div className="glass-surface overflow-hidden rounded-2xl">
             {/* Compact App Header Strip */}
-            <div className="flex items-center justify-between border-b border-line-subtle/15 bg-bg-secondary/80 px-5 py-2.5 font-mono text-[11px] text-text-muted">
+            <div className="flex items-center justify-between border-b border-line-subtle/15 bg-white/50 px-5 py-2.5 font-mono text-[11px] text-text-muted backdrop-blur-md dark:bg-white/[0.04]">
               <span>Candidate Workspace • {APPLICANT_DEMO.candidateId}</span>
               <span className="text-lime-700 dark:text-[#C8FF2E]">{APPLICANT_DEMO.status}</span>
             </div>

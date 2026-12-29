@@ -111,8 +111,8 @@ export const PlatformPreviewSection: React.FC<PlatformPreviewSectionProps> = ({
                 </span>
               </div>
 
-              <div className="mt-4 overflow-x-auto rounded-xl border border-line-subtle/15 bg-bg-inset/75">
-                <table className="w-full min-w-[460px] text-left text-xs">
+              <div className="glass-table-shell mt-4 overflow-x-auto rounded-2xl">
+                <table className="glass-table w-full min-w-[460px] text-left text-xs">
                   <thead className="border-b border-line-subtle/15 font-mono text-[10px] uppercase tracking-wider text-text-muted">
                     <tr>
                       <th className="px-3.5 py-2.5">Blind ID</th>

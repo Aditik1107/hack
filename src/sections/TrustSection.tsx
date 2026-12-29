@@ -55,8 +55,8 @@ export const TrustSection: React.FC = () => {
         <div className="mt-12 grid items-stretch gap-8 lg:grid-cols-12">
           {/* Left: Clean Interactive 3-Stage Privacy Switcher (no cluttered 3D canvas) */}
           <div className="lg:col-span-5">
-            <div className="flex h-full flex-col justify-between rounded-xl border border-line-subtle/20 bg-bg-card/95 p-5 shadow-glass">
-              <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-line-subtle/15 bg-bg-secondary px-6 py-10 text-center">
+            <div className="glass-surface flex h-full flex-col justify-between rounded-2xl p-5">
+              <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-line-subtle/15 bg-white/45 px-6 py-10 text-center backdrop-blur-md dark:bg-white/[0.03]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentStage.id}
@@ -113,8 +113,8 @@ export const TrustSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Crisp 2x2 Architectural Matrix */}
-          <div className="overflow-hidden rounded-xl border border-line-subtle/20 bg-bg-card/85 lg:col-span-7">
+          {/* Right: Crisp 2x2 Glassified Architectural Matrix */}
+          <div className="glass-table-shell overflow-hidden rounded-2xl lg:col-span-7">
             <div className="grid h-full sm:grid-cols-2">
               {TRUST_PRINCIPLES.map((item, idx) => {
                 const Icon = PRINCIPLE_ICONS[idx % PRINCIPLE_ICONS.length];

@@ -100,10 +100,10 @@ export const HorizontalWorkflowDeck: React.FC = () => {
                         viewport={{ once: false, amount: 0.35 }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                         className={cn(
-                          'cursor-pointer rounded-xl border bg-bg-card/95 p-4 shadow-glass transition-all duration-300 sm:p-5 md:mr-3 md:text-right',
+                          'glass-surface cursor-pointer rounded-xl p-4 transition-all duration-300 sm:p-5 md:mr-3 md:text-right',
                           isActive
-                            ? 'border-lime-600/65 dark:border-[#C8FF2E]/60'
-                            : 'border-line-subtle/18 hover:border-line-subtle/35'
+                            ? '!border-lime-600/65 dark:!border-[#C8FF2E]/60'
+                            : 'hover:!border-line-subtle/35'
                         )}
                       >
                         <div className="flex items-center justify-between gap-2 md:flex-row-reverse">
@@ -138,10 +138,10 @@ export const HorizontalWorkflowDeck: React.FC = () => {
                         viewport={{ once: false, amount: 0.35 }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                         className={cn(
-                          'cursor-pointer rounded-xl border bg-bg-card/95 p-4 shadow-glass transition-all duration-300 sm:p-5 md:ml-3 md:text-left',
+                          'glass-surface cursor-pointer rounded-xl p-4 transition-all duration-300 sm:p-5 md:ml-3 md:text-left',
                           isActive
-                            ? 'border-lime-600/65 dark:border-[#C8FF2E]/60'
-                            : 'border-line-subtle/18 hover:border-line-subtle/35'
+                            ? '!border-lime-600/65 dark:!border-[#C8FF2E]/60'
+                            : 'hover:!border-line-subtle/35'
                         )}
                       >
                         <div className="flex items-center justify-between gap-2">

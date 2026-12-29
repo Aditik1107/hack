@@ -981,41 +981,43 @@ export function CompanyRankingDashboard({
               </button>
             </div>
 
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-line-subtle/15 text-text-muted">
-                  <th className="py-2 pr-3">Metric (No PII)</th>
-                  {compareCandidates.map((c) => (
-                    <th key={c.application_id} className="py-2 px-3 font-mono font-bold text-text-main">
-                      {c.anonymous_applicant_id} (#{c.ranking_position ?? '—'})
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-subtle/10">
-                {(
-                  [
-                    ['Overall Score', (c: RankedCandidateItem) => c.overall_score ?? 'Pending'],
-                    ['Evaluation Completeness', (c: RankedCandidateItem) => `${c.score_breakdown?.evaluation_completeness ?? 0}%`],
-                    ['Assignment Performance', (c: RankedCandidateItem) => c.score_breakdown?.assignment_score ?? 'Pending'],
-                    ['Technical Skills', (c: RankedCandidateItem) => c.score_breakdown?.technical_skill_score ?? 'Pending'],
-                    ['Problem Solving', (c: RankedCandidateItem) => c.score_breakdown?.problem_solving_score ?? 'Pending'],
-                    ['Personalized Questions', (c: RankedCandidateItem) => c.score_breakdown?.question_performance_score ?? 'Pending'],
-                    ['Campaign Skill Match', (c: RankedCandidateItem) => c.score_breakdown?.skill_match_score ?? 'N/A'],
-                    ['Matched Skills', (c: RankedCandidateItem) => c.score_breakdown?.skill_match_details?.matched?.join(', ') || 'None'],
-                  ] as [string, (c: RankedCandidateItem) => string | number][]
-                ).map(([label, getter]) => (
-                  <tr key={label}>
-                    <td className="py-2.5 pr-3 font-semibold text-text-muted">{label}</td>
+            <div className="glass-table-shell overflow-x-auto rounded-2xl">
+              <table className="glass-table w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-line-subtle/15 text-text-muted">
+                    <th className="py-3 px-4">Metric (No PII)</th>
                     {compareCandidates.map((c) => (
-                      <td key={`${label}-${c.application_id}`} className="py-2.5 px-3 text-text-main">
-                        {getter(c)}
-                      </td>
+                      <th key={c.application_id} className="py-3 px-4 font-mono font-bold text-text-main">
+                        {c.anonymous_applicant_id} (#{c.ranking_position ?? '—'})
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-line-subtle/10">
+                  {(
+                    [
+                      ['Overall Score', (c: RankedCandidateItem) => c.overall_score ?? 'Pending'],
+                      ['Evaluation Completeness', (c: RankedCandidateItem) => `${c.score_breakdown?.evaluation_completeness ?? 0}%`],
+                      ['Assignment Performance', (c: RankedCandidateItem) => c.score_breakdown?.assignment_score ?? 'Pending'],
+                      ['Technical Skills', (c: RankedCandidateItem) => c.score_breakdown?.technical_skill_score ?? 'Pending'],
+                      ['Problem Solving', (c: RankedCandidateItem) => c.score_breakdown?.problem_solving_score ?? 'Pending'],
+                      ['Personalized Questions', (c: RankedCandidateItem) => c.score_breakdown?.question_performance_score ?? 'Pending'],
+                      ['Campaign Skill Match', (c: RankedCandidateItem) => c.score_breakdown?.skill_match_score ?? 'N/A'],
+                      ['Matched Skills', (c: RankedCandidateItem) => c.score_breakdown?.skill_match_details?.matched?.join(', ') || 'None'],
+                    ] as [string, (c: RankedCandidateItem) => string | number][]
+                  ).map(([label, getter]) => (
+                    <tr key={label}>
+                      <td className="py-2.5 px-4 font-semibold text-text-muted">{label}</td>
+                      {compareCandidates.map((c) => (
+                        <td key={`${label}-${c.application_id}`} className="py-2.5 px-4 text-text-main">
+                          {getter(c)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

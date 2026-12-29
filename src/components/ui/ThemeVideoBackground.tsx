@@ -18,7 +18,7 @@ export const ThemeVideoBackground: React.FC = () => {
     const scheduleEnable = () => {
       timer = window.setTimeout(() => {
         if (!cancelled) setVideoReadyToFetch(true);
-      }, 1500);
+      }, 650);
     };
 
     if (document.readyState === 'complete') {
@@ -27,7 +27,7 @@ export const ThemeVideoBackground: React.FC = () => {
       window.addEventListener('load', scheduleEnable, { once: true });
       timer = window.setTimeout(() => {
         if (!cancelled) setVideoReadyToFetch(true);
-      }, 2800);
+      }, 1500);
     }
 
     return () => {
@@ -75,7 +75,7 @@ export const ThemeVideoBackground: React.FC = () => {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-bg-primary transition-colors duration-300"
     >
-      {/* Flowing silver-mesh background video graded cleanly into the dark/light theme */}
+      {/* Flowing silver-mesh background video graded cleanly into both Dark & Light modes from Screen 2 onward */}
       {videoReadyToFetch && (
         <video
           ref={videoRef}
@@ -88,12 +88,12 @@ export const ThemeVideoBackground: React.FC = () => {
           style={{
             filter: isDark
               ? 'invert(1) grayscale(1) brightness(1.85) contrast(1.8)'
-              : 'grayscale(1) brightness(1.16) contrast(1.06)',
+              : 'grayscale(1) brightness(1.03) contrast(1.24)',
           }}
           className={
             isDark
               ? 'h-full w-full scale-[1.03] object-cover opacity-[0.68]'
-              : 'h-full w-full scale-[1.03] object-cover opacity-[0.16]'
+              : 'h-full w-full scale-[1.03] object-cover opacity-[0.54]'
           }
         />
       )}
@@ -101,13 +101,13 @@ export const ThemeVideoBackground: React.FC = () => {
       {/* Crisp structural architectural framing rails over the video */}
       <div className="mx-auto hidden h-full max-w-7xl border-x border-line-subtle/[0.06] lg:block" />
 
-      {/* Monochrome depth glaze so centered typography stays sharp over the video */}
+      {/* Monochrome depth glaze so flowing silk waves show clearly while typography stays razor-sharp */}
       <div
         className="absolute inset-0 transition-opacity duration-300"
         style={{
           background: isDark
             ? 'linear-gradient(180deg, rgba(7,8,10,0.34) 0%, rgba(7,8,10,0.12) 28%, rgba(7,8,10,0.22) 52%, rgba(7,8,10,0.10) 76%, rgba(7,8,10,0.42) 100%)'
-            : 'linear-gradient(180deg, rgba(245,246,249,0.84) 0%, rgba(245,246,249,0.7) 35%, rgba(245,246,249,0.78) 65%, rgba(241,243,248,0.88) 100%)',
+            : 'linear-gradient(180deg, rgba(245,246,249,0.24) 0%, rgba(245,246,249,0.10) 36%, rgba(245,246,249,0.16) 72%, rgba(245,246,249,0.30) 100%)',
         }}
       />
 
@@ -117,7 +117,7 @@ export const ThemeVideoBackground: React.FC = () => {
         style={{
           background: isDark
             ? 'radial-gradient(ellipse 88% 78% at 50% 48%, transparent 35%, rgba(7,8,10,0.48) 100%)'
-            : 'radial-gradient(ellipse 90% 80% at 50% 30%, rgba(255,255,255,0.45) 0%, rgba(235,238,244,0.36) 100%)',
+            : 'radial-gradient(ellipse 92% 84% at 50% 40%, transparent 45%, rgba(235,238,244,0.32) 100%)',
         }}
       />
 

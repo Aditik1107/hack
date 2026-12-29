@@ -426,44 +426,44 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
               No campaigns match the current filter selection.
             </p>
           ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[780px] text-left text-xs">
+            <div className="glass-table-shell mt-4 overflow-x-auto rounded-2xl">
+              <table className="glass-table w-full min-w-[780px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-line-subtle/15 text-[11px] text-text-muted">
-                    <th className="pb-2.5 font-semibold">Campaign</th>
-                    <th className="pb-2.5 font-semibold">Applicants</th>
-                    <th className="pb-2.5 font-semibold">App Completion</th>
-                    <th className="pb-2.5 font-semibold">Submission Rate</th>
-                    <th className="pb-2.5 font-semibold">Avg Score</th>
-                    <th className="pb-2.5 font-semibold">Shortlist Rate</th>
-                    <th className="pb-2.5 font-semibold">Interview Rate</th>
-                    <th className="pb-2.5 font-semibold">Selection Rate</th>
-                    <th className="pb-2.5 font-semibold">Time Taken</th>
+                    <th className="py-3 pl-4 pr-3 font-semibold">Campaign</th>
+                    <th className="py-3 px-2 font-semibold">Applicants</th>
+                    <th className="py-3 px-2 font-semibold">App Completion</th>
+                    <th className="py-3 px-2 font-semibold">Submission Rate</th>
+                    <th className="py-3 px-2 font-semibold">Avg Score</th>
+                    <th className="py-3 px-2 font-semibold">Shortlist Rate</th>
+                    <th className="py-3 px-2 font-semibold">Interview Rate</th>
+                    <th className="py-3 px-2 font-semibold">Selection Rate</th>
+                    <th className="py-3 pl-2 pr-4 font-semibold">Time Taken</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line-subtle/10">
                   {snapshot.campaign_performance.map((row) => (
-                    <tr key={row.campaign_id} className="hover:bg-bg-inset/40">
-                      <td className="py-3 pr-3">
+                    <tr key={row.campaign_id}>
+                      <td className="py-3 pl-4 pr-3">
                         <p className="font-semibold text-text-main">{row.job_title}</p>
                         <p className="text-[11px] text-text-muted">
                           {row.department || 'General'} • {row.status}
                         </p>
                       </td>
-                      <td className="py-3 font-mono text-text-main">{row.applicants_count}</td>
-                      <td className="py-3 font-mono text-text-main">{row.application_completion_rate}%</td>
-                      <td className="py-3 font-mono text-text-main">{row.assignment_submission_rate}%</td>
-                      <td className="py-3 font-mono text-text-main">
+                      <td className="py-3 px-2 font-mono text-text-main">{row.applicants_count}</td>
+                      <td className="py-3 px-2 font-mono text-text-main">{row.application_completion_rate}%</td>
+                      <td className="py-3 px-2 font-mono text-text-main">{row.assignment_submission_rate}%</td>
+                      <td className="py-3 px-2 font-mono text-text-main">
                         {row.average_assignment_score !== null ? `${row.average_assignment_score}/100` : 'N/A'}
                       </td>
-                      <td className="py-3 font-mono text-text-main">{row.shortlisting_rate}%</td>
-                      <td className="py-3 font-mono text-text-main">
+                      <td className="py-3 px-2 font-mono text-text-main">{row.shortlisting_rate}%</td>
+                      <td className="py-3 px-2 font-mono text-text-main">
                         {row.interview_completion_rate !== null ? `${row.interview_completion_rate}%` : 'N/A'}
                       </td>
-                      <td className="py-3 font-mono text-emerald-500 dark:text-[#A8FFCB]">
+                      <td className="py-3 px-2 font-mono text-lime-700 dark:text-[#C8FF2E]">
                         {row.final_selection_rate}%
                       </td>
-                      <td className="py-3 text-[11px] text-text-muted">{row.recruitment_time_label}</td>
+                      <td className="py-3 pl-2 pr-4 text-[11px] text-text-muted">{row.recruitment_time_label}</td>
                     </tr>
                   ))}
                 </tbody>

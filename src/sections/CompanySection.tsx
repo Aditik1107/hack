@@ -90,7 +90,7 @@ export const CompanySection: React.FC = () => {
   };
 
   return (
-    <section id="for-companies" className="relative bg-bg-secondary/45 py-20 backdrop-blur-[2px] sm:py-28">
+    <section id="for-companies" className="relative bg-bg-secondary/20 py-20 backdrop-blur-[1px] sm:py-28 dark:bg-bg-secondary/35">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-line-subtle/20 to-transparent"
@@ -104,8 +104,8 @@ export const CompanySection: React.FC = () => {
           transition={{ duration: 0.55 }}
           className="order-2 lg:order-1 lg:col-span-7"
         >
-          <div className="overflow-hidden rounded-xl border border-line-subtle/20 bg-bg-card/95 shadow-glass">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle/15 bg-bg-secondary/70 px-5 py-4 sm:px-6">
+          <div className="glass-surface overflow-hidden rounded-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle/15 bg-white/50 px-5 py-4 backdrop-blur-md sm:px-6 dark:bg-white/[0.04]">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-lime-700 dark:text-[#C8FF2E]">
                   Recruiter Ranking Console • Demo
@@ -203,9 +203,9 @@ export const CompanySection: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-4 overflow-x-auto rounded-2xl border border-line-subtle/10 bg-bg-inset">
-              <table className="w-full min-w-[520px] text-left text-xs sm:text-sm">
-                <thead className="border-b border-line-subtle/10 text-[11px] uppercase tracking-wider text-text-muted">
+            <div className="glass-table-shell mt-4 overflow-x-auto rounded-2xl">
+              <table className="glass-table w-full min-w-[520px] text-left text-xs sm:text-sm">
+                <thead className="border-b border-line-subtle/15 text-[11px] uppercase tracking-wider text-text-muted">
                   <tr>
                     <th className="px-3.5 py-3">
                       <button
@@ -306,7 +306,7 @@ export const CompanySection: React.FC = () => {
             </div>
 
             {selectedCandidate && (
-              <div className="mt-4 rounded-2xl border border-line-subtle/10 bg-bg-inset p-4">
+              <div className="mt-4 rounded-2xl border border-line-subtle/15 bg-white/55 p-4 backdrop-blur-md dark:bg-white/[0.04]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-text-main">
