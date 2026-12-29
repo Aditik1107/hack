@@ -47,7 +47,7 @@ export const HeroLightEclipseStage: React.FC = () => {
       <div className="bg-ambient-grid absolute inset-0 opacity-70" />
 
       {/* Sculptural Light-Mode Solar Eclipse aligned to the exact same right-center locus as Dark Mode */}
-      <div className="absolute top-[50%] left-[68%] -translate-x-1/2 -translate-y-1/2 max-lg:top-[64%] max-lg:left-[54%]">
+      <div className="absolute top-[50%] left-[64%] -translate-x-1/2 -translate-y-1/2 max-lg:top-[64%] max-lg:left-[54%] xl:left-[67%]">
         {/* Soft atmospheric silver-platinum outer halo */}
         <div
           className="h-[74vmin] w-[74vmin] max-h-[680px] max-w-[680px] rounded-full"

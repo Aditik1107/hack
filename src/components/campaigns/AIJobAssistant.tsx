@@ -2,10 +2,10 @@ import { useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Cpu,
   Loader2,
   Plus,
-  Sparkles,
-  Wand2,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { analyzeJobDescription, isAIAnalyzerConfigured } from '../../services/aiAssistantService';
 import type { AIJDAnalysisResult } from '../../types/campaign';
@@ -78,7 +78,7 @@ export function AIJobAssistant({
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#7C5CFF]/20 text-[#7C5CFF]">
-              <Sparkles className="h-4 w-4" />
+              <Cpu className="h-4 w-4" />
             </span>
             <h4 className="text-sm font-semibold text-text-main">
               AI Job Description Assistant
@@ -107,7 +107,7 @@ export function AIJobAssistant({
           {analyzing ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <Wand2 className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="h-3.5 w-3.5" />
           )}
           {analyzing ? 'Analyzing...' : 'Analyze Job Description'}
         </button>

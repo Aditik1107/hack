@@ -11,7 +11,6 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Target,
   Unlock,
   Wrench,
@@ -373,7 +372,7 @@ export function CompanyAssessmentsReview() {
                       <span className="inline-flex items-center gap-1 rounded-full border border-line-subtle/15 bg-bg-inset px-2.5 py-0.5 text-[10px] text-text-muted">
                         {selected.oa_source === 'meritiq_generated' ? (
                           <>
-                            <Sparkles className="h-3 w-3" /> MeritIQ OA
+                            <ShieldCheck className="h-3 w-3" /> MeritIQ OA
                           </>
                         ) : (
                           <>
@@ -573,7 +572,7 @@ export function CompanyAssessmentsReview() {
                   Object.keys(selected.candidate_answers.rich).length > 0 && (
                     <div className="space-y-3 border-t border-line-subtle/10 pt-4">
                       <h3 className="flex items-center gap-1.5 text-sm font-bold text-text-main">
-                        <Sparkles className="h-4 w-4 text-lime-600 dark:text-[#C8FF2E]" />
+                        <Target className="h-4 w-4 text-lime-600 dark:text-[#C8FF2E]" />
                         Multi-Format Verification Responses
                       </h3>
                       {(selected.questions_snapshot?.rich_questions ?? []).map((rq) => {

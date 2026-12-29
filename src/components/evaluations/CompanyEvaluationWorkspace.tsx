@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Code2,
+  Cpu,
   ExternalLink,
   FileCode2,
   FileUp,
@@ -13,8 +14,6 @@ import {
   RefreshCw,
   Save,
   ShieldCheck,
-  Sparkles,
-  Wand2,
 } from 'lucide-react';
 import { EmptyState } from '@/components/dashboard/EmptyState';
 import {
@@ -488,7 +487,7 @@ export function CompanyEvaluationWorkspace({
                       ) : selectedBundle ? (
                         <RefreshCw className="h-3.5 w-3.5" />
                       ) : (
-                        <Sparkles className="h-3.5 w-3.5" />
+                        <BrainCircuit className="h-3.5 w-3.5" />
                       )}
                       <span>
                         {evaluating
@@ -786,7 +785,7 @@ export function CompanyEvaluationWorkspace({
                                   {summarizing ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                   ) : (
-                                    <Wand2 className="h-3.5 w-3.5 text-[#00D4FF]" />
+                                    <Cpu className="h-3.5 w-3.5 text-[#00D4FF]" />
                                   )}
                                   <span>AI Technical Evidence Summary</span>
                                 </button>

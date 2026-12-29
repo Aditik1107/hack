@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Building2, Sparkles, UserCheck, X } from 'lucide-react';
+import { ArrowRight, Building2, ShieldCheck, UserCheck, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { TiltCard } from '@/components/cards/TiltCard';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
@@ -56,7 +56,7 @@ export const RoleSelectionModal: React.FC<RoleSelectionModalProps> = ({ open, on
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-line-subtle/15 bg-bg-inset px-3 py-1 text-xs font-medium text-text-soft">
-                  <Sparkles className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                   <span>Choose Your Path</span>
                 </div>
                 <h2

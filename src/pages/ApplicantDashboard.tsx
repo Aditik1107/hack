@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
+  Code2,
   Edit3,
   FileText,
   FolderGit2,
@@ -11,7 +12,6 @@ import {
   LogOut,
   MapPin,
   ShieldCheck,
-  Sparkles,
   User,
   UserCheck,
 } from 'lucide-react';
@@ -323,7 +323,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                           ? 'Strong skill coverage'
                           : 'Add 3+ skills to stand out'
                       }
-                      icon={<Sparkles className="h-5 w-5" />}
+                      icon={<Code2 className="h-5 w-5" />}
                       accent="purple"
                     />
                     <DashboardCard

@@ -6,7 +6,6 @@ import {
   Code2,
   EyeOff,
   FileCheck2,
-  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -238,7 +237,7 @@ export const ApplicantSection: React.FC = () => {
                   >
                     <div className="rounded-2xl border border-[#C8FF2E]/30 bg-[#C8FF2E]/5 p-4">
                       <div className="flex items-center gap-2 text-xs font-semibold text-lime-700 dark:text-[#C8FF2E]">
-                        <Sparkles className="h-4 w-4" />
+                        <CheckCircle2 className="h-4 w-4" />
                         <span>AI Follow-Up Question</span>
                       </div>
                       <p className="mt-2 text-sm text-text-main">

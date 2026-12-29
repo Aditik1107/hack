@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Code2, EyeOff, FileCode2, ShieldCheck, X } from 'lucide-react';
 import { RP4ReceiptPill } from '@/components/ui/RP4ReceiptPill';
 import type { RubricCitationItem } from '@/data/judgeDemoData';
@@ -58,16 +59,16 @@ export const CodeEvidenceDrawer: React.FC<CodeEvidenceDrawerProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open || !evidence) return null;
+  if (!open || !evidence || typeof document === 'undefined') return null;
 
   const lines = evidence.code.split('\n');
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Code evidence for ${evidence.blindId}`}
-      className="fixed inset-0 z-[85] flex justify-end bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex justify-end bg-black/70 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -270,6 +271,7 @@ export const CodeEvidenceDrawer: React.FC<CodeEvidenceDrawerProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

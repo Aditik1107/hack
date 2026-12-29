@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Copy, ShieldCheck, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
@@ -53,11 +54,13 @@ export const RP4ReceiptPill: React.FC<RP4ReceiptPillProps> = ({
         {!compact && <span className="opacity-75">• {shortHash}</span>}
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            onClick={() => setOpen(false)}
+          >
           <div
             onClick={(e) => e.stopPropagation()}
             className="glass-surface w-full max-w-md rounded-2xl p-5 text-left space-y-4"
@@ -131,7 +134,8 @@ export const RP4ReceiptPill: React.FC<RP4ReceiptPillProps> = ({
               are ever hashed or stored in Rings RP-4.
             </p>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

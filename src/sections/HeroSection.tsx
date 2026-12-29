@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { DemoCredentialsModal } from '@/components/modals/DemoCredentialsModal';
 import { HeroLightEclipseStage } from '@/components/ui/HeroLightEclipseStage';
 import { HeroStarfieldCanvas } from '@/components/ui/HeroStarfieldCanvas';
 import { useTheme } from '@/context/ThemeContext';
@@ -13,13 +13,13 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => {
-  const navigate = useNavigate();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const reducedMotion = useReducedMotionPreference();
   const heroRef = useRef<HTMLElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [heroLoaded, setHeroLoaded] = useState(false);
+  const [demoModalOpen, setDemoModalOpen] = useState(false);
 
   useLayoutEffect(() => {
     const img = imgRef.current;
@@ -208,24 +208,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => 
 
             <button
               type="button"
-              onClick={() => {
-                const target = document.getElementById('studio-3d');
-                if (target) {
-                  target.scrollIntoView({
-                    behavior: reducedMotion ? 'auto' : 'smooth',
-                    block: 'start',
-                  });
-                } else {
-                  navigate('/register/company');
-                }
-              }}
+              onClick={() => setDemoModalOpen(true)}
               className="glass-btn-secondary inline-flex h-[50px] items-center justify-center whitespace-nowrap rounded-full px-7 text-[16px] font-medium tracking-[0.01em] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#4D7C0F] hover:ring-1 hover:ring-lime-600/50 sm:text-[17px] dark:hover:text-[#C8FF2E] dark:hover:ring-[#C8FF2E]/60"
             >
-              Try Live Demo
+              Demo Credentials
             </button>
           </motion.div>
         </div>
       </motion.div>
+
+      <DemoCredentialsModal open={demoModalOpen} onClose={() => setDemoModalOpen(false)} />
     </section>
   );
 };

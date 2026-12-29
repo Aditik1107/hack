@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Scale,
   ShieldCheck,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import {
@@ -338,7 +337,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
 
           {ci.mock_evaluated_count > 0 && (
             <div className="mt-3 flex items-start gap-2 rounded-2xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/10 p-3 text-xs text-text-main">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#7C5CFF]" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#7C5CFF]" />
               <span>
                 {ci.mock_evaluated_count} of {ci.evaluated_count} evaluated submissions were scored in{' '}
                 <strong>Mock/Demo AI mode</strong> without a live LLM provider.

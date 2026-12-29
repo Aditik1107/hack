@@ -3,13 +3,13 @@ import {
   Award,
   Briefcase,
   Calendar,
+  Code2,
   FileText,
   FolderGit2,
   LayoutDashboard,
   LogOut,
   Send,
   Settings,
-  Sparkles,
   User,
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
@@ -40,7 +40,7 @@ const ITEMS: Array<{
 }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'profile', label: 'My Profile', icon: User },
-  { id: 'skills', label: 'Skills', icon: Sparkles },
+  { id: 'skills', label: 'Skills', icon: Code2 },
   { id: 'projects', label: 'Projects', icon: FolderGit2 },
   { id: 'resume', label: 'Resume', icon: FileText },
   { id: 'opportunities', label: 'Opportunities', icon: Briefcase },

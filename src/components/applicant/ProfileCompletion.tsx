@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Circle, Sparkles } from 'lucide-react';
+import { CheckCircle2, Circle, Target } from 'lucide-react';
 import type { ProfileCompletionResult } from '@/utils/profileCompletion';
 import { cn } from '@/utils/cn';
 
@@ -19,7 +19,7 @@ export const ProfileCompletion: React.FC<ProfileCompletionProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-[#00D4FF]">
-            <Sparkles className="h-3.5 w-3.5" />
+            <Target className="h-3.5 w-3.5" />
             <span>Profile Progress</span>
           </div>
           <h2 className="mt-1 font-display text-xl font-bold text-text-main">{title}</h2>

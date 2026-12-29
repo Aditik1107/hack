@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Check, Clock, FileCheck2, Send, Sparkles } from 'lucide-react';
+import { Bell, Check, Clock, FileCheck2, Send } from 'lucide-react';
 import type { AppNotification } from '@/types/application';
 
 interface NotificationBellProps {
@@ -33,7 +33,7 @@ export function NotificationBell({
   const renderIcon = (type: AppNotification['type']) => {
     if (type === 'deadline_reminder') return <Clock className="h-4 w-4 text-amber-400" />;
     if (type === 'assignment_submitted') return <FileCheck2 className="h-4 w-4 text-emerald-400" />;
-    if (type === 'status_changed') return <Sparkles className="h-4 w-4 text-[#00D4FF]" />;
+    if (type === 'status_changed') return <Check className="h-4 w-4 text-[#00D4FF]" />;
     return <Send className="h-4 w-4 text-[#7C5CFF]" />;
   };
 

@@ -3,13 +3,13 @@ import {
   Camera,
   CheckCircle2,
   Code2,
+  Cpu,
   HelpCircle,
   Lock,
   Maximize2,
   Plus,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Wrench,
 } from 'lucide-react';
@@ -299,7 +299,7 @@ export function CampaignOAConfigStep({
                 }`}
               >
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]">
-                  <Sparkles className="h-4 w-4" />
+                  <Cpu className="h-4 w-4" />
                 </span>
                 <div>
                   <div className="flex items-center gap-2">
@@ -409,7 +409,7 @@ export function CampaignOAConfigStep({
                   onClick={() => handleGenerateWithMeritIQ()}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-lime-600/45 bg-lime-500/15 px-4 py-2.5 text-xs font-semibold text-text-main transition hover:bg-lime-500/25 dark:border-[#C8FF2E]/45 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]"
                 >
-                  <Sparkles className="h-4 w-4" />
+                  <Cpu className="h-4 w-4" />
                   Generate / Refresh OA Pack from JD &amp; Skills
                 </button>
               )}

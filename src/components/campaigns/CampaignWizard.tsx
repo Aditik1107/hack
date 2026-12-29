@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Code2,
+  Cpu,
   Eye,
   FileCode2,
   FileUp,
@@ -18,7 +19,6 @@ import {
   Save,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Trash2,
   Upload,
   Wrench,
@@ -1329,7 +1329,7 @@ export function CampaignWizard({
                   }`}
                 >
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 text-lime-700 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]">
-                    <Sparkles className="h-4 w-4" />
+                    <Cpu className="h-4 w-4" />
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
@@ -1398,7 +1398,7 @@ export function CampaignWizard({
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/45 bg-lime-500/15 px-3 py-1.5 font-semibold text-text-main hover:bg-lime-500/25 dark:border-[#C8FF2E]/45 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Cpu className="h-3.5 w-3.5" />
                     Generate with MeritIQ
                   </button>
                 </div>
