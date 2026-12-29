@@ -9,18 +9,31 @@ export const ThemeVideoBackground: React.FC = () => {
   const { theme } = useTheme();
   const reducedMotion = useReducedMotionPreference();
   const isDark = theme === 'dark';
-  // Defer fetching the heavy 13MB ambient video so critical hero artwork loads first
+  // Defer fetching the heavy 13MB ambient video until critical hero & studio images have loaded
   const [videoReadyToFetch, setVideoReadyToFetch] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    const enable = () => {
-      if (!cancelled) setVideoReadyToFetch(true);
+    let timer = 0;
+    const scheduleEnable = () => {
+      timer = window.setTimeout(() => {
+        if (!cancelled) setVideoReadyToFetch(true);
+      }, 1500);
     };
-    const timer = window.setTimeout(enable, 650);
+
+    if (document.readyState === 'complete') {
+      scheduleEnable();
+    } else {
+      window.addEventListener('load', scheduleEnable, { once: true });
+      timer = window.setTimeout(() => {
+        if (!cancelled) setVideoReadyToFetch(true);
+      }, 2800);
+    }
+
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      window.removeEventListener('load', scheduleEnable);
     };
   }, []);
 
@@ -75,12 +88,12 @@ export const ThemeVideoBackground: React.FC = () => {
           style={{
             filter: isDark
               ? 'invert(1) grayscale(1) brightness(1.85) contrast(1.8)'
-              : 'grayscale(1) brightness(0.84) contrast(1.42)',
+              : 'grayscale(1) brightness(1.16) contrast(1.06)',
           }}
           className={
             isDark
               ? 'h-full w-full scale-[1.03] object-cover opacity-[0.68]'
-              : 'h-full w-full scale-[1.03] object-cover opacity-[0.62]'
+              : 'h-full w-full scale-[1.03] object-cover opacity-[0.16]'
           }
         />
       )}
@@ -94,7 +107,7 @@ export const ThemeVideoBackground: React.FC = () => {
         style={{
           background: isDark
             ? 'linear-gradient(180deg, rgba(7,8,10,0.34) 0%, rgba(7,8,10,0.12) 28%, rgba(7,8,10,0.22) 52%, rgba(7,8,10,0.10) 76%, rgba(7,8,10,0.42) 100%)'
-            : 'linear-gradient(180deg, rgba(250,250,252,0.32) 0%, rgba(250,250,252,0.14) 24%, rgba(250,250,252,0.48) 50%, rgba(250,250,252,0.12) 78%, rgba(250,250,252,0.34) 100%)',
+            : 'linear-gradient(180deg, rgba(245,246,249,0.84) 0%, rgba(245,246,249,0.7) 35%, rgba(245,246,249,0.78) 65%, rgba(241,243,248,0.88) 100%)',
         }}
       />
 
@@ -104,17 +117,25 @@ export const ThemeVideoBackground: React.FC = () => {
         style={{
           background: isDark
             ? 'radial-gradient(ellipse 88% 78% at 50% 48%, transparent 35%, rgba(7,8,10,0.48) 100%)'
-            : 'radial-gradient(ellipse 90% 80% at 50% 48%, transparent 45%, rgba(241,243,246,0.42) 100%)',
+            : 'radial-gradient(ellipse 90% 80% at 50% 30%, rgba(255,255,255,0.45) 0%, rgba(235,238,244,0.36) 100%)',
         }}
       />
 
-      {/* Subtle obsidian-lime atmospheric glaze in dark mode */}
-      {isDark && (
+      {/* Subtle obsidian-lime atmospheric glaze */}
+      {isDark ? (
         <div
           className="absolute inset-0"
           style={{
             background:
               'radial-gradient(ellipse 50% 36% at 50% 54%, rgba(200,255,46,0.08) 0%, rgba(200,255,46,0.02) 48%, transparent 76%)',
+          }}
+        />
+      ) : (
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 55% 40% at 72% 18%, rgba(163,230,53,0.09) 0%, rgba(163,230,53,0.02) 50%, transparent 78%)',
           }}
         />
       )}

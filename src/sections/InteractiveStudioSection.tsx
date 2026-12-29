@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
   ArrowRight,
@@ -29,6 +29,28 @@ export const InteractiveStudioSection: React.FC = () => {
   const navigate = useNavigate();
   const reducedMotion = useReducedMotionPreference();
   const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Pre-warm both fast WebP studio images immediately so switching tabs has zero load delay
+  const [loadedMap, setLoadedMap] = useState<{ candidate: boolean; company: boolean }>({
+    candidate: false,
+    company: false,
+  });
+
+  useEffect(() => {
+    const preloadSources: Array<{ key: 'candidate' | 'company'; src: string }> = [
+      { key: 'candidate', src: '/assets/studio-candidate.webp' },
+      { key: 'company', src: '/assets/studio-company.webp' },
+    ];
+    preloadSources.forEach(({ key, src }) => {
+      const img = new window.Image();
+      img.decoding = 'async';
+      img.onload = () => setLoadedMap((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+      img.src = src;
+      if (img.complete && img.naturalWidth > 0) {
+        setLoadedMap((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+      }
+    });
+  }, []);
 
   // Reversible scroll-driven appear & fade animation for Page 2 App Frame
   const { scrollYProgress } = useScroll({
@@ -74,7 +96,7 @@ export const InteractiveStudioSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="studio-3d"
-      className="relative z-[1] bg-gradient-to-b from-[#FAFAFC] via-[#FAFAFC]/92 to-bg-secondary/45 pt-14 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/90 dark:to-bg-secondary/45"
+      className="relative z-[1] bg-gradient-to-b from-[#F5F6F9] via-[#F5F6F9]/95 to-bg-secondary/50 pt-14 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/90 dark:to-bg-secondary/45"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Clean Minimal Header + Candidate / Company Switch */}
@@ -86,7 +108,7 @@ export const InteractiveStudioSection: React.FC = () => {
           className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end"
         >
           <div>
-            <p className="inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-700 dark:text-[#C8FF2E]">
+            <p className="inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#4D7C0F] dark:text-[#C8FF2E]">
               <span className="h-px w-6 bg-lime-600/60 dark:bg-[#C8FF2E]/60" aria-hidden="true" />
               <span>Live Interactive Demo</span>
             </p>
@@ -98,7 +120,7 @@ export const InteractiveStudioSection: React.FC = () => {
           <div
             role="tablist"
             aria-label="Choose interactive demo mode"
-            className="inline-flex rounded-xl border border-line-subtle/20 bg-bg-card p-1 shadow-glass"
+            className="inline-flex rounded-xl border border-zinc-900/12 bg-white p-1 shadow-sm dark:border-line-subtle/20 dark:bg-bg-card dark:shadow-glass"
           >
             <button
               type="button"
@@ -108,7 +130,7 @@ export const InteractiveStudioSection: React.FC = () => {
               className={cn(
                 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:text-sm',
                 mode === 'candidate'
-                  ? 'bg-zinc-950 text-white dark:bg-[#C8FF2E] dark:text-[#090A0B]'
+                  ? 'bg-zinc-950 text-[#C8FF2E] shadow-sm dark:bg-[#C8FF2E] dark:text-[#090A0B]'
                   : 'text-text-muted hover:text-text-main'
               )}
             >
@@ -123,7 +145,7 @@ export const InteractiveStudioSection: React.FC = () => {
               className={cn(
                 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:text-sm',
                 mode === 'company'
-                  ? 'bg-zinc-950 text-white dark:bg-[#C8FF2E] dark:text-[#090A0B]'
+                  ? 'bg-zinc-950 text-[#C8FF2E] shadow-sm dark:bg-[#C8FF2E] dark:text-[#090A0B]'
                   : 'text-text-muted hover:text-text-main'
               )}
             >
@@ -147,21 +169,21 @@ export const InteractiveStudioSection: React.FC = () => {
                     transformOrigin: '50% 0%',
                   }
             }
-            className="overflow-hidden rounded-2xl border border-line-subtle/20 bg-bg-card/95 shadow-glass will-change-transform"
+            className="overflow-hidden rounded-2xl border border-zinc-900/12 bg-white shadow-[0_24px_60px_-20px_rgba(15,17,21,0.14),0_2px_6px_-2px_rgba(15,17,21,0.06)] will-change-transform dark:border-line-subtle/20 dark:bg-bg-card/95 dark:shadow-glass"
           >
             {/* App Titlebar Chrome */}
-            <div className="flex items-center justify-between gap-3 border-b border-line-subtle/15 bg-bg-secondary/90 px-4 py-2.5 sm:px-6">
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-900/10 bg-[#F3F5F8] px-4 py-2.5 sm:px-6 dark:border-line-subtle/15 dark:bg-bg-secondary/90">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-line-subtle/30" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-line-subtle/30" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-400/50 dark:bg-line-subtle/30" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-400/50 dark:bg-line-subtle/30" />
                   <span className="h-2.5 w-2.5 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
                 </div>
                 <span className="font-mono text-[11px] text-text-muted">
                   meritiq.vercel.app / {mode === 'candidate' ? 'bug-spotter' : 'blind-ranking'}
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-lime-700 dark:text-[#C8FF2E]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4D7C0F] dark:text-[#C8FF2E]">
                 <span className="h-1.5 w-1.5 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
                 Interactive
               </span>
@@ -175,24 +197,39 @@ export const InteractiveStudioSection: React.FC = () => {
                   animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
                   exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
                   transition={{ duration: 0.25 }}
-                  className="grid divide-y divide-line-subtle/15 lg:grid-cols-12 lg:divide-x lg:divide-y-0"
+                  className="grid divide-y divide-zinc-900/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-line-subtle/15"
                 >
-                  {/* Left: Editorial Photo + Live Blind Pass Readout */}
-                  <div className="flex flex-col justify-between bg-bg-secondary/50 p-5 sm:p-6 lg:col-span-5">
+                  {/* Left: Full-Frame Editorial Studio Photo + Live Blind Pass Readout */}
+                  <div className="flex flex-col justify-between bg-[#F8F9FB] p-5 sm:p-6 lg:col-span-5 dark:bg-bg-secondary/50">
                     <div className="space-y-4">
-                      <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-line-subtle/15 bg-zinc-950">
-                        <img
-                          src="/assets/studio-candidate.jpg"
-                          alt="Software engineer solving a blind assessment in a minimalist studio"
-                          loading="lazy"
-                          className="h-full w-full object-cover object-center"
-                        />
+                      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-zinc-900/12 bg-zinc-950 shadow-sm dark:border-line-subtle/15">
+                        {!loadedMap.candidate && (
+                          <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950" />
+                        )}
+                        <picture className="block h-full w-full">
+                          <source srcSet="/assets/studio-candidate.webp" type="image/webp" />
+                          <img
+                            src="/assets/studio-candidate.jpg"
+                            alt="Software developer solving a coding evaluation on a widescreen monitor"
+                            loading="eager"
+                            decoding="async"
+                            onLoad={() =>
+                              setLoadedMap((prev) =>
+                                prev.candidate ? prev : { ...prev, candidate: true }
+                              )
+                            }
+                            className={cn(
+                              'h-full w-full object-cover object-center transition-opacity duration-500',
+                              loadedMap.candidate ? 'opacity-100' : 'opacity-0'
+                            )}
+                          />
+                        </picture>
                       </div>
 
-                      <div className="rounded-xl border border-line-subtle/15 bg-bg-card p-4 space-y-3">
+                      <div className="space-y-3 rounded-xl border border-zinc-900/10 bg-white p-4 shadow-sm dark:border-line-subtle/15 dark:bg-bg-card dark:shadow-none">
                         <div className="flex items-center justify-between text-xs">
                           <span className="inline-flex items-center gap-1.5 font-mono font-bold text-text-main">
-                            <EyeOff className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
+                            <EyeOff className="h-3.5 w-3.5 text-[#4D7C0F] dark:text-[#C8FF2E]" />
                             MI-AP-1048
                           </span>
                           <span className="font-mono text-[11px] text-text-muted">
@@ -202,11 +239,11 @@ export const InteractiveStudioSection: React.FC = () => {
                         <div>
                           <div className="flex items-center justify-between text-xs">
                             <span className="text-text-muted">Debugging Signal</span>
-                            <span className="font-mono font-bold text-lime-700 dark:text-[#C8FF2E]">
+                            <span className="font-mono font-bold text-[#4D7C0F] dark:text-[#C8FF2E]">
                               {bugSolved ? '100%' : 'Waiting'}
                             </span>
                           </div>
-                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-line-subtle/15">
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-line-subtle/15">
                             <motion.div
                               animate={{ width: bugSolved ? '100%' : '12%' }}
                               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -220,17 +257,17 @@ export const InteractiveStudioSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate('/register/applicant')}
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-[#C8FF2E] dark:text-[#090A0B]"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:ring-2 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
                     >
                       <span>Start as Candidate</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#C8FF2E] dark:text-[#090A0B]" />
                     </button>
                   </div>
 
                   {/* Right: Clean Interactive Bug Spotter */}
                   <div className="flex flex-col justify-between p-5 sm:p-7 lg:col-span-7">
                     <div>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-lime-700 dark:text-[#C8FF2E]">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4D7C0F] dark:text-[#C8FF2E]">
                         <Bug className="h-3.5 w-3.5" />
                         Stage 2 Quiz • Click the Buggy Line
                       </span>
@@ -238,7 +275,7 @@ export const InteractiveStudioSection: React.FC = () => {
                         Spot the SQL Security Defect
                       </h3>
 
-                      <div className="mt-4 overflow-hidden rounded-xl border border-line-subtle/20 bg-zinc-950 font-mono text-xs">
+                      <div className="mt-4 overflow-hidden rounded-xl border border-zinc-900/15 bg-[#101216] font-mono text-xs shadow-md dark:border-line-subtle/20 dark:bg-zinc-950 dark:shadow-none">
                         <div className="flex items-center justify-between border-b border-zinc-800 px-3.5 py-2 text-[10px] text-zinc-400">
                           <span>recordApplication.js</span>
                           <span>{bugSolved ? 'VERIFIED ✓' : 'Click any line'}</span>
@@ -287,13 +324,13 @@ export const InteractiveStudioSection: React.FC = () => {
                             className={cn(
                               'mt-3 rounded-xl border p-3 text-xs',
                               bugSolved
-                                ? 'border-lime-600/40 bg-lime-500/10 text-text-main dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/10'
-                                : 'border-line-subtle/30 bg-bg-inset text-text-soft'
+                                ? 'border-lime-600/45 bg-lime-500/12 text-text-main dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/10'
+                                : 'border-line-subtle/25 bg-bg-inset text-text-soft'
                             )}
                           >
                             {bugSolved ? (
                               <span className="inline-flex items-center gap-2 font-semibold">
-                                <CheckCircle2 className="h-4 w-4 shrink-0 text-lime-700 dark:text-[#C8FF2E]" />
+                                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4D7C0F] dark:text-[#C8FF2E]" />
                                 Correct — Line 4 interpolates untrusted input into raw SQL.
                               </span>
                             ) : (
@@ -312,22 +349,37 @@ export const InteractiveStudioSection: React.FC = () => {
                   animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
                   exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
                   transition={{ duration: 0.25 }}
-                  className="grid divide-y divide-line-subtle/15 lg:grid-cols-12 lg:divide-x lg:divide-y-0"
+                  className="grid divide-y divide-zinc-900/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-line-subtle/15"
                 >
-                  {/* Left: Tactile Weight Controls + Editorial Team Photo */}
-                  <div className="flex flex-col justify-between bg-bg-secondary/50 p-5 sm:p-6 lg:col-span-5">
+                  {/* Left: Tactile Weight Controls + Full-Frame Editorial Team Photo */}
+                  <div className="flex flex-col justify-between bg-[#F8F9FB] p-5 sm:p-6 lg:col-span-5 dark:bg-bg-secondary/50">
                     <div className="space-y-4">
-                      <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-line-subtle/15 bg-zinc-950">
-                        <img
-                          src="/assets/studio-company.jpg"
-                          alt="Hiring manager and senior engineer reviewing blind rubrics together"
-                          loading="lazy"
-                          className="h-full w-full object-cover object-center"
-                        />
+                      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-zinc-900/12 bg-zinc-200 shadow-sm dark:border-line-subtle/15 dark:bg-zinc-950">
+                        {!loadedMap.company && (
+                          <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-zinc-200 via-zinc-100 to-zinc-200 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-950" />
+                        )}
+                        <picture className="block h-full w-full">
+                          <source srcSet="/assets/studio-company.webp" type="image/webp" />
+                          <img
+                            src="/assets/studio-company.jpg"
+                            alt="Hiring manager and senior engineer reviewing blind rubrics together"
+                            loading="eager"
+                            decoding="async"
+                            onLoad={() =>
+                              setLoadedMap((prev) =>
+                                prev.company ? prev : { ...prev, company: true }
+                              )
+                            }
+                            className={cn(
+                              'h-full w-full object-cover object-center transition-opacity duration-500',
+                              loadedMap.company ? 'opacity-100' : 'opacity-0'
+                            )}
+                          />
+                        </picture>
                       </div>
 
                       <div className="space-y-2.5">
-                        <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-lime-700 dark:text-[#C8FF2E]">
+                        <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4D7C0F] dark:text-[#C8FF2E]">
                           <SlidersHorizontal className="h-3.5 w-3.5" />
                           Drag Weights to Re-Rank
                         </p>
@@ -340,7 +392,7 @@ export const InteractiveStudioSection: React.FC = () => {
                         ).map((slider) => (
                           <label
                             key={slider.key}
-                            className="block rounded-lg border border-line-subtle/15 bg-bg-card px-3 py-2 text-xs"
+                            className="block rounded-lg border border-zinc-900/10 bg-white px-3 py-2 text-xs shadow-sm dark:border-line-subtle/15 dark:bg-bg-card dark:shadow-none"
                           >
                             <div className="flex items-center justify-between font-mono text-[11px]">
                               <span className="text-text-muted">{slider.label}</span>
@@ -370,10 +422,10 @@ export const InteractiveStudioSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate('/register/company')}
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-[#C8FF2E] dark:text-[#090A0B]"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:ring-2 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
                     >
                       <span>Launch Blind Campaign</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#C8FF2E] dark:text-[#090A0B]" />
                     </button>
                   </div>
 
@@ -390,8 +442,8 @@ export const InteractiveStudioSection: React.FC = () => {
                           className={cn(
                             'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[11px] font-semibold transition',
                             shortlistLocked
-                              ? 'border-[#C8FF2E]/70 bg-[#C8FF2E] text-[#090A0B]'
-                              : 'border-line-subtle/25 bg-bg-inset text-text-main hover:border-[#C8FF2E]/60'
+                              ? 'border-zinc-950/15 bg-[#C8FF2E] text-[#090A0B] shadow-sm dark:border-[#C8FF2E]/70'
+                              : 'border-zinc-900/15 bg-[#F4F6F9] text-text-main hover:border-lime-600/60 dark:border-line-subtle/25 dark:bg-bg-inset dark:hover:border-[#C8FF2E]/60'
                           )}
                         >
                           {shortlistLocked ? (
@@ -417,8 +469,8 @@ export const InteractiveStudioSection: React.FC = () => {
                             className={cn(
                               'flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs',
                               idx === 0
-                                ? 'border-lime-600/45 bg-lime-500/[0.08] dark:border-[#C8FF2E]/45 dark:bg-[#C8FF2E]/[0.07]'
-                                : 'border-line-subtle/15 bg-bg-inset/60'
+                                ? 'border-lime-600/45 bg-[#C8FF2E]/16 dark:border-[#C8FF2E]/45 dark:bg-[#C8FF2E]/[0.07]'
+                                : 'border-zinc-900/10 bg-[#F8F9FB] dark:border-line-subtle/15 dark:bg-bg-inset/60'
                             )}
                           >
                             <div className="flex items-center gap-3">
@@ -430,7 +482,7 @@ export const InteractiveStudioSection: React.FC = () => {
                                   {cand.candidateId}
                                 </p>
                                 {shortlistLocked ? (
-                                  <p className="inline-flex items-center gap-1 text-[11px] text-lime-700 dark:text-[#C8FF2E]">
+                                  <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#4D7C0F] dark:text-[#C8FF2E]">
                                     <Eye className="h-3 w-3" />
                                     <span>
                                       {cand.revealedName} • {cand.revealedCollege}
@@ -444,7 +496,7 @@ export const InteractiveStudioSection: React.FC = () => {
                                 )}
                               </div>
                             </div>
-                            <span className="font-mono text-base font-bold text-lime-700 dark:text-[#C8FF2E]">
+                            <span className="font-mono text-base font-bold text-[#3F6212] dark:text-[#C8FF2E]">
                               {cand.weighted.toFixed(1)}
                             </span>
                           </motion.div>

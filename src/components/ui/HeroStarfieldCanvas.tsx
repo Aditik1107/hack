@@ -14,10 +14,23 @@ interface Star {
   depth: number;
 }
 
-export const HeroStarfieldCanvas: React.FC = () => {
+interface HeroStarfieldCanvasProps {
+  /** Force luminous silver-white stars on a dark showcase plate (used inside Light Mode framed hero) */
+  forceDark?: boolean;
+  /** Override exclusion silhouette center X ratio (0..1) */
+  maskCenterX?: number;
+  /** Override exclusion silhouette center Y ratio (0..1) */
+  maskCenterY?: number;
+}
+
+export const HeroStarfieldCanvas: React.FC<HeroStarfieldCanvasProps> = ({
+  forceDark = false,
+  maskCenterX,
+  maskCenterY,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { theme } = useTheme();
-  const isDark = theme === 'dark';
+  const isDark = forceDark || theme === 'dark';
   const reducedMotion = useReducedMotionPreference();
 
   useEffect(() => {
@@ -89,11 +102,16 @@ export const HeroStarfieldCanvas: React.FC = () => {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Soft exclusion center around the seated silhouette (matching object-[66%_center] lg:object-[72%_center])
-      const boyCenterX = width >= 1024 ? width * 0.675 : width * 0.63;
-      const boyCenterY = height * 0.62;
-      const boyRadiusX = width >= 1024 ? width * 0.08 : width * 0.13;
-      const boyRadiusY = height * 0.19;
+      // Soft exclusion center around the seated silhouette
+      const boyCenterX =
+        maskCenterX !== undefined
+          ? width * maskCenterX
+          : width >= 1024
+            ? width * 0.675
+            : width * 0.63;
+      const boyCenterY = maskCenterY !== undefined ? height * maskCenterY : height * 0.62;
+      const boyRadiusX = width >= 1024 ? width * 0.085 : width * 0.14;
+      const boyRadiusY = height * 0.2;
 
       for (const s of stars) {
         if (!reducedMotion) {
@@ -156,7 +174,7 @@ export const HeroStarfieldCanvas: React.FC = () => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, [isDark, reducedMotion]);
+  }, [isDark, reducedMotion, maskCenterX, maskCenterY]);
 
   return (
     <canvas
