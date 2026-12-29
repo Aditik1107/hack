@@ -259,7 +259,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
                   ? 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), width 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease'
                   : 'opacity 220ms ease',
               }}
-              className="pointer-events-none absolute inset-y-0 left-0 rounded-full border border-line-subtle/20 bg-line-subtle/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] will-change-[transform,width]"
+              className="glass-nav-pill pointer-events-none absolute inset-y-0 left-0 rounded-full will-change-[transform,width]"
             >
               <span className="absolute bottom-[3px] left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-lime-600 shadow-[0_0_8px_rgba(101,163,13,0.65)] dark:bg-[#C8FF2E] dark:shadow-[0_0_10px_#C8FF2E]" />
             </span>
@@ -341,7 +341,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
                 <button
                   type="button"
                   onClick={onOpenRoleModal}
-                  className="rounded-full bg-zinc-950 px-4 py-2 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-glow-lime hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#F3F4F6] dark:text-[#090A0B]"
+                  className="glass-btn-primary rounded-full px-4 py-2 text-[13px] font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glow-lime hover:ring-1 hover:ring-[#C8FF2E]"
                 >
                   Get Started
                 </button>

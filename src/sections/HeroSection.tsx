@@ -152,12 +152,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => 
           </picture>
         </motion.div>
 
-        {/* Living twinkling starfield drifting smoothly behind the seated developer */}
-        <HeroStarfieldCanvas />
-
         {/* Soft left readability feather & tight edge-only bottom dissolve */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 z-[1]"
           style={{
             background: isDark
               ? [
@@ -170,6 +167,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => 
                 ].join(', '),
           }}
         />
+
+        {/* Living twinkling starfield drifting smoothly behind the seated developer (above gradient glaze so stars stay vivid) */}
+        <HeroStarfieldCanvas />
       </motion.div>
 
       {/* Left-aligned Editorial Hero Block (exact same layout in Light & Dark Mode) */}
@@ -206,12 +206,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => 
             initial={reducedMotion ? undefined : { opacity: 0, y: 14 }}
             animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.22, ease: EASE }}
-            className="mt-8 flex flex-wrap items-center gap-6 sm:gap-9"
+            className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5"
           >
             <button
               type="button"
               onClick={onOpenRoleModal}
-              className="inline-flex h-[50px] items-center justify-center whitespace-nowrap rounded-full bg-[#090A0B] px-8 text-[16px] font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#C8FF2E]/80 sm:text-[18px] dark:bg-white dark:text-[#050505]"
+              className="glass-btn-primary inline-flex h-[50px] items-center justify-center whitespace-nowrap rounded-full px-8 text-[16px] font-medium transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#C8FF2E]/85 sm:text-[17px]"
             >
               Get Started
             </button>
@@ -229,7 +229,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => 
                   navigate('/register/company');
                 }
               }}
-              className="whitespace-nowrap text-[16px] font-medium tracking-[0.01em] text-[#090A0B] transition-colors duration-200 hover:text-[#4D7C0F] sm:text-[18px] dark:text-white dark:hover:text-[#C8FF2E]"
+              className="glass-btn-secondary inline-flex h-[50px] items-center justify-center whitespace-nowrap rounded-full px-7 text-[16px] font-medium tracking-[0.01em] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#4D7C0F] hover:ring-1 hover:ring-lime-600/50 sm:text-[17px] dark:hover:text-[#C8FF2E] dark:hover:ring-[#C8FF2E]/60"
             >
               Try Live Demo
             </button>
