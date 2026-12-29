@@ -19,7 +19,6 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Terminal,
   Unlock,
 } from 'lucide-react';
@@ -28,7 +27,6 @@ import { RichQuizSection, isRichQuestionAnswered } from '@/components/assessment
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { BhashiniBar } from '@/components/ui/BhashiniBar';
-import { BhashiniVoiceButton } from '@/components/ui/BhashiniVoiceButton';
 import { OfflineSyncBadge } from '@/components/ui/OfflineSyncBadge';
 import { RP4ReceiptPill } from '@/components/ui/RP4ReceiptPill';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -45,6 +43,8 @@ import {
 import {
   getSavedBhashiniMode,
   getSavedLanguage,
+  getWorkspaceCopy,
+  localizeDynamicText,
   type BhashiniTransportMode,
   type SupportedLanguage,
 } from '@/services/bhashiniService';
@@ -160,6 +160,19 @@ export default function SecureAssessmentPage() {
   const [lastOfflineSavedAt, setLastOfflineSavedAt] = useState<string | null>(null);
   const [retryingSync, setRetryingSync] = useState(false);
   const [rp4Receipt, setRp4Receipt] = useState<RP4LedgerRecord | null>(null);
+  const copy = useMemo(() => getWorkspaceCopy(language), [language]);
+  const localizedStageBadge =
+    stage === 'post_assignment_quiz'
+      ? copy.stage2Badge
+      : stage === 'coding_oa'
+        ? copy.stage3Badge
+        : copy.stage4Badge;
+  const localizedStageTitle =
+    stage === 'post_assignment_quiz'
+      ? copy.stage2Title
+      : stage === 'coding_oa'
+        ? copy.stage3Title
+        : copy.stage4Title;
   const offlineKey = applicationId ? `assessment:${applicationId}:${stage}` : '';
 
   useEffect(() => {
@@ -800,10 +813,10 @@ export default function SecureAssessmentPage() {
             <Clock className="h-7 w-7" />
           </span>
           <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-amber-600 dark:text-amber-300">
-            Stage 3 of 4 • Pending Release
+            {copy.awaitingUnlockBadge}
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold text-text-main">
-            Your Coding / OA Test Will Be Provided Shortly
+            {copy.awaitingUnlockTitle}
           </h1>
           <p className="mt-3 text-xs leading-relaxed text-text-muted">
             Your Practical Assignment and Post-Assignment Verification Quiz for{' '}
@@ -822,14 +835,14 @@ export default function SecureAssessmentPage() {
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
               )}
-              Check Unlock Status
+              {copy.checkUnlockBtn}
             </button>
             <button
               type="button"
               onClick={() => navigate('/applicant/applications')}
               className="rounded-xl border border-line-subtle/20 bg-bg-inset px-4 py-2.5 text-xs font-semibold text-text-main"
             >
-              Back to Applications
+              {copy.backToAppsBtn}
             </button>
           </div>
         </div>
@@ -856,10 +869,10 @@ export default function SecureAssessmentPage() {
               </span>
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
-                  {meta.badge}
+                  {localizedStageBadge}
                 </p>
                 <h1 className="mt-0.5 font-display text-2xl font-bold text-text-main">
-                  {meta.title} Complete
+                  {localizedStageTitle} {copy.stageCompleteSuffix}
                 </h1>
                 <p className="mt-1 text-xs text-text-muted">
                   {session.company_name} • {session.job_title} • Blind ID:{' '}
@@ -889,19 +902,19 @@ export default function SecureAssessmentPage() {
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
-              <p className="text-xs text-text-muted">Verified Score</p>
+              <p className="text-xs text-text-muted">{copy.verifiedScoreLabel}</p>
               <p className="mt-1 font-display text-2xl font-bold text-text-main">
                 {session.auto_score ?? 0}%
               </p>
             </div>
             <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
-              <p className="text-xs text-text-muted">Integrity Trust Score</p>
+              <p className="text-xs text-text-muted">{copy.trustScoreLabel}</p>
               <p className="mt-1 font-display text-2xl font-bold text-lime-700 dark:text-[#C8FF2E]">
                 {Math.round(session.proctor_trust_score)}%
               </p>
             </div>
             <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
-              <p className="text-xs text-text-muted">Proctoring Strikes</p>
+              <p className="text-xs text-text-muted">{copy.strikesLabel}</p>
               <p className="mt-1 font-display text-2xl font-bold text-text-main">
                 {session.violation_count}
               </p>
@@ -913,7 +926,7 @@ export default function SecureAssessmentPage() {
             <div className="mt-5 rounded-2xl border border-line-subtle/15 bg-bg-inset/75 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-text-main">
-                  <Sparkles className="h-3.5 w-3.5 text-lime-600 dark:text-[#C8FF2E]" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-lime-600 dark:text-[#C8FF2E]" />
                   Verified Skill Signal Profile
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-text-muted">
@@ -1040,9 +1053,11 @@ export default function SecureAssessmentPage() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
-                {meta.badge}
+                {localizedStageBadge}
               </p>
-              <h1 className="mt-1 font-display text-2xl font-bold text-text-main">{meta.title}</h1>
+              <h1 className="mt-1 font-display text-2xl font-bold text-text-main">
+                {localizedStageTitle}
+              </h1>
               <p className="mt-1 text-xs text-text-muted">
                 {previewInfo?.companyName} • {previewInfo?.jobTitle} • Blind ID:{' '}
                 <strong className="font-mono text-text-main">{previewInfo?.anonymousId}</strong>
@@ -1075,27 +1090,29 @@ export default function SecureAssessmentPage() {
           <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/70 p-4 space-y-3 text-xs">
             <div className="flex items-center gap-2 font-bold text-text-main">
               <ShieldCheck className="h-4 w-4 text-lime-600 dark:text-[#C8FF2E]" />
-              ExamSecure Hardened Lockdown &amp; Blind Privacy Guarantee
+              {copy.preflightHeading}
             </div>
             <ul className="space-y-2 text-text-muted">
               <li className="flex items-start gap-2">
                 <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-main" />
                 <span>
-                  <strong className="text-text-main">Server-Enforced Timer &amp; Hidden Answer Keys:</strong>{' '}
-                  Questions and grading run server-side; your progress auto-saves every 15 seconds for disconnect recovery.
+                  <strong className="text-text-main">{copy.preflightRule1Title}</strong>{' '}
+                  {copy.preflightRule1Body}
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <Maximize2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-main" />
                 <span>
-                  <strong className="text-text-main">Strict Browser Lockdown:</strong> Full-screen mode, single active tab lock, DevTools blocking, and tab-switch monitoring are active. Violations append to a tamper-evident SHA-256 audit log.
+                  <strong className="text-text-main">{copy.preflightRule2Title}</strong>{' '}
+                  {copy.preflightRule2Body}
                 </span>
               </li>
               {stage === 'coding_oa' && (
                 <li className="flex items-start gap-2">
                   <Camera className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-main" />
                   <span>
-                    <strong className="text-text-main">Blind-Safe On-Device Webcam Check:</strong> Presence &amp; multi-face checks run locally in your browser. Zero photos or video frames are ever uploaded or shown to recruiters before shortlist lock.
+                    <strong className="text-text-main">{copy.preflightRule3Title}</strong>{' '}
+                    {copy.preflightRule3Body}
                   </span>
                 </li>
               )}
@@ -1109,9 +1126,7 @@ export default function SecureAssessmentPage() {
               onChange={(e) => setRulesAccepted(e.target.checked)}
               className="mt-0.5 h-4 w-4 accent-lime-600 dark:accent-[#C8FF2E]"
             />
-            <span className="text-text-main">
-              I agree to complete this assessment independently without external assistance, tab switching, or secondary devices, and acknowledge ExamSecure proctoring telemetry.
-            </span>
+            <span className="text-text-main">{copy.preflightConsent}</span>
           </label>
 
           <div className="flex flex-wrap items-center justify-end gap-3">
@@ -1120,7 +1135,7 @@ export default function SecureAssessmentPage() {
               onClick={() => navigate('/applicant/applications')}
               className="rounded-xl border border-line-subtle/20 bg-bg-inset px-4 py-2.5 text-xs font-semibold text-text-muted hover:text-text-main"
             >
-              Cancel
+              {copy.cancelBtn}
             </button>
             <MagneticButton
               variant="primary"
@@ -1130,12 +1145,12 @@ export default function SecureAssessmentPage() {
               {startingSession ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Initializing Secure Environment...</span>
+                  <span>{copy.initializingBtn}</span>
                 </>
               ) : (
                 <>
                   <ShieldCheck className="h-4 w-4" />
-                  <span>Enter Fullscreen &amp; Start Assessment</span>
+                  <span>{copy.enterFullscreenBtn}</span>
                 </>
               )}
             </MagneticButton>
@@ -1151,8 +1166,8 @@ export default function SecureAssessmentPage() {
   return (
     <div className="min-h-screen select-none bg-bg-primary pb-16">
       <ExamProctorBar
-        title={session.questions?.title || meta.title}
-        stageLabel={meta.badge}
+        title={language === 'en' ? session.questions?.title || localizedStageTitle : localizedStageTitle}
+        stageLabel={localizedStageBadge}
         anonymousId={session.anonymous_applicant_id}
         remainingSeconds={remainingSeconds}
         proctorState={proctorState}
@@ -1235,7 +1250,7 @@ export default function SecureAssessmentPage() {
                 }`}
               >
                 <Code2 className="h-3.5 w-3.5" />
-                Coding Challenges ({codingProblems.length})
+                {copy.codingTab} ({codingProblems.length})
               </button>
             )}
             {richQuestions.length > 0 && (
@@ -1248,8 +1263,8 @@ export default function SecureAssessmentPage() {
                     : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                 }`}
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                Interactive Verification ({richAnsweredCount}/{richQuestions.length})
+                <FileCheck2 className="h-3.5 w-3.5" />
+                {copy.interactiveTab} ({richAnsweredCount}/{richQuestions.length})
               </button>
             )}
             {mcqQuestions.length > 0 && (
@@ -1263,7 +1278,7 @@ export default function SecureAssessmentPage() {
                 }`}
               >
                 <HelpCircle className="h-3.5 w-3.5" />
-                Technical MCQs ({Object.keys(answers.mcq ?? {}).length}/{mcqQuestions.length})
+                {copy.mcqTab} ({Object.keys(answers.mcq ?? {}).length}/{mcqQuestions.length})
               </button>
             )}
             {openQuestions.length > 0 && (
@@ -1277,7 +1292,7 @@ export default function SecureAssessmentPage() {
                 }`}
               >
                 <FileCheck2 className="h-3.5 w-3.5" />
-                Verification Explanations ({openQuestions.length})
+                {copy.openTab} ({openQuestions.length})
               </button>
             )}
           </div>
@@ -1292,7 +1307,7 @@ export default function SecureAssessmentPage() {
             ) : (
               <Send className="h-4 w-4" />
             )}
-            <span>Finish &amp; Submit</span>
+            <span>{copy.finishSubmitBtn}</span>
           </MagneticButton>
         </div>
 
@@ -1422,7 +1437,7 @@ export default function SecureAssessmentPage() {
                     ) : (
                       <Play className="h-3.5 w-3.5" />
                     )}
-                    Run Tests
+                    {copy.runTestsBtn}
                   </button>
                 </div>
               </div>
@@ -1564,7 +1579,9 @@ export default function SecureAssessmentPage() {
                       {q.difficulty} • {q.points} pts
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-text-main">{q.question_text}</p>
+                  <p className="text-sm font-semibold text-text-main">
+                    {localizeDynamicText(q.question_text, language)}
+                  </p>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {q.options.map((opt, optIdx) => {
                       const active = selected === optIdx;
@@ -1587,7 +1604,7 @@ export default function SecureAssessmentPage() {
                           <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-line-subtle/20 font-mono text-[10px] font-bold">
                             {String.fromCharCode(65 + optIdx)}
                           </span>
-                          <span>{opt}</span>
+                          <span>{localizeDynamicText(opt, language)}</span>
                         </button>
                       );
                     })}
@@ -1612,29 +1629,13 @@ export default function SecureAssessmentPage() {
                   </span>
                 </div>
                 <p className="text-sm font-semibold leading-relaxed text-text-main">
-                  {q.question_text}
+                  {localizeDynamicText(q.question_text, language)}
                 </p>
                 {q.context_hint && (
-                  <p className="text-xs text-text-muted">{q.context_hint}</p>
+                  <p className="text-xs text-text-muted">
+                    {localizeDynamicText(q.context_hint, language)}
+                  </p>
                 )}
-                <div className="flex justify-end">
-                  <BhashiniVoiceButton
-                    language={language}
-                    mode={bhashiniMode}
-                    onTranscript={(spoken) =>
-                      setAnswers((prev) => {
-                        const existing = prev.open?.[q.id] ?? '';
-                        return {
-                          ...prev,
-                          open: {
-                            ...(prev.open ?? {}),
-                            [q.id]: existing.trim() ? `${existing.trim()} ${spoken}` : spoken,
-                          },
-                        };
-                      })
-                    }
-                  />
-                </div>
                 <textarea
                   rows={5}
                   value={answers.open?.[q.id] ?? ''}
@@ -1644,7 +1645,7 @@ export default function SecureAssessmentPage() {
                       open: { ...(prev.open ?? {}), [q.id]: e.target.value },
                     }))
                   }
-                  placeholder="Explain in your own words with specific references to your implementation..."
+                  placeholder={copy.shortAnswerPlaceholder}
                   className="w-full select-text rounded-2xl border border-line-subtle/20 bg-bg-inset p-3.5 text-xs leading-relaxed text-text-main placeholder:text-text-muted focus:border-lime-600 focus:outline-none dark:focus:border-[#C8FF2E]"
                 />
               </div>
@@ -1658,10 +1659,10 @@ export default function SecureAssessmentPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="glass-panel max-w-md rounded-3xl border border-lime-600/40 p-6 shadow-2xl dark:border-[#C8FF2E]/40">
             <h3 className="font-display text-lg font-bold text-text-main">
-              Submit &amp; Lock {meta.title}?
+              {copy.confirmQuizSubmitTitle} {localizedStageTitle}?
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-text-muted">
-              Once submitted, your answers and code are graded server-side and locked for blind company review.
+              {copy.confirmQuizSubmitBody}
             </p>
             <div className="mt-6 flex justify-end gap-2.5">
               <button
@@ -1669,7 +1670,7 @@ export default function SecureAssessmentPage() {
                 onClick={() => setConfirmSubmitOpen(false)}
                 className="rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2 text-xs font-semibold text-text-muted hover:text-text-main"
               >
-                Keep Working
+                {copy.keepWorkingBtn}
               </button>
               <button
                 type="button"
@@ -1677,7 +1678,7 @@ export default function SecureAssessmentPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-black px-4 py-2 text-xs font-bold text-white dark:bg-[#C8FF2E] dark:text-black"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Confirm Submit
+                {copy.confirmSubmitBtn}
               </button>
             </div>
           </div>

@@ -10,11 +10,14 @@ import {
   ListOrdered,
   MessageSquareText,
   RotateCcw,
-  Sparkles,
   Terminal,
 } from 'lucide-react';
-import { BhashiniVoiceButton } from '@/components/ui/BhashiniVoiceButton';
-import type { BhashiniTransportMode, SupportedLanguage } from '@/services/bhashiniService';
+import {
+  getWorkspaceCopy,
+  localizeDynamicText,
+  type BhashiniTransportMode,
+  type SupportedLanguage,
+} from '@/services/bhashiniService';
 import type {
   RichQuizAnswerValue,
   RichQuizQuestion,
@@ -115,10 +118,10 @@ export function RichQuizSection({
   answers,
   onChange,
   language = 'en',
-  bhashiniMode = 'cached',
 }: RichQuizSectionProps) {
   const answeredCount = questions.filter((q) => isRichQuestionAnswered(q, answers[q.id])).length;
   const hasShortAnswerMix = questions.some((q) => q.type === 'short_answer');
+  const copy = getWorkspaceCopy(language);
 
   return (
     <div className="space-y-5">
@@ -126,21 +129,17 @@ export function RichQuizSection({
       <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-lime-600/25 p-4 dark:border-[#C8FF2E]/25">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-lime-500/15 text-lime-700 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]">
-            <Sparkles className="h-4 w-4" />
+            <CheckSquare className="h-4 w-4" />
           </span>
           <div>
-            <p className="text-xs font-bold text-text-main">
-              Multi-Format Engineering Verification Suite
-            </p>
+            <p className="text-xs font-bold text-text-main">{copy.quizBannerTitle}</p>
             <p className="text-[11px] text-text-muted">
-              {hasShortAnswerMix
-                ? '30% MCQ • 40% Match-Order • 30% Short Answer (with optional Bhashini EN / हिन्दी / मराठी Voice-to-Text).'
-                : 'Combines multi-select auditing, interactive bug spotting, execution sequencing, code tracing & structured trade-off diagnostics.'}
+              {hasShortAnswerMix ? copy.quizMixSubtitle : copy.quizBannerSubtitle}
             </p>
           </div>
         </div>
         <span className="rounded-full border border-line-subtle/20 bg-bg-inset px-3 py-1 font-mono text-[11px] font-bold text-text-main">
-          {answeredCount}/{questions.length} Completed
+          {answeredCount}/{questions.length} {copy.completedLabel}
         </span>
       </div>
 
@@ -149,6 +148,8 @@ export function RichQuizSection({
         const meta = TYPE_META[q.type] ?? TYPE_META.mcq;
         const TypeIcon = meta.Icon;
         const done = isRichQuestionAnswered(q, ans);
+        const typeLabel = copy.typeLabels[q.type] ?? meta.label;
+        const typeHint = copy.typeHints[q.type] ?? meta.hint;
 
         return (
           <div
@@ -164,25 +165,27 @@ export function RichQuizSection({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-600/35 bg-lime-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-lime-800 dark:border-[#C8FF2E]/35 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]">
                   <TypeIcon className="h-3 w-3" />
-                  {meta.label}
+                  {typeLabel}
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-text-muted">
-                  Q{idx + 1} • {q.topic}
+                  Q{idx + 1} • {localizeDynamicText(q.topic, language)}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 <span className="rounded-full border border-line-subtle/15 bg-bg-inset px-2.5 py-0.5 font-mono text-[10px] uppercase text-text-muted">
-                  Signal: {q.signal_dimension} • {q.points} pts
+                  {copy.signalLabel}: {q.signal_dimension} • {q.points} {copy.ptsLabel}
                 </span>
                 {done && <CheckCircle2 className="h-4 w-4 text-emerald-500 dark:text-[#C8FF2E]" />}
               </div>
             </div>
 
             <div>
-              <p className="text-sm font-semibold leading-relaxed text-text-main">{q.prompt}</p>
+              <p className="text-sm font-semibold leading-relaxed text-text-main">
+                {localizeDynamicText(q.prompt, language)}
+              </p>
               <p className="mt-1 text-[11px] text-text-muted">
-                {q.context_hint || meta.hint}
+                {q.context_hint ? localizeDynamicText(q.context_hint, language) : typeHint}
               </p>
             </div>
 
@@ -211,7 +214,9 @@ export function RichQuizSection({
                       >
                         {String.fromCharCode(65 + optIdx)}
                       </span>
-                      <span className="leading-relaxed">{opt}</span>
+                      <span className="leading-relaxed">
+                        {localizeDynamicText(opt, language)}
+                      </span>
                     </button>
                   );
                 })}
@@ -261,7 +266,8 @@ export function RichQuizSection({
                   })}
                 </div>
                 <p className="font-mono text-[11px] text-text-muted">
-                  Selected: {(ans.selected_indices ?? []).length} of {q.options.length} options
+                  {copy.selectedCountPrefix}: {(ans.selected_indices ?? []).length}{' '}
+                  {copy.ofLabel} {q.options.length} {copy.optionsLabel}
                 </p>
               </div>
             )}
@@ -272,16 +278,16 @@ export function RichQuizSection({
                 <div className="overflow-hidden rounded-2xl border border-line-subtle/20 bg-zinc-950">
                   <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/90 px-3.5 py-2 text-[11px]">
                     <span className="font-mono text-zinc-400">
-                      Click the defective line ({q.code_language || 'code'})
+                      {copy.clickDefectiveLine} ({q.code_language || 'code'})
                     </span>
                     {ans.selected_line ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#C8FF2E]/20 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#C8FF2E]">
                         <Bug className="h-3 w-3" />
-                        Flagged Line {ans.selected_line}
+                        {copy.flaggedLinePrefix} {ans.selected_line}
                       </span>
                     ) : (
                       <span className="font-mono text-[10px] text-amber-400">
-                        No line flagged yet
+                        {copy.noLineFlagged}
                       </span>
                     )}
                   </div>
@@ -316,30 +322,16 @@ export function RichQuizSection({
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="block text-xs font-semibold text-text-main">
-                      Concise 1-Sentence Fix {ans.selected_line ? `(for Line ${ans.selected_line})` : ''}
-                    </label>
-                    <BhashiniVoiceButton
-                      language={language}
-                      mode={bhashiniMode}
-                      onTranscript={(spoken) =>
-                        onChange(q.id, {
-                          ...ans,
-                          fix_explanation: ans.fix_explanation
-                            ? `${ans.fix_explanation.trim()} ${spoken}`
-                            : spoken,
-                        })
-                      }
-                    />
-                  </div>
+                  <label className="block text-xs font-semibold text-text-main">
+                    {copy.fixSentenceLabel} {ans.selected_line ? `(Line ${ans.selected_line})` : ''}
+                  </label>
                   <input
                     type="text"
                     value={ans.fix_explanation ?? ''}
                     onChange={(e) =>
                       onChange(q.id, { ...ans, fix_explanation: e.target.value })
                     }
-                    placeholder="e.g., Use parameterized query placeholders ($1, $2) instead of string interpolation..."
+                    placeholder={copy.fixPlaceholder}
                     className="w-full select-text rounded-2xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2.5 text-xs text-text-main placeholder:text-text-muted focus:border-lime-600 focus:outline-none dark:focus:border-[#C8FF2E]"
                   />
                   <p className="text-[10px] text-text-muted">
@@ -379,7 +371,9 @@ export function RichQuizSection({
                               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-lime-500/15 font-mono text-xs font-bold text-lime-800 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]">
                                 {stepIdx + 1}
                               </span>
-                              <span className="text-xs font-medium text-text-main">{stepText}</span>
+                              <span className="text-xs font-medium text-text-main">
+                                {localizeDynamicText(stepText, language)}
+                              </span>
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
                               <button
@@ -411,7 +405,7 @@ export function RichQuizSection({
                           className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted hover:text-text-main"
                         >
                           <RotateCcw className="h-3 w-3" />
-                          Reset Order
+                          {copy.resetOrderBtn}
                         </button>
                       </div>
                     </>
@@ -436,7 +430,7 @@ export function RichQuizSection({
                     onChange={(e) =>
                       onChange(q.id, { ...ans, trace_output: e.target.value })
                     }
-                    placeholder="Type exact console output..."
+                    placeholder={copy.stdoutPlaceholder}
                     className="w-full select-text bg-transparent font-mono text-xs text-text-main placeholder:text-text-muted focus:outline-none"
                   />
                 </div>
@@ -455,26 +449,11 @@ export function RichQuizSection({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="text-xs font-semibold text-text-main">
-                          {field.label}
+                          {localizeDynamicText(field.label, language)}
                         </label>
-                        <div className="flex items-center gap-2">
-                          <BhashiniVoiceButton
-                            language={language}
-                            mode={bhashiniMode}
-                            onTranscript={(spoken) =>
-                              onChange(q.id, {
-                                ...ans,
-                                matrix_values: {
-                                  ...(ans.matrix_values ?? {}),
-                                  [field.key]: val ? `${val.trim()} ${spoken}` : spoken,
-                                },
-                              })
-                            }
-                          />
-                          <span className="font-mono text-[10px] text-text-muted">
-                            {val.trim().length} chars
-                          </span>
-                        </div>
+                        <span className="font-mono text-[10px] text-text-muted">
+                          {val.trim().length} {copy.charsLabel}
+                        </span>
                       </div>
                       <textarea
                         rows={2}
@@ -497,30 +476,16 @@ export function RichQuizSection({
               </div>
             )}
 
-            {/* 7. SHORT ANSWER WITH BHASHINI VOICE-TO-TEXT */}
+            {/* 7. SHORT ANSWER */}
             {q.type === 'short_answer' && (
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
-                    Technical Concepts Evaluated • Never English Fluency
+                    {copy.shortAnswerBanner}
                   </span>
-                  <div className="flex items-center gap-2">
-                    <BhashiniVoiceButton
-                      language={language}
-                      mode={bhashiniMode}
-                      onTranscript={(spoken) =>
-                        onChange(q.id, {
-                          ...ans,
-                          short_answer_text: ans.short_answer_text
-                            ? `${ans.short_answer_text.trim()} ${spoken}`
-                            : spoken,
-                        })
-                      }
-                    />
-                    <span className="font-mono text-[10px] text-text-muted">
-                      {(ans.short_answer_text ?? '').trim().length} chars
-                    </span>
-                  </div>
+                  <span className="font-mono text-[10px] text-text-muted">
+                    {(ans.short_answer_text ?? '').trim().length} {copy.charsLabel}
+                  </span>
                 </div>
                 <textarea
                   rows={3}
@@ -528,7 +493,7 @@ export function RichQuizSection({
                   onChange={(e) =>
                     onChange(q.id, { ...ans, short_answer_text: e.target.value })
                   }
-                  placeholder="Write a concise technical explanation (or use Voice EN / HI / MR)..."
+                  placeholder={copy.shortAnswerPlaceholder}
                   className="w-full select-text rounded-2xl border border-line-subtle/20 bg-bg-inset p-3 text-xs leading-relaxed text-text-main placeholder:text-text-muted focus:border-lime-600 focus:outline-none dark:focus:border-[#C8FF2E]"
                 />
               </div>

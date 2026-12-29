@@ -24,7 +24,6 @@ import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { FormInput } from '@/components/forms/FormInput';
 import { FormTextarea } from '@/components/forms/FormTextarea';
 import { BhashiniBar } from '@/components/ui/BhashiniBar';
-import { BhashiniVoiceButton } from '@/components/ui/BhashiniVoiceButton';
 import { OfflineSyncBadge } from '@/components/ui/OfflineSyncBadge';
 import { RP4ReceiptPill } from '@/components/ui/RP4ReceiptPill';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -42,6 +41,8 @@ import {
   getSavedBhashiniMode,
   getSavedLanguage,
   getWorkspaceCopy,
+  localizeDynamicText,
+  translateWithBhashini,
   type BhashiniTransportMode,
   type SupportedLanguage,
 } from '@/services/bhashiniService';
@@ -114,8 +115,34 @@ export default function AssignmentWorkspacePage() {
   const [lastOfflineSavedAt, setLastOfflineSavedAt] = useState<string | null>(null);
   const [retryingSync, setRetryingSync] = useState(false);
   const [rp4Receipt, setRp4Receipt] = useState<RP4LedgerRecord | null>(null);
+  const [translatedInstructions, setTranslatedInstructions] = useState<string | null>(null);
   const copy = useMemo(() => getWorkspaceCopy(language), [language]);
   const draftStorageKey = applicationId ? `assignment:${applicationId}` : '';
+
+  // Translate dynamic assignment brief whenever EN / HI / MR or Live/Cached mode changes
+  useEffect(() => {
+    const raw = bundle?.assignment?.instructions;
+    if (!raw || language === 'en') {
+      setTranslatedInstructions(null);
+      return;
+    }
+    let cancelled = false;
+    setTranslatedInstructions(localizeDynamicText(raw, language));
+    if (bhashiniMode === 'live') {
+      void translateWithBhashini({
+        text: raw,
+        targetLang: language,
+        mode: bhashiniMode,
+      }).then((res) => {
+        if (!cancelled && res.translatedText) {
+          setTranslatedInstructions(res.translatedText);
+        }
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [bundle?.assignment?.instructions, language, bhashiniMode]);
 
   useEffect(() => {
     const onOnline = () => setOnline(true);
@@ -489,10 +516,16 @@ export default function AssignmentWorkspacePage() {
               }`}
             >
               {isLocked ? <CheckCircle2 className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
-              <span>{isLocked ? 'Submitted & Locked' : countdown.label}</span>
+              <span>{isLocked ? copy.submittedAndLocked : countdown.label}</span>
             </div>
           </div>
         </div>
+
+        {copy.translatedBannerNote && (
+          <div className="rounded-2xl border border-lime-600/30 bg-lime-500/10 px-4 py-2 font-mono text-[11px] font-medium text-lime-800 dark:border-[#C8FF2E]/30 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]">
+            {copy.translatedBannerNote}
+          </div>
+        )}
 
         {/* Submission Receipt if finalized */}
         {submission?.submission_status === 'submitted' && (
@@ -504,10 +537,10 @@ export default function AssignmentWorkspacePage() {
                 </span>
                 <div>
                   <h2 className="font-display text-lg font-bold text-text-main">
-                    Submission Receipt
+                    {copy.receiptTitle}
                   </h2>
                   <p className="mt-0.5 text-xs text-text-muted">
-                    Queued for blind evaluation. Your name, contact info, and college stay hidden.
+                    {copy.receiptSubtitle}
                   </p>
                 </div>
               </div>
@@ -531,19 +564,19 @@ export default function AssignmentWorkspacePage() {
 
             <div className="mt-4 grid gap-3 border-t border-line-subtle/10 pt-4 text-xs sm:grid-cols-3">
               <div>
-                <p className="text-text-muted">Receipt Reference</p>
+                <p className="text-text-muted">{copy.receiptRefLabel}</p>
                 <p className="mt-0.5 font-mono font-semibold text-text-main">
                   {submission.id.slice(0, 8).toUpperCase()}
                 </p>
               </div>
               <div>
-                <p className="text-text-muted">Anonymous Candidate ID</p>
+                <p className="text-text-muted">{copy.anonIdLabel}</p>
                 <p className="mt-0.5 font-mono font-semibold text-text-main">
                   {application.anonymous_applicant_id}
                 </p>
               </div>
               <div>
-                <p className="text-text-muted">Submitted Timestamp</p>
+                <p className="text-text-muted">{copy.submittedAtLabel}</p>
                 <p className="mt-0.5 font-semibold text-text-main">
                   {submission.submitted_at
                     ? new Date(submission.submitted_at).toLocaleString()
@@ -554,14 +587,14 @@ export default function AssignmentWorkspacePage() {
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle/10 pt-4">
               <p className="text-xs text-text-muted">
-                Next step unlocked: complete the proctored <strong className="text-text-main">Stage 2 Post-Assignment Verification Quiz</strong>, then proceed to the <strong className="text-text-main">Stage 3 Secure Coding / OA Test</strong> and <strong className="text-text-main">Stage 4 Post-OA Quiz</strong>.
+                {copy.nextStepHint}
               </p>
               <button
                 type="button"
                 onClick={() => navigate(`/applicant/assessments/${application.id}/post-assignment-quiz`)}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-black px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 dark:bg-[#C8FF2E] dark:text-black"
               >
-                <span>Start Stage 2: Post-Assignment Quiz</span>
+                <span>{copy.startStage2Btn}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -574,32 +607,34 @@ export default function AssignmentWorkspacePage() {
             <div className="flex items-center gap-2">
               <FileCode2 className="h-4 w-4 text-[#7C5CFF]" />
               <h2 className="font-display text-base font-bold text-text-main">
-                Assignment Brief &amp; Requirements
+                {copy.briefHeading}
               </h2>
             </div>
             {effectiveDeadline && (
               <span className="text-xs text-text-muted">
-                Due: {new Date(effectiveDeadline).toLocaleString()}
+                {copy.dueLabel}: {new Date(effectiveDeadline).toLocaleString()}
               </span>
             )}
           </div>
 
           <p className="whitespace-pre-line text-sm leading-relaxed text-text-main">
-            {assignment?.instructions || 'Complete the practical task described for this role.'}
+            {translatedInstructions ||
+              assignment?.instructions ||
+              'Complete the practical task described for this role.'}
           </p>
 
           {assignment?.accepted_formats && assignment.accepted_formats.length > 0 && (
             <div className="text-xs text-text-muted">
-              <span className="font-semibold text-text-main">Accepted Submission Formats: </span>
+              <span className="font-semibold text-text-main">{copy.acceptedFormatsLabel}: </span>
               {assignment.accepted_formats.join(', ')}
             </div>
           )}
 
           {assignment?.evaluation_rubric && (
             <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/70 p-4 text-xs">
-              <p className="font-semibold text-text-main">Evaluation Criteria Overview</p>
+              <p className="font-semibold text-text-main">{copy.rubricHeading}</p>
               <p className="mt-1 whitespace-pre-line text-text-muted">
-                {assignment.evaluation_rubric}
+                {localizeDynamicText(assignment.evaluation_rubric, language)}
               </p>
             </div>
           )}
@@ -611,7 +646,7 @@ export default function AssignmentWorkspacePage() {
               className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
             >
               <FileUp className="h-3.5 w-3.5" />
-              Download Starter Reference ({assignment.reference_file_name ?? 'Reference'})
+              {copy.downloadRefBtn} ({assignment.reference_file_name ?? 'Reference'})
             </button>
           )}
         </div>
@@ -623,16 +658,15 @@ export default function AssignmentWorkspacePage() {
               <Eye className="mt-0.5 h-4 w-4 shrink-0 text-[#7C5CFF]" />
               <div>
                 <p className="font-semibold text-text-main">
-                  Session Activity Notice
+                  {copy.sessionNoticeTitle}
                 </p>
                 <p className="mt-1 leading-relaxed text-text-muted">
-                  Only tab switches, timestamps, and submission attempts are logged—never camera,
-                  mic, or keystrokes. Tab switches never trigger automatic rejection.
+                  {copy.sessionNoticeBody}
                 </p>
               </div>
             </div>
             <span className="shrink-0 rounded-lg border border-line-subtle/15 bg-bg-inset px-2.5 py-1 font-mono text-[11px] text-text-muted">
-              Tab switches: {signals.tab_switches}
+              {copy.tabSwitchesLabel}: {signals.tab_switches}
             </span>
           </div>
         </div>
@@ -641,39 +675,25 @@ export default function AssignmentWorkspacePage() {
         <div className="glass-panel rounded-3xl p-6 shadow-glass space-y-5 sm:p-8">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-text-main">
-              Your Practical Submission
+              {copy.submissionHeading}
             </h2>
             <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
               <ShieldCheck className="h-4 w-4 text-emerald-500 dark:text-[#A8FFCB]" />
-              Stored Privately
+              {copy.storedPrivately}
             </span>
           </div>
 
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] text-text-muted">{copy.voicePromptHint}</span>
-              {!isLocked && (
-                <BhashiniVoiceButton
-                  language={language}
-                  mode={bhashiniMode}
-                  onTranscript={(spoken) =>
-                    setSubmissionText((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
-                  }
-                />
-              )}
-            </div>
-            <FormTextarea
-              label="Implementation Notes, Summary & Walkthrough"
-              rows={7}
-              disabled={isLocked}
-              value={submissionText}
-              onChange={(e) => setSubmissionText(e.target.value)}
-              placeholder="Summarize your solution architecture, key trade-offs, setup/run steps, and any assumptions made..."
-            />
-          </div>
+          <FormTextarea
+            label={copy.notesLabel}
+            rows={7}
+            disabled={isLocked}
+            value={submissionText}
+            onChange={(e) => setSubmissionText(e.target.value)}
+            placeholder={copy.notesPlaceholder}
+          />
 
           <FormInput
-            label="External Project / Repository URL (Optional)"
+            label={copy.urlLabel}
             placeholder="https://github.com/username/project or https://your-demo.vercel.app"
             disabled={isLocked}
             value={submissionUrl}
@@ -685,10 +705,10 @@ export default function AssignmentWorkspacePage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-text-main">
-                  Upload Assignment Deliverable (Optional)
+                  {copy.uploadTitle}
                 </p>
                 <p className="text-xs text-text-muted">
-                  PDF, ZIP, DOCX, TXT, MD, IPYNB, SQL, CSV, JSON — up to 15 MB in private Storage.
+                  {copy.uploadHint}
                 </p>
               </div>
               {!isLocked && (
@@ -698,7 +718,13 @@ export default function AssignmentWorkspacePage() {
                   ) : (
                     <Upload className="h-3.5 w-3.5 text-[#00D4FF]" />
                   )}
-                  <span>{uploadingFile ? 'Uploading...' : fileName ? 'Replace File' : 'Upload File'}</span>
+                  <span>
+                    {uploadingFile
+                      ? copy.uploadingText
+                      : fileName
+                        ? copy.replaceFileBtn
+                        : copy.uploadBtn}
+                  </span>
                   <input
                     type="file"
                     className="hidden"
@@ -758,7 +784,7 @@ export default function AssignmentWorkspacePage() {
                 ) : (
                   <Save className="h-4 w-4 text-[#7C5CFF]" />
                 )}
-                <span>Save Draft</span>
+                <span>{copy.saveDraft}</span>
               </button>
 
               <MagneticButton
@@ -771,7 +797,7 @@ export default function AssignmentWorkspacePage() {
                 ) : (
                   <Send className="h-4 w-4" />
                 )}
-                <span>Submit Assignment Final</span>
+                <span>{copy.submitFinal}</span>
               </MagneticButton>
             </div>
           )}
@@ -783,11 +809,11 @@ export default function AssignmentWorkspacePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="glass-panel max-w-md rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl">
             <h3 className="font-display text-lg font-bold text-text-main">
-              Confirm Final Assignment Submission
+              {copy.confirmModalTitle}
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-text-muted">
-              Submitting locks your work for blind review
-              {bundle.campaign.allow_resubmission ? '.' : ' and prevents further edits.'}
+              {copy.confirmModalBody}
+              {bundle.campaign.allow_resubmission ? '.' : ' / prevents further edits.'}
             </p>
             <div className="mt-6 flex justify-end gap-2.5">
               <button
@@ -795,7 +821,7 @@ export default function AssignmentWorkspacePage() {
                 onClick={() => setConfirmModalOpen(false)}
                 className="rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2 text-xs font-semibold text-text-muted hover:text-text-main"
               >
-                Keep Editing
+                {copy.keepEditingBtn}
               </button>
               <button
                 type="button"
@@ -803,7 +829,7 @@ export default function AssignmentWorkspacePage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white"
               >
                 <Send className="h-3.5 w-3.5" />
-                Submit &amp; Lock
+                {copy.submitAndLockBtn}
               </button>
             </div>
           </div>

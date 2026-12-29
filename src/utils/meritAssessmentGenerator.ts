@@ -863,7 +863,7 @@ export function generatePostAssignmentQuizSnapshot(params: {
         difficulty: 'medium',
         prompt: `Referring directly to ${artifactLabel}, explain one concrete edge case you guarded against and what would fail if that guard were removed:`,
         context_hint:
-          'Type or use Bhashini Voice-to-Text (EN / HI / MR). Concepts are evaluated — never English fluency.',
+          'Write concisely in EN / HI / MR. Concepts are evaluated — never English fluency.',
         expected_keywords: [
           'edge',
           'null',
@@ -906,7 +906,7 @@ export function generatePostAssignmentQuizSnapshot(params: {
     return {
       title: `${params.jobTitle} — Skill Recheck Quiz (30% MCQ / 40% Match-Order / 30% Short Answer)`,
       instructions:
-        'Balanced multi-format skill recheck grounded in your Stage 1 Assignment: 30% MCQ, 40% Match-Order, and 30% Short Answer (with optional EN/HI/MR Bhashini Voice input). Stage 2 Secure OA unlocks once reviewed by the hiring team.',
+        'Balanced multi-format skill recheck grounded in your Stage 1 Assignment: 30% MCQ, 40% Match-Order, and 30% Short Answer (EN / हिन्दी / मराठी supported). Stage 2 Secure OA unlocks once reviewed by the hiring team.',
       coding_problems: [],
       mcq_questions: [],
       open_questions: [],
@@ -1180,7 +1180,7 @@ export function generatePostOAQuizSnapshot(params: {
         difficulty: 'advanced',
         prompt:
           'If input size grew to an unbounded 100x real-time stream that cannot fit in RAM, what single line/data structure in your submitted OA code would you change first?',
-        context_hint: 'Type or speak via Bhashini Voice-to-Text (2–3 sentences).',
+        context_hint: 'Explain concisely in 2–3 sentences (EN / हिन्दी / मराठी supported).',
         expected_keywords: ['stream', 'memory', 'evict', 'window', 'bounded', 'chunk', 'redis', 'generator', 'lru', 'buffer'],
         points: 15,
       },
