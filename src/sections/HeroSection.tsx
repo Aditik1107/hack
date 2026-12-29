@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { HeroStarfieldCanvas } from '@/components/ui/HeroStarfieldCanvas';
 import { useTheme } from '@/context/ThemeContext';
@@ -7,12 +7,25 @@ import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export const HeroSection: React.FC = () => {
+interface HeroSectionProps {
+  onOpenRoleModal: () => void;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => {
   const navigate = useNavigate();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const reducedMotion = useReducedMotionPreference();
   const heroRef = useRef<HTMLElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [heroLoaded, setHeroLoaded] = useState(false);
+
+  useLayoutEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setHeroLoaded(true);
+    }
+  }, []);
 
   // Smooth fade & gentle lift as the user scrolls down from Hero into Page 2
   const { scrollYProgress } = useScroll({
@@ -36,35 +49,109 @@ export const HeroSection: React.FC = () => {
         style={reducedMotion ? undefined : { y: plateY }}
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <motion.img
-          src="/assets/hero-eclipse-builder.jpg"
-          alt=""
-          loading="eager"
-          decoding="async"
+        {/* Sleek eclipse orbital loader shown cleanly while hero artwork streams in */}
+        <AnimatePresence>
+          {!heroLoaded && (
+            <motion.div
+              key="hero-eclipse-loader"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0, scale: 1.06 }}
+              transition={{ duration: 0.65, ease: EASE }}
+              className="absolute inset-0 flex items-center justify-center lg:justify-end lg:pr-[11vw]"
+            >
+              <div className="relative h-[54vmin] w-[54vmin] max-h-[520px] max-w-[520px]">
+                {/* Soft breathing ambient eclipse halo */}
+                <motion.div
+                  animate={
+                    reducedMotion
+                      ? undefined
+                      : { scale: [0.96, 1.04, 0.96], opacity: [0.35, 0.72, 0.35] }
+                  }
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="absolute inset-0 rounded-full blur-2xl"
+                  style={{
+                    background: isDark
+                      ? 'radial-gradient(circle, transparent 54%, rgba(229,231,235,0.28) 67%, rgba(200,255,46,0.12) 73%, transparent 84%)'
+                      : 'radial-gradient(circle, transparent 54%, rgba(15,17,21,0.16) 67%, rgba(101,163,13,0.12) 73%, transparent 84%)',
+                  }}
+                />
+                {/* Crisp spinning orbital ring */}
+                <motion.div
+                  animate={reducedMotion ? undefined : { rotate: 360 }}
+                  transition={{ duration: 1.9, repeat: Infinity, ease: 'linear' }}
+                  className="absolute inset-[14%] rounded-full"
+                  style={{
+                    background: isDark
+                      ? 'conic-gradient(from 0deg, transparent 0deg, rgba(243,244,246,0.7) 70deg, rgba(200,255,46,0.85) 110deg, transparent 155deg)'
+                      : 'conic-gradient(from 0deg, transparent 0deg, rgba(15,17,21,0.45) 70deg, rgba(101,163,13,0.75) 110deg, transparent 155deg)',
+                    WebkitMaskImage:
+                      'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1px))',
+                    maskImage:
+                      'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1px))',
+                  }}
+                />
+                {/* Faint inner structural ring */}
+                <div className="absolute inset-[14%] rounded-full border border-line-subtle/15" />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Fast WebP + progressive JPEG hero plate with smooth blur-to-sharp reveal */}
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, scale: 1.045 }}
           animate={
-            reducedMotion
-              ? undefined
-              : {
-                  scale: [1, 1.03, 1],
-                }
+            heroLoaded
+              ? { opacity: 1, scale: 1 }
+              : reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 1.045 }
           }
-          transition={{
-            duration: 16,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          className="absolute inset-0 h-full w-full object-cover object-[66%_center] lg:object-[72%_center] will-change-transform"
-          style={{
-            filter: isDark
-              ? 'grayscale(1) contrast(1.06) brightness(0.98)'
-              : 'invert(1) grayscale(1) contrast(1.04) brightness(1.06)',
-          }}
-        />
+          transition={{ duration: 0.75, ease: EASE }}
+          className="absolute inset-0 h-full w-full will-change-transform"
+        >
+          <picture className="block h-full w-full">
+            <source srcSet="/assets/hero-eclipse-builder.webp" type="image/webp" />
+            <motion.img
+              ref={imgRef}
+              src="/assets/hero-eclipse-builder.jpg"
+              alt=""
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              onLoad={() => setHeroLoaded(true)}
+              onError={() => setHeroLoaded(true)}
+              animate={
+                reducedMotion || !heroLoaded
+                  ? undefined
+                  : {
+                      scale: [1, 1.03, 1],
+                    }
+              }
+              transition={{
+                duration: 16,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+              className="absolute inset-0 h-full w-full object-cover object-[66%_center] lg:object-[72%_center] will-change-transform"
+              style={{
+                filter: isDark
+                  ? heroLoaded
+                    ? 'grayscale(1) contrast(1.06) brightness(0.98)'
+                    : 'grayscale(1) blur(10px) brightness(0.85)'
+                  : heroLoaded
+                    ? 'invert(1) grayscale(1) contrast(1.04) brightness(1.06)'
+                    : 'invert(1) grayscale(1) blur(10px) brightness(1.02)',
+                transition: 'filter 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            />
+          </picture>
+        </motion.div>
 
         {/* Living twinkling starfield drifting smoothly behind the seated developer */}
         <HeroStarfieldCanvas />
 
-        {/* Soft left readability feather & tight edge-only bottom dissolve (no black band when taskbar hides) */}
+        {/* Soft left readability feather & tight edge-only bottom dissolve */}
         <div
           className="absolute inset-0"
           style={{
@@ -98,7 +185,7 @@ export const HeroSection: React.FC = () => {
               <span className="text-lime-700 dark:text-[#C8FF2E]">skills,</span>
             </span>
             <span className="block text-[#525866] dark:text-[#d4d6dc]">
-              not school names.
+              not college names.
             </span>
           </motion.h1>
 
@@ -119,7 +206,7 @@ export const HeroSection: React.FC = () => {
           >
             <button
               type="button"
-              onClick={() => navigate('/register/applicant')}
+              onClick={onOpenRoleModal}
               className="inline-flex h-[50px] items-center justify-center whitespace-nowrap rounded-full bg-[#090A0B] px-8 text-[16px] font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#C8FF2E]/80 sm:text-[18px] dark:bg-white dark:text-[#050505]"
             >
               Get Started

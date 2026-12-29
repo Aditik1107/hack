@@ -180,12 +180,12 @@ export const InteractiveStudioSection: React.FC = () => {
                   {/* Left: Editorial Photo + Live Blind Pass Readout */}
                   <div className="flex flex-col justify-between bg-bg-secondary/50 p-5 sm:p-6 lg:col-span-5">
                     <div className="space-y-4">
-                      <div className="overflow-hidden rounded-xl border border-line-subtle/15 bg-zinc-950">
+                      <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-line-subtle/15 bg-zinc-950">
                         <img
                           src="/assets/stage-candidate.jpg"
                           alt="Developer solving a blind assessment"
                           loading="lazy"
-                          className="h-44 w-full object-cover"
+                          className="h-full w-full object-cover object-center"
                         />
                       </div>
 
@@ -317,12 +317,12 @@ export const InteractiveStudioSection: React.FC = () => {
                   {/* Left: Tactile Weight Controls + Editorial Team Photo */}
                   <div className="flex flex-col justify-between bg-bg-secondary/50 p-5 sm:p-6 lg:col-span-5">
                     <div className="space-y-4">
-                      <div className="overflow-hidden rounded-xl border border-line-subtle/15 bg-zinc-950">
+                      <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-line-subtle/15 bg-zinc-950">
                         <img
                           src="/assets/stage-team.jpg"
                           alt="Hiring engineers calibrating blind weights"
                           loading="lazy"
-                          className="h-36 w-full object-cover"
+                          className="h-full w-full object-cover object-center"
                         />
                       </div>
 

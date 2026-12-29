@@ -12,7 +12,11 @@ import { AboutSection } from '@/sections/AboutSection';
 import { FinalCTASection } from '@/sections/FinalCTASection';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 
-export const Home: React.FC = () => {
+interface HomeProps {
+  onOpenRoleModal: () => void;
+}
+
+export const Home: React.FC<HomeProps> = ({ onOpenRoleModal }) => {
   const location = useLocation();
   const reducedMotion = useReducedMotionPreference();
 
@@ -22,7 +26,9 @@ export const Home: React.FC = () => {
     const timer = window.setTimeout(() => {
       const target = document.getElementById(id);
       if (target) {
-        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        const offset = id === 'hero' || id === 'ecosystem' ? 0 : 76;
+        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+        window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
       }
     }, 80);
     return () => window.clearTimeout(timer);
@@ -31,7 +37,7 @@ export const Home: React.FC = () => {
   return (
     <>
       <ChapterScrollRail />
-      <HeroSection />
+      <HeroSection onOpenRoleModal={onOpenRoleModal} />
       <InteractiveStudioSection />
       <HorizontalWorkflowDeck />
       <ScrollRevealSection appReveal>

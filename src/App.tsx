@@ -78,7 +78,7 @@ const AppRoutes: React.FC = () => {
         <Suspense fallback={<AuthLoading />}>
           <Routes>
           {/* Week 1 Public Routes */}
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home onOpenRoleModal={() => setRoleModalOpen(true)} />} />
           <Route path="/preview" element={<PlatformPreviewSection standalone />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/about" element={<About />} />

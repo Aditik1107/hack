@@ -21,7 +21,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', path: '/', sectionId: 'hero' },
-  { id: 'how-it-works', label: 'How It Works', path: '/how-it-works', sectionId: 'how-it-works' },
+  { id: 'how-it-works', label: 'How It Works', path: '/how-it-works', sectionId: 'ecosystem' },
   { id: 'applicants', label: 'Applicants', path: '/', sectionId: 'for-applicants' },
   { id: 'companies', label: 'Companies', path: '/', sectionId: 'for-companies' },
   { id: 'about', label: 'About', path: '/about', sectionId: 'about' },
@@ -36,6 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeId, setActiveId] = useState('home');
+  const [echoPulse, setEchoPulse] = useState<{ id: string; key: number } | null>(null);
 
   const navContainerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -132,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
 
     const sectionMapping: Array<{ sectionId: string; navId: string }> = [
       { sectionId: 'hero', navId: 'home' },
-      { sectionId: 'how-it-works', navId: 'how-it-works' },
+      { sectionId: 'ecosystem', navId: 'how-it-works' },
       { sectionId: 'for-applicants', navId: 'applicants' },
       { sectionId: 'for-companies', navId: 'companies' },
       { sectionId: 'about', navId: 'about' },
@@ -141,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
     const hashId = location.hash.replace(/^#/, '');
     const hashMatch = hashId ? sectionMapping.find((s) => s.sectionId === hashId) : undefined;
     if (hashMatch) {
-      scrollLockUntilRef.current = performance.now() + 850;
+      scrollLockUntilRef.current = performance.now() + 950;
       setActiveId(hashMatch.navId);
     }
 
@@ -152,11 +153,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
         if (performance.now() < scrollLockUntilRef.current) return;
-        const scrollMarker = window.scrollY + 160;
+        const nearBottom =
+          window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+        if (nearBottom) {
+          setActiveId((prev) => (prev === 'about' ? prev : 'about'));
+          return;
+        }
+        const scrollMarker = window.scrollY + Math.min(220, window.innerHeight * 0.28);
         let current = 'home';
         for (const item of sectionMapping) {
           const el = document.getElementById(item.sectionId);
-          if (el && el.offsetTop <= scrollMarker) {
+          if (!el) continue;
+          const docTop = el.getBoundingClientRect().top + window.scrollY;
+          if (docTop <= scrollMarker) {
             current = item.navId;
           }
         }
@@ -183,10 +192,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
   const handleNavClick = (item: NavItem) => {
     setMobileOpen(false);
     setActiveId(item.id);
+    if (!reducedMotion) {
+      setEchoPulse((prev) => ({ id: item.id, key: (prev?.key ?? 0) + 1 }));
+    }
 
     if (item.id === 'home') {
       if (location.pathname === '/') {
-        scrollLockUntilRef.current = performance.now() + 950;
+        scrollLockUntilRef.current = performance.now() + 1050;
         window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
       } else {
         navigate('/');
@@ -197,8 +209,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
     if (location.pathname === '/' && item.sectionId) {
       const target = document.getElementById(item.sectionId);
       if (target) {
-        scrollLockUntilRef.current = performance.now() + 950;
-        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        scrollLockUntilRef.current = performance.now() + 1050;
+        const offset = item.sectionId === 'ecosystem' ? 0 : 76;
+        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+        window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
         return;
       }
     }
@@ -252,6 +266,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
 
             {NAV_ITEMS.map((item) => {
               const isActive = activeId === item.id;
+              const isEchoing = echoPulse?.id === item.id;
               return (
                 <button
                   key={item.id}
@@ -267,7 +282,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
                       : 'text-text-muted hover:text-text-main'
                   )}
                 >
-                  {item.label}
+                  {isEchoing && echoPulse && !reducedMotion && (
+                    <>
+                      <motion.span
+                        key={`echo-inner-${echoPulse.key}`}
+                        aria-hidden="true"
+                        initial={{ opacity: 0.9, scale: 0.88 }}
+                        animate={{ opacity: 0, scale: 1.42 }}
+                        transition={{ duration: 0.56, ease: [0.16, 1, 0.3, 1] }}
+                        className="pointer-events-none absolute inset-0 rounded-full border-[1.5px] border-lime-600/90 shadow-[0_0_14px_rgba(101,163,13,0.45)] dark:border-[#C8FF2E]/90 dark:shadow-[0_0_18px_rgba(200,255,46,0.55)]"
+                      />
+                      <motion.span
+                        key={`echo-outer-${echoPulse.key}`}
+                        aria-hidden="true"
+                        initial={{ opacity: 0.55, scale: 0.94 }}
+                        animate={{ opacity: 0, scale: 1.66 }}
+                        transition={{ duration: 0.74, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                        className="pointer-events-none absolute inset-0 rounded-full border border-zinc-400/70 dark:border-zinc-200/55"
+                      />
+                    </>
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}

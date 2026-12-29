@@ -347,12 +347,12 @@ export const CompanySection: React.FC = () => {
             Shortlist candidates who can do the work, not just polish resumes.
           </p>
 
-          <div className="mt-6 overflow-hidden rounded-xl border border-line-subtle/20 bg-zinc-950">
+          <div className="mt-6 aspect-[16/9] w-full overflow-hidden rounded-xl border border-line-subtle/20 bg-zinc-950">
             <img
               src="/assets/stage-team.jpg"
               alt="Hiring engineers reviewing blind rubric scores and verification reports together"
               loading="lazy"
-              className="h-44 w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+              className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
             />
           </div>
 

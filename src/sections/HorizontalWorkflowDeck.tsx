@@ -60,8 +60,8 @@ export const HorizontalWorkflowDeck: React.FC = () => {
     offset: ['start 95%', 'end 5%'],
   });
 
-  // Slide 4 cards smoothly from 0% to -66% horizontally while keeping all 4 pinned stages at full clarity
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-66%']);
+  // Slide 4 cards smoothly horizontally while keeping all 4 pinned stages at full clarity
+  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-44%']);
   const progressScaleX = useTransform(scrollYProgress, [0, 1], [0.06, 1]);
   const deckOpacity = useTransform(envelopeProgress, [0, 0.16, 0.84, 1], [0.12, 1, 1, 0.14]);
   const deckScale = useTransform(envelopeProgress, [0, 0.18, 0.84, 1], [0.95, 1, 1, 0.97]);
@@ -190,19 +190,19 @@ export const HorizontalWorkflowDeck: React.FC = () => {
                     key={node.id}
                     onClick={() => scrollToStage(idx)}
                     className={cn(
-                      'group grid w-[560px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border bg-bg-card/95 shadow-glass transition-colors duration-300 xl:w-[620px]',
+                      'group grid w-[440px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border bg-bg-card/95 shadow-glass transition-colors duration-300 xl:w-[490px]',
                       isActive
                         ? 'border-lime-600/60 dark:border-[#C8FF2E]/55'
                         : 'border-line-subtle/18 hover:border-line-subtle/35'
                     )}
                   >
-                    {/* Top Bespoke Editorial Studio Photography Frame */}
-                    <div className="relative h-52 w-full overflow-hidden border-b border-line-subtle/15 bg-zinc-950">
+                    {/* Top Bespoke Editorial Studio Photography Frame (true 16:9 — zero cropping) */}
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-line-subtle/15 bg-zinc-950">
                       <img
                         src={media.src}
                         alt={media.alt}
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                       <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-3">
@@ -216,7 +216,7 @@ export const HorizontalWorkflowDeck: React.FC = () => {
                     </div>
 
                     {/* Bottom Structured Spec Plate */}
-                    <div className="flex flex-col justify-between p-6">
+                    <div className="flex flex-col justify-between p-5">
                       <div>
                         <div className="flex items-center gap-2.5">
                           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line-subtle/20 bg-bg-inset text-lime-700 dark:text-[#C8FF2E]">
@@ -278,12 +278,12 @@ export const HorizontalWorkflowDeck: React.FC = () => {
                   key={node.id}
                   className="w-[86vw] max-w-[400px] shrink-0 snap-start overflow-hidden rounded-2xl border border-line-subtle/20 bg-bg-card/95 shadow-glass"
                 >
-                  <div className="relative h-44 w-full overflow-hidden bg-zinc-950">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-950">
                     <img
                       src={media.src}
                       alt={media.alt}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-center"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                     <span className="absolute bottom-3 left-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C8FF2E]">

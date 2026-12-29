@@ -26,7 +26,9 @@ export const ChapterScrollRail: React.FC = () => {
         let current = 'hero';
         for (const ch of CHAPTERS) {
           const el = document.getElementById(ch.id);
-          if (el && el.offsetTop <= marker) {
+          if (!el) continue;
+          const docTop = el.getBoundingClientRect().top + window.scrollY;
+          if (docTop <= marker) {
             current = ch.id;
           }
         }
@@ -45,7 +47,9 @@ export const ChapterScrollRail: React.FC = () => {
   const jumpTo = (id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
-    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    const offset = id === 'hero' || id === 'ecosystem' ? 0 : 76;
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+    window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
   return (

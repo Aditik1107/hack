@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 
@@ -9,8 +9,23 @@ export const ThemeVideoBackground: React.FC = () => {
   const { theme } = useTheme();
   const reducedMotion = useReducedMotionPreference();
   const isDark = theme === 'dark';
+  // Defer fetching the heavy 13MB ambient video so critical hero artwork loads first
+  const [videoReadyToFetch, setVideoReadyToFetch] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    const enable = () => {
+      if (!cancelled) setVideoReadyToFetch(true);
+    };
+    const timer = window.setTimeout(enable, 650);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!videoReadyToFetch) return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -40,7 +55,7 @@ export const ThemeVideoBackground: React.FC = () => {
       video.removeEventListener('loadeddata', handleReady);
       video.removeEventListener('canplay', handleReady);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, videoReadyToFetch]);
 
   return (
     <div
@@ -48,25 +63,27 @@ export const ThemeVideoBackground: React.FC = () => {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-bg-primary transition-colors duration-300"
     >
       {/* Flowing silver-mesh background video graded cleanly into the dark/light theme */}
-      <video
-        ref={videoRef}
-        src={VIDEO_SRC}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        style={{
-          filter: isDark
-            ? 'invert(1) grayscale(1) brightness(1.85) contrast(1.8)'
-            : 'grayscale(1) brightness(0.84) contrast(1.42)',
-        }}
-        className={
-          isDark
-            ? 'h-full w-full scale-[1.03] object-cover opacity-[0.68]'
-            : 'h-full w-full scale-[1.03] object-cover opacity-[0.62]'
-        }
-      />
+      {videoReadyToFetch && (
+        <video
+          ref={videoRef}
+          src={VIDEO_SRC}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          style={{
+            filter: isDark
+              ? 'invert(1) grayscale(1) brightness(1.85) contrast(1.8)'
+              : 'grayscale(1) brightness(0.84) contrast(1.42)',
+          }}
+          className={
+            isDark
+              ? 'h-full w-full scale-[1.03] object-cover opacity-[0.68]'
+              : 'h-full w-full scale-[1.03] object-cover opacity-[0.62]'
+          }
+        />
+      )}
 
       {/* Crisp structural architectural framing rails over the video */}
       <div className="mx-auto hidden h-full max-w-7xl border-x border-line-subtle/[0.06] lg:block" />
