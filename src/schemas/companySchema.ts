@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { phoneNumberSchema } from '@/utils/phone';
 import { passwordSchema } from './authSchema';
 
 export const companyStep1Schema = z
@@ -35,11 +36,7 @@ export const companyStep2Schema = z.object({
 export const companyStep3Schema = z.object({
   recruiter_name: z.string().trim().min(2, 'Recruiter name is required.'),
   recruiter_designation: z.string().trim().min(2, 'Recruiter designation is required.'),
-  contact_number: z
-    .string()
-    .trim()
-    .min(7, 'Please enter a valid contact number.')
-    .max(20, 'Contact number is too long.'),
+  contact_number: phoneNumberSchema,
 });
 
 export const companyProfileEditSchema = z.object({
@@ -51,5 +48,5 @@ export const companyProfileEditSchema = z.object({
   company_description: z.string().trim().min(20, 'Minimum 20 characters required.').max(1200),
   recruiter_name: z.string().trim().min(2, 'Recruiter name is required.'),
   recruiter_designation: z.string().trim().min(2, 'Recruiter designation is required.'),
-  contact_number: z.string().trim().min(7, 'Contact number is required.').max(20),
+  contact_number: phoneNumberSchema,
 });

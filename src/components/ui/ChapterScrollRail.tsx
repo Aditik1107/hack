@@ -71,8 +71,8 @@ export const ChapterScrollRail: React.FC = () => {
               className={cn(
                 'font-mono text-[10px] uppercase tracking-wider transition-all duration-200',
                 active
-                  ? 'translate-x-0 font-bold text-text-main opacity-100'
-                  : 'translate-x-1 text-text-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
+                  ? 'font-bold text-text-main opacity-100'
+                  : 'font-medium text-text-muted opacity-70 group-hover:text-text-main group-hover:opacity-100'
               )}
             >
               {ch.label}

@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Building2, Check, Copy, UserCheck, X } from 'lucide-react';
+import { Building2, Check, Copy, Loader2, UserCheck, X } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useToast } from '@/components/ui/ToastProvider';
+import { useAuth } from '@/hooks/useAuth';
+import { signInWithPassword } from '@/services/authService';
 
 interface DemoCredentialsModalProps {
   open: boolean;
@@ -10,7 +13,10 @@ interface DemoCredentialsModalProps {
 
 export const DemoCredentialsModal: React.FC<DemoCredentialsModalProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
+  const { pushToast } = useToast();
+  const { isAuthenticated, role, signOut, refreshAccount } = useAuth();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [signingRole, setSigningRole] = useState<'applicant' | 'company' | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +36,34 @@ export const DemoCredentialsModal: React.FC<DemoCredentialsModalProps> = ({ open
     });
   };
 
-  const handleOpenDemoLogin = (demoRole: 'applicant' | 'company') => {
+  const handleOpenDemoLogin = async (demoRole: 'applicant' | 'company') => {
+    setSigningRole(demoRole);
+    const email = demoRole === 'applicant' ? 'applicant@meritiq.demo' : 'company@meritiq.demo';
+
+    if (isAuthenticated && role !== demoRole) {
+      await signOut();
+    }
+
+    const res = await signInWithPassword(email, 'MeritIQ2026!', true);
+    if (res.ok) {
+      await refreshAccount();
+      setSigningRole(null);
+      onClose();
+      pushToast({
+        title: demoRole === 'company' ? 'Signed in as Company Demo' : 'Signed in as Applicant Demo',
+        description:
+          demoRole === 'company'
+            ? 'Opening Company Recruiter Workspace...'
+            : 'Opening Applicant Candidate Workspace...',
+        variant: 'success',
+      });
+      navigate(demoRole === 'company' ? '/company/dashboard' : '/applicant/dashboard', {
+        replace: true,
+      });
+      return;
+    }
+
+    setSigningRole(null);
     onClose();
     navigate('/login', { state: { demoRole } });
   };
@@ -117,10 +150,14 @@ export const DemoCredentialsModal: React.FC<DemoCredentialsModalProps> = ({ open
 
             <button
               type="button"
-              onClick={() => handleOpenDemoLogin('applicant')}
-              className="w-full rounded-xl bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
+              disabled={signingRole !== null}
+              onClick={() => void handleOpenDemoLogin('applicant')}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:ring-1 hover:ring-[#C8FF2E] disabled:opacity-60 dark:bg-[#C8FF2E] dark:text-[#090A0B]"
             >
-              Fill &amp; Login as Applicant
+              {signingRole === 'applicant' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>
+                {signingRole === 'applicant' ? 'Signing in...' : 'Fill & Login as Applicant'}
+              </span>
             </button>
           </div>
 
@@ -171,10 +208,14 @@ export const DemoCredentialsModal: React.FC<DemoCredentialsModalProps> = ({ open
 
             <button
               type="button"
-              onClick={() => handleOpenDemoLogin('company')}
-              className="w-full rounded-xl bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
+              disabled={signingRole !== null}
+              onClick={() => void handleOpenDemoLogin('company')}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:ring-1 hover:ring-[#C8FF2E] disabled:opacity-60 dark:bg-[#C8FF2E] dark:text-[#090A0B]"
             >
-              Fill &amp; Login as Company
+              {signingRole === 'company' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>
+                {signingRole === 'company' ? 'Signing in...' : 'Fill & Login as Company'}
+              </span>
             </button>
           </div>
         </div>

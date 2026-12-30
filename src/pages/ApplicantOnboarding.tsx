@@ -28,6 +28,7 @@ import {
 } from '@/services/applicantService';
 import { markUserOnboardingCompleted } from '@/services/authService';
 import type { ApplicantProject, ApplicantResume, ApplicantSkill } from '@/types/applicant';
+import { handlePhoneInputChange, normalizeStoredPhone } from '@/utils/phone';
 import {
   clearApplicantRegistrationDraft,
   loadApplicantRegistrationDraft,
@@ -98,7 +99,7 @@ export const ApplicantOnboarding: React.FC = () => {
 
     personalForm.reset({
       full_name: (dp.full_name as string) || p.full_name || '',
-      phone: (dp.phone as string) || p.phone || '',
+      phone: normalizeStoredPhone((dp.phone as string) || p.phone),
       current_location: (dp.current_location as string) || p.current_location || '',
       date_of_birth: (dp.date_of_birth as string) || p.date_of_birth || '',
       bio: (dp.bio as string) || p.bio || '',
@@ -281,8 +282,14 @@ export const ApplicantOnboarding: React.FC = () => {
             />
             <FormInput
               label="Phone Number"
+              hint="(10 digits)"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              pattern="[0-9]{10}"
+              placeholder="10-digit mobile number"
               error={personalForm.formState.errors.phone?.message}
-              {...personalForm.register('phone')}
+              {...personalForm.register('phone', { onChange: handlePhoneInputChange })}
             />
             <FormInput
               label="Current City"

@@ -18,8 +18,15 @@ export const Login: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { pushToast } = useToast();
-  const { isAuthenticated, isEmailVerified, role, onboardingCompleted, loading, refreshAccount } =
-    useAuth();
+  const {
+    isAuthenticated,
+    isEmailVerified,
+    role,
+    onboardingCompleted,
+    loading,
+    refreshAccount,
+    signOut,
+  } = useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -50,13 +57,17 @@ export const Login: React.FC = () => {
     return () => window.clearInterval(id);
   }, [resendCooldown]);
 
-  // Auto-fill if redirected from Demo Credentials modal or Verify Email flow
+  // Auto-fill if redirected from Demo Credentials modal or Verify Email flow; sign out conflicting demo session
   useEffect(() => {
     const state = location.state as {
       demoRole?: 'applicant' | 'company';
       email?: string;
       verifiedMessage?: string;
     } | null;
+
+    if (state?.demoRole && isAuthenticated && role && role !== state.demoRole) {
+      void signOut();
+    }
 
     if (state?.demoRole === 'applicant') {
       setValue('email', 'applicant@meritiq.demo', { shouldValidate: true });
@@ -71,11 +82,13 @@ export const Login: React.FC = () => {
     if (state?.verifiedMessage) {
       setVerifiedBanner(state.verifiedMessage);
     }
-  }, [location.state, setValue]);
+  }, [location.state, setValue, isAuthenticated, role, signOut]);
 
   // Automatically route authenticated users to their role-specific destination
   useEffect(() => {
+    const demoRole = (location.state as { demoRole?: 'applicant' | 'company' } | null)?.demoRole;
     if (loading || !isAuthenticated) return;
+    if (demoRole && role && role !== demoRole) return;
 
     if (!isEmailVerified) {
       navigate('/verify-email', { replace: true });
@@ -120,7 +133,7 @@ export const Login: React.FC = () => {
     });
   };
 
-  const handleResendFromLogin = async () => {
+    const handleResendFromLogin = async () => {
     if (!unconfirmedEmail || resendCooldown > 0) return;
     setResendingLink(true);
     const res = await resendVerificationEmail(unconfirmedEmail);

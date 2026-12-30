@@ -13,6 +13,7 @@ import { EDUCATION_LEVEL_OPTIONS, EXPERIENCE_LEVEL_OPTIONS } from '@/data/option
 import { applicantProfileEditSchema } from '@/schemas/applicantSchema';
 import { updateApplicantProfile } from '@/services/applicantService';
 import type { ApplicantProfile } from '@/types/applicant';
+import { handlePhoneInputChange, normalizeStoredPhone } from '@/utils/phone';
 
 type ProfileFormValues = z.infer<typeof applicantProfileEditSchema>;
 
@@ -40,7 +41,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
     resolver: zodResolver(applicantProfileEditSchema),
     defaultValues: {
       full_name: profile.full_name,
-      phone: profile.phone,
+      phone: normalizeStoredPhone(profile.phone),
       current_location: profile.current_location,
       date_of_birth: profile.date_of_birth ?? '',
       bio: profile.bio,
@@ -58,7 +59,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
   useEffect(() => {
     reset({
       full_name: profile.full_name,
-      phone: profile.phone,
+      phone: normalizeStoredPhone(profile.phone),
       current_location: profile.current_location,
       date_of_birth: profile.date_of_birth ?? '',
       bio: profile.bio,
@@ -263,8 +264,14 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
         />
         <FormInput
           label="Phone Number"
+          hint="(10 digits)"
+          type="tel"
+          inputMode="numeric"
+          maxLength={10}
+          pattern="[0-9]{10}"
+          placeholder="10-digit mobile number"
           error={errors.phone?.message}
-          {...register('phone')}
+          {...register('phone', { onChange: handlePhoneInputChange })}
         />
         <FormInput
           label="Current City"

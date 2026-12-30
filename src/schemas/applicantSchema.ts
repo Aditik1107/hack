@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { phoneNumberSchema } from '@/utils/phone';
 import { passwordSchema } from './authSchema';
 
 export const applicantStep1Schema = z
@@ -18,11 +19,7 @@ export const applicantStep1Schema = z
 
 export const applicantStep2Schema = z.object({
   full_name: z.string().trim().min(2, 'Please enter your full name.'),
-  phone: z
-    .string()
-    .trim()
-    .min(7, 'Please enter a valid phone number.')
-    .max(20, 'Phone number is too long.'),
+  phone: phoneNumberSchema,
   current_location: z.string().trim().min(2, 'Please enter your current city.'),
   date_of_birth: z.string().optional(),
   bio: z
@@ -65,7 +62,7 @@ export const applicantStep3Schema = z.object({
 
 export const applicantProfileEditSchema = z.object({
   full_name: z.string().trim().min(2, 'Full name is required.'),
-  phone: z.string().trim().min(7, 'Valid phone number is required.').max(20),
+  phone: phoneNumberSchema,
   current_location: z.string().trim().min(2, 'Current city is required.'),
   date_of_birth: z.string().optional(),
   bio: z.string().trim().max(600, 'Bio cannot exceed 600 characters.'),

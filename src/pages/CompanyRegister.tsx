@@ -28,6 +28,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import { COMPANY_SIZE_OPTIONS, INDUSTRY_OPTIONS } from '@/data/options';
 import { AuthShell } from '@/features/auth/AuthShell';
 import { useAuth } from '@/hooks/useAuth';
+import { handlePhoneInputChange } from '@/utils/phone';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 import { evaluatePasswordStrength } from '@/schemas/authSchema';
 import {
@@ -568,10 +569,14 @@ export const CompanyRegister: React.FC = () => {
 
             <FormInput
               label="Contact Number"
+              hint="(10 digits)"
               type="tel"
-              placeholder="+91 98765 43210"
+              inputMode="numeric"
+              maxLength={10}
+              pattern="[0-9]{10}"
+              placeholder="10-digit contact number"
               error={step3Form.formState.errors.contact_number?.message}
-              {...step3Form.register('contact_number')}
+              {...step3Form.register('contact_number', { onChange: handlePhoneInputChange })}
             />
 
             <div className="flex justify-between pt-2">

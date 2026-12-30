@@ -59,7 +59,7 @@ export const Footer: React.FC = () => {
               </a>
               <span className="inline-flex items-center gap-2 rounded-xl border border-line-subtle/15 bg-bg-card px-3 py-2 text-xs text-text-muted">
                 <Mail className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
-                <span>contact@meritiq.example</span>
+                <span>contact@meritiq.com</span>
               </span>
             </div>
           </div>

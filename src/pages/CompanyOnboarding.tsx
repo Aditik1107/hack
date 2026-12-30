@@ -20,6 +20,7 @@ import { companyStep2Schema, companyStep3Schema } from '@/schemas/companySchema'
 import { markUserOnboardingCompleted } from '@/services/authService';
 import { syncCompanyCompletion, updateCompanyProfile } from '@/services/companyService';
 import type { CompanyDocument } from '@/types/company';
+import { handlePhoneInputChange, normalizeStoredPhone } from '@/utils/phone';
 import {
   clearCompanyRegistrationDraft,
   loadCompanyRegistrationDraft,
@@ -78,7 +79,7 @@ export const CompanyOnboarding: React.FC = () => {
     recruiterForm.reset({
       recruiter_name: draft.recruiter_name || c.recruiter_name || '',
       recruiter_designation: draft.recruiter_designation || c.recruiter_designation || '',
-      contact_number: draft.contact_number || c.contact_number || '',
+      contact_number: normalizeStoredPhone(draft.contact_number || c.contact_number),
     });
 
     setDocuments(bundle.documents);
@@ -249,9 +250,14 @@ export const CompanyOnboarding: React.FC = () => {
 
           <FormInput
             label="Contact Number"
+            hint="(10 digits)"
             type="tel"
+            inputMode="numeric"
+            maxLength={10}
+            pattern="[0-9]{10}"
+            placeholder="10-digit contact number"
             error={recruiterForm.formState.errors.contact_number?.message}
-            {...recruiterForm.register('contact_number')}
+            {...recruiterForm.register('contact_number', { onChange: handlePhoneInputChange })}
           />
 
           <div className="flex justify-between">

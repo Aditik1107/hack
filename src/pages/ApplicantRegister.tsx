@@ -28,6 +28,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import { COLLEGE_OPTIONS, JOB_ROLE_OPTIONS } from '@/data/demoData';
 import { EDUCATION_LEVEL_OPTIONS } from '@/data/options';
 import { AuthShell } from '@/features/auth/AuthShell';
+import { handlePhoneInputChange } from '@/utils/phone';
 import { useAuth } from '@/hooks/useAuth';
 import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 import {
@@ -598,10 +599,14 @@ export const ApplicantRegister: React.FC = () => {
               />
               <FormInput
                 label="Phone Number"
+                hint="(10 digits)"
                 type="tel"
-                placeholder="+91 98765 43210"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="[0-9]{10}"
+                placeholder="10-digit mobile number"
                 error={step2Form.formState.errors.phone?.message}
-                {...step2Form.register('phone')}
+                {...step2Form.register('phone', { onChange: handlePhoneInputChange })}
               />
               <FormInput
                 label="Current City"

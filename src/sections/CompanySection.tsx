@@ -289,10 +289,10 @@ export const CompanySection: React.FC = () => {
                               toggleShortlist(row.candidateId);
                             }}
                             className={cn(
-                              'rounded-full px-2.5 py-1 text-xs font-semibold transition',
+                              'rounded-lg border px-3 py-1.5 text-xs font-semibold transition',
                               row.shortlisted
-                                ? 'bg-zinc-950 text-[#C8FF2E] ring-1 ring-zinc-900 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E] dark:ring-[#C8FF2E]/55'
-                                : 'bg-line-subtle/5 text-text-muted hover:bg-line-subtle/10 hover:text-text-main'
+                                ? 'border-zinc-950 bg-zinc-950 text-[#C8FF2E] shadow-sm hover:opacity-90 dark:border-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]'
+                                : 'border-line-subtle/35 bg-bg-card text-text-main shadow-sm hover:border-lime-600/60 hover:bg-lime-500/10 dark:border-white/25 dark:bg-white/[0.06] dark:hover:border-[#C8FF2E]/70 dark:hover:bg-[#C8FF2E]/10'
                             )}
                           >
                             {row.shortlisted ? 'Shortlisted' : 'Shortlist'}

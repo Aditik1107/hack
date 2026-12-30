@@ -99,13 +99,13 @@ export const InteractiveStudioSection: React.FC = () => {
       className="relative z-[1] bg-gradient-to-b from-[#F5F6F9] via-[#F5F6F9]/25 to-transparent pt-14 pb-16 sm:pt-20 sm:pb-24 dark:from-[#07080A] dark:via-[#07080A]/30 dark:to-transparent"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Clean Minimal Header + Candidate / Company Switch */}
+        {/* Clean Minimal Header + Adjacent Candidate / Company Switch */}
         <motion.div
           initial={reducedMotion ? undefined : { opacity: 0, y: 24 }}
           whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.25 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end"
+          className="flex flex-col items-start gap-4"
         >
           <div>
             <p className="inline-flex items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#4D7C0F] dark:text-[#C8FF2E]">
@@ -156,7 +156,7 @@ export const InteractiveStudioSection: React.FC = () => {
         </motion.div>
 
         {/* Scroll-Driven App Window Frame (appears on enter, gently fades on exit) */}
-        <div className="mt-8" style={{ perspective: '1400px' }}>
+        <div className="mt-6" style={{ perspective: '1400px' }}>
           <motion.div
             style={
               reducedMotion

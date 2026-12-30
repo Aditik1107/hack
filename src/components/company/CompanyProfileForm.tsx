@@ -12,6 +12,7 @@ import { COMPANY_SIZE_OPTIONS, INDUSTRY_OPTIONS } from '@/data/options';
 import { companyProfileEditSchema } from '@/schemas/companySchema';
 import { updateCompanyProfile } from '@/services/companyService';
 import type { CompanyProfile } from '@/types/company';
+import { handlePhoneInputChange, normalizeStoredPhone } from '@/utils/phone';
 
 type CompanyFormValues = z.infer<typeof companyProfileEditSchema>;
 
@@ -43,7 +44,7 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
       company_description: company.company_description,
       recruiter_name: company.recruiter_name,
       recruiter_designation: company.recruiter_designation,
-      contact_number: company.contact_number,
+      contact_number: normalizeStoredPhone(company.contact_number),
     },
   });
 
@@ -57,7 +58,7 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
       company_description: company.company_description,
       recruiter_name: company.recruiter_name,
       recruiter_designation: company.recruiter_designation,
-      contact_number: company.contact_number,
+      contact_number: normalizeStoredPhone(company.contact_number),
     });
   }, [company, reset]);
 
@@ -251,8 +252,14 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
         />
         <FormInput
           label="Contact Number"
+          hint="(10 digits)"
+          type="tel"
+          inputMode="numeric"
+          maxLength={10}
+          pattern="[0-9]{10}"
+          placeholder="10-digit contact number"
           error={errors.contact_number?.message}
-          {...register('contact_number')}
+          {...register('contact_number', { onChange: handlePhoneInputChange })}
         />
       </div>
 
