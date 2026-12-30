@@ -1,12 +1,14 @@
 import {
-  AlertTriangle,
   Camera,
   CameraOff,
-  CheckCircle2,
   Clock,
   Lock,
   Maximize2,
+  Mic,
+  MicOff,
   ShieldCheck,
+  Smartphone,
+  Volume2,
 } from 'lucide-react';
 import type { ProctorStatusState } from '@/hooks/useSecureExamProctor';
 
@@ -17,10 +19,12 @@ interface ExamProctorBarProps {
   remainingSeconds: number;
   proctorState: ProctorStatusState;
   requireWebcam: boolean;
+  requireMic?: boolean;
   requireFullscreen: boolean;
   savingText: string;
   videoRef: React.RefObject<HTMLVideoElement>;
   onRequestFullscreen: () => void;
+  onRequestCameraAndMic?: () => void;
   extraControls?: React.ReactNode;
 }
 
@@ -38,17 +42,19 @@ export function ExamProctorBar({
   remainingSeconds,
   proctorState,
   requireWebcam,
+  requireMic = false,
   requireFullscreen,
   savingText,
   videoRef,
   onRequestFullscreen,
+  onRequestCameraAndMic,
   extraControls,
 }: ExamProctorBarProps) {
   const isUrgent = remainingSeconds <= 180;
-  const strikeRatio = proctorState.violationCount / Math.max(1, proctorState.maxViolations);
+  const mediaMissing = !proctorState.cameraActive || (requireMic && !proctorState.micActive);
 
   return (
-    <div className="sticky top-0 z-40 border-b border-line-subtle/15 bg-bg-primary/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+    <div className="sticky top-0 z-[70] border-b border-line-subtle/15 bg-bg-primary/95 px-4 py-3 backdrop-blur-xl sm:px-6">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-lime-600/40 bg-lime-500/15 text-lime-700 dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]">
@@ -72,7 +78,8 @@ export function ExamProctorBar({
 
         <div className="flex flex-wrap items-center gap-2.5">
           {extraControls}
-          {/* Local Blind-Safe Webcam Preview */}
+
+          {/* Local Blind-Safe Webcam & Microphone Monitor */}
           {requireWebcam && (
             <div className="flex items-center gap-2 rounded-xl border border-line-subtle/15 bg-bg-inset px-2 py-1">
               <div className="relative h-8 w-11 overflow-hidden rounded-lg bg-black">
@@ -91,20 +98,78 @@ export function ExamProctorBar({
               </div>
               <div className="text-[10px] leading-tight">
                 <p className="flex items-center gap-1 font-semibold text-text-main">
-                  <Camera className="h-3 w-3 text-lime-600 dark:text-[#C8FF2E]" />
-                  {proctorState.faceStatus === 'ok'
-                    ? 'On-Device OK'
-                    : proctorState.faceStatus === 'no_face'
-                      ? 'No Face'
-                      : proctorState.faceStatus === 'multi_face'
-                        ? 'Multi-Face'
-                        : proctorState.faceStatus === 'gaze_away'
-                          ? 'Look Forward'
-                          : 'Cam Offline'}
+                  {proctorState.detectedGadget ? (
+                    <>
+                      <Smartphone className="h-3 w-3 text-rose-500" />
+                      <span className="text-rose-500 dark:text-rose-300">Gadget Alert</span>
+                    </>
+                  ) : (
+                    <>
+                      <Camera className="h-3 w-3 text-lime-600 dark:text-[#C8FF2E]" />
+                      {proctorState.faceStatus === 'ok'
+                        ? 'Cam OK'
+                        : proctorState.faceStatus === 'multi_face'
+                          ? 'Multi-Person'
+                          : proctorState.faceStatus === 'no_face'
+                            ? 'No Face'
+                            : proctorState.faceStatus === 'gaze_away'
+                              ? 'Look Forward'
+                              : 'Cam Offline'}
+                    </>
+                  )}
                 </p>
-                <p className="text-text-muted">Blind • Local Only</p>
+                {requireMic ? (
+                  <div className="mt-0.5 space-y-0.5">
+                    <p className="flex items-center gap-1 text-text-muted">
+                      {!proctorState.micActive ? (
+                        <>
+                          <MicOff className="h-2.5 w-2.5 text-rose-400" />
+                          <span className="text-rose-400">Mic Off</span>
+                        </>
+                      ) : proctorState.speechDetected ? (
+                        <>
+                          <Volume2 className="h-2.5 w-2.5 text-amber-500" />
+                          <span className="font-semibold text-amber-500">Voice Detected</span>
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="h-2.5 w-2.5 text-lime-600 dark:text-[#C8FF2E]" />
+                          <span>Mic On</span>
+                        </>
+                      )}
+                      <span className="ml-1 font-mono text-[9px] text-text-muted/80">
+                        • {proctorState.detectorReady ? 'AI Guard' : 'Loading AI'}
+                      </span>
+                    </p>
+                    {proctorState.micActive && (
+                      <div className="h-1 w-20 overflow-hidden rounded-full bg-line-subtle/20">
+                        <div
+                          className={`h-full transition-all duration-100 ${
+                            proctorState.speechDetected || proctorState.audioLevel > 40
+                              ? 'bg-amber-500'
+                              : 'bg-lime-600 dark:bg-[#C8FF2E]'
+                          }`}
+                          style={{ width: `${Math.max(6, proctorState.audioLevel)}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-text-muted">Blind • Local Only</p>
+                )}
               </div>
             </div>
+          )}
+
+          {requireWebcam && mediaMissing && onRequestCameraAndMic && (
+            <button
+              type="button"
+              onClick={onRequestCameraAndMic}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/45 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-300"
+            >
+              <Camera className="h-3.5 w-3.5" />
+              Enable Cam &amp; Mic
+            </button>
           )}
 
           {/* Fullscreen indicator */}
@@ -118,27 +183,6 @@ export function ExamProctorBar({
               Enter Fullscreen
             </button>
           )}
-
-          {/* Trust & Strikes HUD */}
-          <div
-            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold ${
-              strikeRatio >= 0.75
-                ? 'border-rose-500/45 bg-rose-500/15 text-rose-500 dark:text-rose-300'
-                : strikeRatio > 0
-                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300'
-                  : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
-            }`}
-          >
-            {proctorState.violationCount > 0 ? (
-              <AlertTriangle className="h-3.5 w-3.5" />
-            ) : (
-              <CheckCircle2 className="h-3.5 w-3.5" />
-            )}
-            <span>
-              Trust {Math.round(proctorState.trustScore)}% • Strikes {proctorState.violationCount}/
-              {proctorState.maxViolations}
-            </span>
-          </div>
 
           {/* Authoritative Server-Synced Countdown */}
           <div

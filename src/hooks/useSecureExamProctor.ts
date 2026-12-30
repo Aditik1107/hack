@@ -10,13 +10,27 @@ export interface ProctorStatusState {
   isFullscreen: boolean;
   cameraActive: boolean;
   cameraError: string | null;
+  micActive: boolean;
+  micError: string | null;
+  audioLevel: number;
+  speechDetected: boolean;
+  detectedGadget: string | null;
+  detectorReady: boolean;
   faceStatus: 'initializing' | 'ok' | 'no_face' | 'multi_face' | 'gaze_away' | 'camera_off';
   violationCount: number;
   trustScore: number;
   maxViolations: number;
   lastWarning: string | null;
+  lastWarningAt: number;
   concurrentTabLocked: boolean;
   summary: ProctorSummary;
+}
+
+export interface MediaPermissionResult {
+  ok: boolean;
+  video: boolean;
+  audio: boolean;
+  error: string | null;
 }
 
 interface UseSecureExamProctorOptions {
@@ -25,6 +39,7 @@ interface UseSecureExamProctorOptions {
   enabled: boolean;
   requireFullscreen: boolean;
   requireWebcam: boolean;
+  requireMic?: boolean;
   strictMode: boolean;
   maxViolations: number;
   initialViolationCount?: number;
@@ -49,11 +64,33 @@ interface FaceDetectorLike {
   detect: (source: CanvasImageSource) => Promise<Array<{ boundingBox: DOMRectReadOnly }>>;
 }
 
+interface CocoSsdPrediction {
+  class: string;
+  score: number;
+  bbox: [number, number, number, number];
+}
+
+interface CocoSsdModelLike {
+  detect: (
+    img: HTMLVideoElement | HTMLCanvasElement,
+    maxNumBoxes?: number,
+    minScore?: number
+  ) => Promise<CocoSsdPrediction[]>;
+}
+
 declare global {
   interface Window {
     FaceDetector?: new (options?: { fastMode?: boolean; maxDetectedFaces?: number }) => FaceDetectorLike;
+    webkitAudioContext?: typeof AudioContext;
   }
 }
+
+const GADGET_THRESHOLDS: Record<string, { label: string; minScore: number }> = {
+  'cell phone': { label: 'Mobile Phone', minScore: 0.28 },
+  remote: { label: 'Handheld Device / Remote', minScore: 0.38 },
+  laptop: { label: 'Secondary Laptop', minScore: 0.45 },
+  tv: { label: 'External Display / Screen', minScore: 0.48 },
+};
 
 /**
  * ExamSecure-Hardened Proctoring Hook:
@@ -61,8 +98,12 @@ declare global {
  * - Tab switch (visibilitychange), window focus loss (blur), and split-screen/DevTools detection
  * - Right-click, PrintScreen, DevTools hotkeys, and prompt copy/paste lockdown
  * - Cryptographic single-tab session lock via BroadcastChannel + localStorage nonce
- * - On-device webcam presence / multi-face / gaze / obstruction / frame-freeze detection
- *   (ZERO video or face images are ever uploaded or shown to recruiters — blind hiring preserved!)
+ * - On-device Camera + Microphone monitoring:
+ *   - Multi-person detection (COCO-SSD + FaceDetector)
+ *   - Mobile / external gadget detection (COCO-SSD)
+ *   - Sustained loud voice / reading-aloud detection (Web Audio API initialized in user gesture)
+ *   - Camera obstruction, freeze-frame spoof, and camera/mic disconnect alerts
+ *   - 5 total warnings (matching tab-switch strike cap) auto-submitting the session
  */
 export function useSecureExamProctor({
   sessionId,
@@ -70,6 +111,7 @@ export function useSecureExamProctor({
   enabled,
   requireFullscreen,
   requireWebcam,
+  requireMic = requireWebcam,
   strictMode,
   maxViolations,
   initialViolationCount = 0,
@@ -83,22 +125,37 @@ export function useSecureExamProctor({
     isFullscreen: typeof document !== 'undefined' ? Boolean(document.fullscreenElement) : false,
     cameraActive: false,
     cameraError: null,
+    micActive: false,
+    micError: null,
+    audioLevel: 0,
+    speechDetected: false,
+    detectedGadget: null,
+    detectorReady: false,
     faceStatus: 'initializing',
     violationCount: initialViolationCount,
     trustScore: initialTrustScore,
     maxViolations,
     lastWarning: null,
+    lastWarningAt: 0,
     concurrentTabLocked: false,
     summary: { ...DEFAULT_SUMMARY, ...(initialSummary ?? {}) },
   }));
 
   const cooldownRef = useRef<Record<string, number>>({});
   const streamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const cocoModelRef = useRef<CocoSsdModelLike | null>(null);
+  const cocoLoadingRef = useRef<Promise<CocoSsdModelLike | null> | null>(null);
   const prevFrameDigestRef = useRef<string>('');
   const freezeStreakRef = useRef<number>(0);
   const noFaceStreakRef = useRef<number>(0);
+  const speechStreakRef = useRef<number>(0);
+  const noiseFloorRef = useRef<number>(0.006);
   const maxTriggeredRef = useRef(false);
+  const [mediaRevision, setMediaRevision] = useState(0);
 
   // Sync baseline values when session loads
   useEffect(() => {
@@ -115,13 +172,103 @@ export function useSecureExamProctor({
     }));
   }, [initialViolationCount, initialTrustScore, maxViolations, initialSummary]);
 
+  const ensureCocoModelLoaded = useCallback(async (): Promise<CocoSsdModelLike | null> => {
+    if (cocoModelRef.current) {
+      setState((prev) => (prev.detectorReady ? prev : { ...prev, detectorReady: true }));
+      return cocoModelRef.current;
+    }
+    if (cocoLoadingRef.current) {
+      return cocoLoadingRef.current;
+    }
+
+    cocoLoadingRef.current = (async () => {
+      try {
+        const tf = await import('@tensorflow/tfjs');
+        try {
+          await tf.setBackend('webgl');
+        } catch {
+          await tf.setBackend('cpu');
+        }
+        await tf.ready();
+        const cocoSsd = await import('@tensorflow-models/coco-ssd');
+        const loaded = (await cocoSsd.load({
+          base: 'lite_mobilenet_v2',
+        })) as unknown as CocoSsdModelLike;
+        cocoModelRef.current = loaded;
+        setState((prev) => ({ ...prev, detectorReady: true }));
+        return loaded;
+      } catch {
+        setState((prev) => ({ ...prev, detectorReady: false }));
+        return null;
+      } finally {
+        cocoLoadingRef.current = null;
+      }
+    })();
+
+    return cocoLoadingRef.current;
+  }, []);
+
+  // Preload COCO-SSD as soon as webcam-proctored assessment component mounts
+  useEffect(() => {
+    if (requireWebcam) {
+      void ensureCocoModelLoaded();
+    }
+  }, [requireWebcam, ensureCocoModelLoaded]);
+
+  const teardownAudioNodes = useCallback(() => {
+    try {
+      audioSourceRef.current?.disconnect();
+      analyserRef.current?.disconnect();
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        void audioCtxRef.current.close();
+      }
+    } catch {
+      // Ignore cleanup errors
+    }
+    audioSourceRef.current = null;
+    analyserRef.current = null;
+    audioCtxRef.current = null;
+  }, []);
+
+  const attachAudioAnalyser = useCallback(
+    async (stream: MediaStream) => {
+      teardownAudioNodes();
+      const audioTrack = stream.getAudioTracks()[0];
+      const AudioCtxCtor =
+        typeof window !== 'undefined'
+          ? window.AudioContext || window.webkitAudioContext
+          : undefined;
+      if (!audioTrack || !AudioCtxCtor) return;
+
+      try {
+        const ctx = new AudioCtxCtor();
+        if (ctx.state === 'suspended') {
+          await ctx.resume().catch(() => undefined);
+        }
+        const audioOnlyStream = new MediaStream([audioTrack]);
+        const source = ctx.createMediaStreamSource(audioOnlyStream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.25;
+        source.connect(analyser);
+
+        audioCtxRef.current = ctx;
+        audioSourceRef.current = source;
+        analyserRef.current = analyser;
+      } catch {
+        // Handled cleanly by audio polling loop
+      }
+    },
+    [teardownAudioNodes]
+  );
+
   const emitViolation = useCallback(
     async (
       eventType: ProctorEventType,
       severity: ProctorEventSeverity,
       warningText: string,
       details: Record<string, unknown> = {},
-      cooldownMs = 3500
+      cooldownMs = 4500
     ) => {
       if (!enabled || !sessionId || !sessionNonce) return;
       const now = Date.now();
@@ -129,11 +276,13 @@ export function useSecureExamProctor({
       if (now - last < cooldownMs) return;
       cooldownRef.current[eventType] = now;
 
-      setState((prev) => ({ ...prev, lastWarning: warningText }));
-      onWarningToast?.('Integrity Warning Logged', warningText);
-
       const res = await recordProctorEvent(sessionId, sessionNonce, eventType, severity, details);
       if (res.ok && res.data) {
+        const count = res.data.violation_count;
+        const limit = res.data.max_violations ?? maxViolations;
+        const numberedWarning = `Warning ${count}/${limit}: ${warningText}`;
+        onWarningToast?.(`Malpractice Warning (${count}/${limit})`, warningText);
+
         setState((prev) => {
           const nextSummary = { ...prev.summary };
           if (eventType === 'tab_switch') nextSummary.tab_switches += 1;
@@ -152,6 +301,9 @@ export function useSecureExamProctor({
             eventType === 'webcam_multi_face' ||
             eventType === 'webcam_gaze_away' ||
             eventType === 'webcam_camera_off' ||
+            eventType === 'webcam_gadget_detected' ||
+            eventType === 'audio_speech_detected' ||
+            eventType === 'mic_muted_or_off' ||
             eventType === 'frame_freeze_spoof'
           ) {
             nextSummary.webcam_anomalies += 1;
@@ -160,9 +312,11 @@ export function useSecureExamProctor({
 
           return {
             ...prev,
-            violationCount: res.data!.violation_count,
+            lastWarning: numberedWarning,
+            lastWarningAt: Date.now(),
+            violationCount: count,
             trustScore: res.data!.proctor_trust_score,
-            maxViolations: res.data!.max_violations ?? prev.maxViolations,
+            maxViolations: limit,
             summary: nextSummary,
           };
         });
@@ -171,9 +325,16 @@ export function useSecureExamProctor({
           maxTriggeredRef.current = true;
           onMaxViolationsReached?.();
         }
+      } else {
+        onWarningToast?.('Malpractice Warning', warningText);
+        setState((prev) => ({
+          ...prev,
+          lastWarning: warningText,
+          lastWarningAt: Date.now(),
+        }));
       }
     },
-    [enabled, sessionId, sessionNonce, onMaxViolationsReached, onWarningToast]
+    [enabled, sessionId, sessionNonce, maxViolations, onMaxViolationsReached, onWarningToast]
   );
 
   const requestFullscreen = useCallback(async (): Promise<boolean> => {
@@ -189,25 +350,32 @@ export function useSecureExamProctor({
     }
   }, []);
 
-  const startCamera = useCallback(async (): Promise<boolean> => {
+  const startCamera = useCallback(async (): Promise<MediaPermissionResult> => {
     if (!navigator.mediaDevices?.getUserMedia) {
+      const msg = 'Browser does not expose camera or microphone APIs.';
       setState((prev) => ({
         ...prev,
         cameraActive: false,
-        cameraError: 'Browser does not expose camera APIs.',
+        micActive: false,
+        cameraError: msg,
+        micError: msg,
         faceStatus: 'camera_off',
       }));
-      return false;
+      return { ok: false, video: false, audio: false, error: msg };
     }
 
     try {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
+
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 320, height: 240, facingMode: 'user' },
-        audio: false,
+        video: { width: 480, height: 360, facingMode: 'user' },
+        audio: requireMic
+          ? { echoCancellation: true, noiseSuppression: false, autoGainControl: true }
+          : false,
       });
+
       streamRef.current = stream;
 
       if (videoRef.current) {
@@ -215,27 +383,80 @@ export function useSecureExamProctor({
         await videoRef.current.play().catch(() => undefined);
       }
 
+      // Initialize & resume AudioContext directly inside user gesture so Chrome never suspends it!
+      if (requireMic) {
+        await attachAudioAnalyser(stream);
+      }
+
+      // Warm up COCO-SSD model immediately
+      void ensureCocoModelLoaded();
+
+      const vTrack = stream.getVideoTracks()[0];
+      const aTrack = stream.getAudioTracks()[0];
+      const videoOk = Boolean(vTrack && vTrack.readyState === 'live' && vTrack.enabled);
+      const audioOk = !requireMic || Boolean(aTrack && aTrack.readyState === 'live' && aTrack.enabled);
+
+      setMediaRevision((n) => n + 1);
       setState((prev) => ({
         ...prev,
-        cameraActive: true,
-        cameraError: null,
-        faceStatus: 'ok',
+        cameraActive: videoOk,
+        cameraError: videoOk ? null : 'Webcam video track unavailable.',
+        micActive: audioOk,
+        micError: audioOk ? null : 'Microphone track unavailable.',
+        faceStatus: videoOk ? 'ok' : 'camera_off',
       }));
-      return true;
+
+      return {
+        ok: videoOk && audioOk,
+        video: videoOk,
+        audio: audioOk,
+        error: null,
+      };
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : 'Camera permission was denied or unavailable.';
+        err instanceof Error
+          ? err.message
+          : 'Camera or microphone permission was denied or unavailable.';
+
+      let videoOk = false;
+      if (requireMic) {
+        try {
+          const videoOnly = await navigator.mediaDevices.getUserMedia({
+            video: { width: 480, height: 360, facingMode: 'user' },
+            audio: false,
+          });
+          streamRef.current = videoOnly;
+          if (videoRef.current) {
+            videoRef.current.srcObject = videoOnly;
+            await videoRef.current.play().catch(() => undefined);
+          }
+          setMediaRevision((n) => n + 1);
+          videoOk = true;
+        } catch {
+          videoOk = false;
+        }
+      }
+
       setState((prev) => ({
         ...prev,
-        cameraActive: false,
-        cameraError: msg,
-        faceStatus: 'camera_off',
+        cameraActive: videoOk,
+        cameraError: videoOk ? null : msg,
+        micActive: false,
+        micError: requireMic ? msg : null,
+        faceStatus: videoOk ? 'ok' : 'camera_off',
       }));
-      return false;
+
+      return {
+        ok: false,
+        video: videoOk,
+        audio: false,
+        error: msg,
+      };
     }
-  }, [videoRef]);
+  }, [requireMic, videoRef, attachAudioAnalyser, ensureCocoModelLoaded]);
 
   const stopCamera = useCallback(() => {
+    teardownAudioNodes();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
@@ -243,8 +464,40 @@ export function useSecureExamProctor({
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
-    setState((prev) => ({ ...prev, cameraActive: false }));
-  }, [videoRef]);
+    setState((prev) => ({
+      ...prev,
+      cameraActive: false,
+      micActive: false,
+      audioLevel: 0,
+      speechDetected: false,
+      detectedGadget: null,
+    }));
+  }, [videoRef, teardownAudioNodes]);
+
+  // Attach live stream once the video element mounts in ExamProctorBar
+  useEffect(() => {
+    if (!enabled || !requireWebcam) return;
+    if (streamRef.current && videoRef.current && videoRef.current.srcObject !== streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      void videoRef.current.play().catch(() => undefined);
+    }
+  }, [enabled, requireWebcam, videoRef, mediaRevision]);
+
+  // Resume AudioContext on any pointer/key interaction if Chrome suspended it
+  useEffect(() => {
+    if (!enabled || !requireMic) return;
+    const resumeIfSuspended = () => {
+      if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
+        void audioCtxRef.current.resume().catch(() => undefined);
+      }
+    };
+    window.addEventListener('pointerdown', resumeIfSuspended, { passive: true });
+    window.addEventListener('keydown', resumeIfSuspended, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', resumeIfSuspended);
+      window.removeEventListener('keydown', resumeIfSuspended);
+    };
+  }, [enabled, requireMic]);
 
   // 1. Browser Lockdown listeners (Fullscreen, Tab Switch, Blur, Shortcuts, Context Menu, Copy/Paste, DevTools)
   useEffect(() => {
@@ -326,7 +579,6 @@ export function useSecureExamProctor({
         return;
       }
 
-      // Allow typing inside code editor / textarea, but block copying exam prompts outside inputs
       const target = e.target as HTMLElement | null;
       const isEditable =
         target?.tagName === 'TEXTAREA' ||
@@ -397,7 +649,7 @@ export function useSecureExamProctor({
     };
   }, [enabled, requireFullscreen, strictMode, emitViolation]);
 
-  // 2. Cryptographic Single-Tab Session Lock (prevents opening exam in duplicate tabs)
+  // 2. Cryptographic Single-Tab Session Lock
   useEffect(() => {
     if (!enabled || !sessionId || !sessionNonce) return;
     const channelName = `meritiq-exam-lock-${sessionId}`;
@@ -447,7 +699,7 @@ export function useSecureExamProctor({
     };
   }, [enabled, sessionId, sessionNonce, emitViolation]);
 
-  // 3. On-Device Webcam Proctoring Loop (Blind-Safe: ZERO images leave the device)
+  // 3. On-Device Webcam Proctoring + Multi-Person & Gadget Object Detection
   useEffect(() => {
     if (!enabled || !requireWebcam) return;
 
@@ -457,10 +709,18 @@ export function useSecureExamProctor({
         ? new window.FaceDetector({ fastMode: true, maxDetectedFaces: 4 })
         : null;
 
+    void ensureCocoModelLoaded();
+
     const analyzeFrame = async () => {
       if (cancelled) return;
       const video = videoRef.current;
       const stream = streamRef.current;
+
+      if (video && stream && video.srcObject !== stream) {
+        video.srcObject = stream;
+        await video.play().catch(() => undefined);
+      }
+
       const track = stream?.getVideoTracks()[0];
 
       if (!video || !track || track.readyState !== 'live' || !track.enabled || video.readyState < 2) {
@@ -487,7 +747,6 @@ export function useSecureExamProctor({
       const frame = ctx.getImageData(0, 0, 160, 120);
       const data = frame.data;
 
-      // Compute brightness, skin-tone regions (left/center/right), and frame-freeze checksum
       let lumaSum = 0;
       let digestAcc = 0;
       let skinPixels = 0;
@@ -505,7 +764,6 @@ export function useSecureExamProctor({
           lumaSum += luma;
           digestAcc = (digestAcc * 31 + ((r >> 4) ^ (g >> 4) ^ (b >> 4))) & 0xffffff;
 
-          // Broad inclusive skin/face-tone range in YCbCr space
           const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
           const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
           if (luma > 35 && cb >= 75 && cb <= 135 && cr >= 130 && cr <= 180) {
@@ -521,23 +779,21 @@ export function useSecureExamProctor({
       const avgLuma = lumaSum / sampledPixels;
       const frameDigest = `${digestAcc}-${Math.round(avgLuma)}`;
 
-      // Check covered / obstructed dark camera
       if (avgLuma < 14) {
-        setState((prev) => ({ ...prev, faceStatus: 'camera_off' }));
+        setState((prev) => ({ ...prev, faceStatus: 'camera_off', detectedGadget: null }));
         void emitViolation(
           'webcam_camera_off',
           'high',
-          'Camera feed appears blocked or too dark to verify presence.',
+          'Camera feed appears covered or too dark to verify presence.',
           { avgLuma: Math.round(avgLuma) },
           10000
         );
         return;
       }
 
-      // Check frozen/virtual static photo spoof (identical digest 6 consecutive checks = 18s)
       if (frameDigest === prevFrameDigestRef.current) {
         freezeStreakRef.current += 1;
-        if (freezeStreakRef.current >= 6) {
+        if (freezeStreakRef.current >= 10) {
           freezeStreakRef.current = 0;
           void emitViolation(
             'frame_freeze_spoof',
@@ -552,13 +808,58 @@ export function useSecureExamProctor({
         prevFrameDigestRef.current = frameDigest;
       }
 
-      // Use native Chromium FaceDetector when supported; fallback to YCbCr heuristic
+      // 3A. Run on-device COCO-SSD object detection (multi-person + mobile/electronic gadget)
+      let cocoPeopleCount: number | null = null;
+      if (cocoModelRef.current && video.videoWidth > 0 && video.videoHeight > 0) {
+        try {
+          const predictions = await cocoModelRef.current.detect(video, 10, 0.25);
+          if (cancelled) return;
+
+          const people = predictions.filter((p) => p.class === 'person' && p.score >= 0.40);
+          cocoPeopleCount = people.length;
+
+          const gadget = predictions.find((p) => {
+            const spec = GADGET_THRESHOLDS[p.class];
+            return spec && p.score >= spec.minScore;
+          });
+
+          if (gadget) {
+            const label = GADGET_THRESHOLDS[gadget.class].label;
+            setState((prev) => ({ ...prev, detectedGadget: label }));
+            void emitViolation(
+              'webcam_gadget_detected',
+              'high',
+              `${label} detected in webcam frame. Remove phones and external devices from view.`,
+              { objectClass: gadget.class, confidence: Number(gadget.score.toFixed(2)) },
+              8000
+            );
+          } else {
+            setState((prev) => ({ ...prev, detectedGadget: null }));
+          }
+
+          if (cocoPeopleCount > 1) {
+            setState((prev) => ({ ...prev, faceStatus: 'multi_face' }));
+            void emitViolation(
+              'webcam_multi_face',
+              'high',
+              `Multiple people (${cocoPeopleCount}) detected in camera frame. Only one candidate may be present.`,
+              { personCount: cocoPeopleCount, detector: 'coco-ssd' },
+              7000
+            );
+            return;
+          }
+        } catch {
+          // Continue cleanly to FaceDetector / skin heuristics
+        }
+      }
+
+      // 3B. Native FaceDetector multi-face & presence check
       if (faceDetector) {
         try {
           const faces = await faceDetector.detect(canvasRef.current);
-          if (faces.length === 0) {
+          if (faces.length === 0 && (cocoPeopleCount === null || cocoPeopleCount === 0)) {
             noFaceStreakRef.current += 1;
-            if (noFaceStreakRef.current >= 2) {
+            if (noFaceStreakRef.current >= 3) {
               setState((prev) => ({ ...prev, faceStatus: 'no_face' }));
               void emitViolation(
                 'webcam_no_face',
@@ -577,38 +878,41 @@ export function useSecureExamProctor({
             void emitViolation(
               'webcam_multi_face',
               'high',
-              `Multiple faces (${faces.length}) detected in webcam frame.`,
-              { faceCount: faces.length },
-              10000
+              `Multiple people (${faces.length} faces) detected in webcam frame.`,
+              { faceCount: faces.length, detector: 'FaceDetector' },
+              7000
             );
             return;
           }
 
-          const box = faces[0].boundingBox;
-          const centerX = box.x + box.width / 2;
-          if (centerX < 28 || centerX > 132) {
-            setState((prev) => ({ ...prev, faceStatus: 'gaze_away' }));
-            void emitViolation(
-              'webcam_gaze_away',
-              'low',
-              'Head position shifted off-center from screen.',
-              { centerX: Math.round(centerX) },
-              12000
-            );
-            return;
+          if (faces.length === 1) {
+            const box = faces[0].boundingBox;
+            const centerX = box.x + box.width / 2;
+            if (centerX < 28 || centerX > 132) {
+              setState((prev) => ({ ...prev, faceStatus: 'gaze_away' }));
+              void emitViolation(
+                'webcam_gaze_away',
+                'low',
+                'Head position shifted off-center from screen.',
+                { centerX: Math.round(centerX) },
+                12000
+              );
+              return;
+            }
           }
 
-          setState((prev) => ({ ...prev, faceStatus: 'ok' }));
+          setState((prev) => ({ ...prev, cameraActive: true, faceStatus: 'ok' }));
           return;
         } catch {
           // Fall back cleanly to skin-region analysis below
         }
       }
 
+      // 3C. Fallback heuristic if FaceDetector isn't available
       const skinRatio = skinPixels / sampledPixels;
-      if (skinRatio < 0.025) {
+      if (skinRatio < 0.025 && (cocoPeopleCount === null || cocoPeopleCount === 0)) {
         noFaceStreakRef.current += 1;
-        if (noFaceStreakRef.current >= 3) {
+        if (noFaceStreakRef.current >= 4) {
           setState((prev) => ({ ...prev, faceStatus: 'no_face' }));
           void emitViolation(
             'webcam_no_face',
@@ -623,14 +927,14 @@ export function useSecureExamProctor({
 
       noFaceStreakRef.current = 0;
       const meanX = skinCenterXSum / Math.max(1, skinPixels);
-      if (skinLeft > 130 && skinRight > 130 && skinRatio > 0.28) {
+      if (skinLeft > 120 && skinRight > 120 && skinRatio > 0.24 && (cocoPeopleCount === null || cocoPeopleCount > 1)) {
         setState((prev) => ({ ...prev, faceStatus: 'multi_face' }));
         void emitViolation(
           'webcam_multi_face',
           'high',
-          'Possible second person detected in frame.',
+          'Multiple people detected in camera frame.',
           { skinLeft, skinRight },
-          14000
+          8000
         );
       } else if (meanX < 36 || meanX > 124) {
         setState((prev) => ({ ...prev, faceStatus: 'gaze_away' }));
@@ -642,29 +946,149 @@ export function useSecureExamProctor({
           14000
         );
       } else {
-        setState((prev) => ({ ...prev, faceStatus: 'ok' }));
+        setState((prev) => ({ ...prev, cameraActive: true, faceStatus: 'ok' }));
       }
     };
 
     const intervalId = window.setInterval(() => {
       void analyzeFrame();
-    }, 3000);
+    }, 1200);
 
     return () => {
       cancelled = true;
       window.clearInterval(intervalId);
     };
-  }, [enabled, requireWebcam, videoRef, emitViolation]);
+  }, [enabled, requireWebcam, videoRef, emitViolation, ensureCocoModelLoaded, mediaRevision]);
 
-  // Cleanup camera stream on unmount
+  // 4. On-Device Microphone Speech / Loud Audio Monitoring (reuses AudioContext opened in user gesture)
+  useEffect(() => {
+    if (!enabled || !requireMic) return;
+
+    let cancelled = false;
+    let timeData: Uint8Array<ArrayBuffer> | null = null;
+    let freqData: Uint8Array<ArrayBuffer> | null = null;
+
+    const ensureAudioReady = async () => {
+      if (!analyserRef.current && streamRef.current) {
+        await attachAudioAnalyser(streamRef.current);
+      } else if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
+        await audioCtxRef.current.resume().catch(() => undefined);
+      }
+    };
+    void ensureAudioReady();
+
+    const intervalId = window.setInterval(() => {
+      if (cancelled) return;
+      const liveTrack = streamRef.current?.getAudioTracks()[0];
+
+      if (!liveTrack || liveTrack.readyState !== 'live' || !liveTrack.enabled || liveTrack.muted) {
+        setState((prev) => ({ ...prev, micActive: false, audioLevel: 0, speechDetected: false }));
+        void emitViolation(
+          'mic_muted_or_off',
+          'high',
+          'Microphone is muted or disconnected during the proctored assessment.',
+          {},
+          12000
+        );
+        return;
+      }
+
+      const analyser = analyserRef.current;
+      const ctx = audioCtxRef.current;
+      if (!analyser || !ctx) {
+        void ensureAudioReady();
+        return;
+      }
+
+      if (ctx.state === 'suspended') {
+        void ctx.resume().catch(() => undefined);
+      }
+
+      if (!timeData || timeData.length !== analyser.fftSize) {
+        timeData = new Uint8Array(analyser.fftSize);
+      }
+      if (!freqData || freqData.length !== analyser.frequencyBinCount) {
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+      }
+
+      analyser.getByteTimeDomainData(timeData);
+      analyser.getByteFrequencyData(freqData);
+
+      let sumSq = 0;
+      for (let i = 0; i < timeData.length; i += 1) {
+        const norm = (timeData[i] - 128) / 128;
+        sumSq += norm * norm;
+      }
+      const rms = Math.sqrt(sumSq / timeData.length);
+
+      const nyquist = ctx.sampleRate / 2;
+      const binHz = nyquist / analyser.frequencyBinCount;
+      const voiceStartBin = Math.max(1, Math.floor(250 / binHz));
+      const voiceEndBin = Math.min(analyser.frequencyBinCount - 1, Math.ceil(3500 / binHz));
+
+      let peakVoiceBin = 0;
+      for (let b = voiceStartBin; b <= voiceEndBin; b += 1) {
+        if (freqData[b] > peakVoiceBin) peakVoiceBin = freqData[b];
+      }
+
+      // Slowly adapt ambient noise floor when room is quiet
+      if (rms < 0.015) {
+        noiseFloorRef.current = noiseFloorRef.current * 0.92 + rms * 0.08;
+      }
+
+      const dynamicSpeechThreshold = Math.max(0.014, noiseFloorRef.current * 2.2);
+      const isVoiceFrame =
+        (rms >= dynamicSpeechThreshold && peakVoiceBin >= 24) || rms >= 0.032;
+
+      if (isVoiceFrame) {
+        speechStreakRef.current += 1;
+      } else {
+        speechStreakRef.current = Math.max(0, speechStreakRef.current - 0.35);
+      }
+
+      const levelPct = Math.min(100, Math.round(rms * 650));
+      const sustainedSpeech = speechStreakRef.current >= 2;
+
+      setState((prev) => ({
+        ...prev,
+        micActive: true,
+        micError: null,
+        audioLevel: levelPct,
+        speechDetected: sustainedSpeech,
+      }));
+
+      if (sustainedSpeech) {
+        speechStreakRef.current = 0;
+        void emitViolation(
+          'audio_speech_detected',
+          'high',
+          'Voice or reading aloud detected on microphone. Stay silent during the assessment.',
+          {
+            rms: Number(rms.toFixed(4)),
+            peakVoiceBin,
+            noiseFloor: Number(noiseFloorRef.current.toFixed(4)),
+          },
+          8000
+        );
+      }
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [enabled, requireMic, emitViolation, attachAudioAnalyser, mediaRevision]);
+
+  // Cleanup media streams & audio nodes on unmount
   useEffect(() => {
     return () => {
+      teardownAudioNodes();
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
       }
     };
-  }, []);
+  }, [teardownAudioNodes]);
 
   return {
     proctorState: state,

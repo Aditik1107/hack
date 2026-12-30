@@ -223,26 +223,20 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden pt-24 pb-20 sm:pt-28">
+    <div className="relative min-h-screen">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-ambient-grid opacity-45" />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Sidebar */}
-          <div className="lg:col-span-3">
-            <div className="lg:sticky lg:top-24">
-              <CompanySidebar
-                activeTab={activeTab}
-                onSelectTab={handleSelectTab}
-                onLogout={() => setLogoutModalOpen(true)}
-                companyName={displayCompany}
-              />
-            </div>
-          </div>
+      <CompanySidebar
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        onLogout={() => setLogoutModalOpen(true)}
+        companyName={displayCompany}
+      />
 
-          {/* Main Workspace */}
-          <div className="space-y-6 lg:col-span-9">
-            <DashboardHeader
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:px-8">
+        {/* Main Workspace */}
+        <div className="space-y-6">
+          <DashboardHeader
               badge={`Verification: ${verificationLabel}`}
               title={`Welcome, ${displayCompany}`}
               subtitle="Publish campaigns, review anonymous submissions, and shortlist talent."
@@ -695,8 +689,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                   </div>
                 </motion.div>
               )}
-            </AnimatePresence>
-          </div>
+          </AnimatePresence>
         </div>
       </div>
 

@@ -100,6 +100,7 @@ export default function AssignmentWorkspacePage() {
   const [savingDraft, setSavingDraft] = useState(false);
   const [submittingFinal, setSubmittingFinal] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ text?: string; url?: string; file?: string }>({});
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   // FH-4 Additive States: Bhashini multilingual + IndexedDB offline autosave + Rings RP-4 receipt
@@ -320,6 +321,7 @@ export default function AssignmentWorkspacePage() {
     setFilePath(uploadRes.data.storagePath);
     setFileName(uploadRes.data.fileName);
     setFileSizeBytes(uploadRes.data.fileSizeBytes);
+    setFieldErrors((prev) => ({ ...prev, file: undefined }));
     pushToast({
       title: 'File uploaded privately',
       description: `${uploadRes.data.fileName} is ready in your draft.`,
@@ -395,23 +397,37 @@ export default function AssignmentWorkspacePage() {
 
   const handleOpenSubmitConfirm = () => {
     if (isLocked) return;
+    const trimmedText = submissionText.trim();
     const trimmedUrl = submissionUrl.trim();
-    if (trimmedUrl && !/^https?:\/\/.+/i.test(trimmedUrl)) {
+    const nextErrors: { text?: string; url?: string; file?: string } = {};
+
+    if (!trimmedText) {
+      nextErrors.text = 'Implementation notes, summary & walkthrough are required.';
+    }
+    if (!trimmedUrl) {
+      nextErrors.url = 'External project or repository URL is required.';
+    } else if (!/^https?:\/\/.+/i.test(trimmedUrl)) {
+      nextErrors.url = 'Project URL must start with http:// or https://';
+    }
+    if (!filePath) {
+      nextErrors.file = 'Please upload your assignment deliverable file.';
+    }
+
+    if (nextErrors.text || nextErrors.url || nextErrors.file) {
+      setFieldErrors(nextErrors);
       pushToast({
-        title: 'Invalid external URL',
-        description: 'Project URL must start with http:// or https://',
+        title: 'All submission fields required',
+        description:
+          nextErrors.url ??
+          nextErrors.text ??
+          nextErrors.file ??
+          'Please complete notes, project URL, and file upload before submitting.',
         variant: 'warning',
       });
       return;
     }
-    if (!submissionText.trim() && !filePath && !trimmedUrl) {
-      pushToast({
-        title: 'Submission empty',
-        description: 'Provide written notes, upload a solution file, or link a project URL before submitting.',
-        variant: 'warning',
-      });
-      return;
-    }
+
+    setFieldErrors({});
     setConfirmModalOpen(true);
   };
 
@@ -686,22 +702,43 @@ export default function AssignmentWorkspacePage() {
           <FormTextarea
             label={copy.notesLabel}
             rows={7}
+            required
             disabled={isLocked}
             value={submissionText}
-            onChange={(e) => setSubmissionText(e.target.value)}
+            error={fieldErrors.text}
+            onChange={(e) => {
+              setSubmissionText(e.target.value);
+              if (e.target.value.trim()) {
+                setFieldErrors((prev) => ({ ...prev, text: undefined }));
+              }
+            }}
             placeholder={copy.notesPlaceholder}
           />
 
           <FormInput
             label={copy.urlLabel}
+            type="url"
+            required
             placeholder="https://github.com/username/project or https://your-demo.vercel.app"
             disabled={isLocked}
             value={submissionUrl}
-            onChange={(e) => setSubmissionUrl(e.target.value)}
+            error={fieldErrors.url}
+            onChange={(e) => {
+              setSubmissionUrl(e.target.value);
+              if (e.target.value.trim()) {
+                setFieldErrors((prev) => ({ ...prev, url: undefined }));
+              }
+            }}
           />
 
           {/* Private File Upload */}
-          <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/60 p-4 space-y-3">
+          <div
+            className={`rounded-2xl border p-4 space-y-3 ${
+              fieldErrors.file
+                ? 'border-rose-500/70 bg-rose-500/5'
+                : 'border-line-subtle/15 bg-bg-inset/60'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-text-main">
@@ -735,6 +772,10 @@ export default function AssignmentWorkspacePage() {
                 </label>
               )}
             </div>
+
+            {fieldErrors.file && (
+              <p className="text-xs text-rose-500 dark:text-rose-400">{fieldErrors.file}</p>
+            )}
 
             {filePath && fileName && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-xs">

@@ -25,6 +25,10 @@ export const OfflineSyncBadge: React.FC<OfflineSyncBadgeProps> = ({
     ? new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : null;
 
+  if (online && !pendingSync && !savedOffline) {
+    return null;
+  }
+
   return (
     <div className={cn('inline-flex items-center gap-1.5', className)}>
       <span
@@ -45,9 +49,7 @@ export const OfflineSyncBadge: React.FC<OfflineSyncBadgeProps> = ({
             ? 'Saved Offline'
             : pendingSync
               ? 'Saved Offline • Pending Sync'
-              : savedOffline
-                ? `Synced${timeLabel ? ` ${timeLabel}` : ''}`
-                : 'Offline-Ready PWA'}
+              : `Synced${timeLabel ? ` ${timeLabel}` : ''}`}
         </span>
       </span>
 

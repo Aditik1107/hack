@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Terminal,
   Unlock,
+  X,
 } from 'lucide-react';
 import { ExamProctorBar } from '@/components/assessments/ExamProctorBar';
 import { RichQuizSection, isRichQuestionAnswered } from '@/components/assessments/RichQuizSection';
@@ -128,6 +129,12 @@ export default function SecureAssessmentPage() {
   const [preflightPassed, setPreflightPassed] = useState(false);
   const [rulesAccepted, setRulesAccepted] = useState(false);
   const [startingSession, setStartingSession] = useState(false);
+  const [mediaGateError, setMediaGateError] = useState<string | null>(null);
+  const [popupWarning, setPopupWarning] = useState<{
+    message: string;
+    count: number;
+    max: number;
+  } | null>(null);
 
   // Candidate answers & active tab
   const [answers, setAnswers] = useState<CandidateAssessmentAnswers>({
@@ -480,9 +487,14 @@ export default function SecureAssessmentPage() {
 
   const isActivelyProctored = Boolean(session && !session.locked && preflightPassed);
   const requireWebcam = Boolean(
-    stage === 'coding_oa' ? (session?.policy.require_webcam ?? true) : false
+    stage === 'post_assignment_quiz' || stage === 'post_oa_quiz'
+      ? true
+      : (session?.policy.require_webcam ?? true)
   );
-  const requireFullscreen = Boolean(session?.policy.require_fullscreen ?? true);
+  const requireMic = requireWebcam;
+  const requireFullscreen = Boolean(
+    stage === 'post_assignment_quiz' ? true : (session?.policy.require_fullscreen ?? true)
+  );
   const strictMode = (session?.policy.proctoring_level ?? 'strict') === 'strict';
 
   const { proctorState, requestFullscreen, startCamera, stopCamera } = useSecureExamProctor({
@@ -491,6 +503,7 @@ export default function SecureAssessmentPage() {
     enabled: isActivelyProctored,
     requireFullscreen,
     requireWebcam,
+    requireMic,
     strictMode,
     maxViolations: session?.policy.max_violations ?? 5,
     initialViolationCount: session?.violation_count ?? 0,
@@ -504,6 +517,20 @@ export default function SecureAssessmentPage() {
       pushToast({ title, description, variant: 'warning' });
     },
   });
+
+  // Auto-show prominent centered screen popup whenever a new malpractice/integrity warning arrives
+  useEffect(() => {
+    if (!proctorState.lastWarningAt || !proctorState.lastWarning) return;
+    setPopupWarning({
+      message: proctorState.lastWarning,
+      count: proctorState.violationCount,
+      max: proctorState.maxViolations,
+    });
+    const timerId = window.setTimeout(() => {
+      setPopupWarning(null);
+    }, 6500);
+    return () => window.clearTimeout(timerId);
+  }, [proctorState.lastWarningAt, proctorState.lastWarning, proctorState.violationCount, proctorState.maxViolations]);
 
   // Stop webcam once session locks
   useEffect(() => {
@@ -615,9 +642,27 @@ export default function SecureAssessmentPage() {
   const handleStartSecureSession = async () => {
     if (!applicationId || !rulesAccepted) return;
     setStartingSession(true);
+    setMediaGateError(null);
 
-    if (stage === 'coding_oa') {
-      await startCamera();
+    if (requireWebcam) {
+      const mediaRes = await startCamera();
+      if (!mediaRes.video || !mediaRes.audio) {
+        setStartingSession(false);
+        const missingParts = [
+          !mediaRes.video ? 'Camera' : null,
+          !mediaRes.audio ? 'Microphone' : null,
+        ]
+          .filter(Boolean)
+          .join(' and ');
+        const msg = `${missingParts} permission is required to start ${meta.title}. Please allow both camera and microphone access in your browser and try again.`;
+        setMediaGateError(msg);
+        pushToast({
+          title: 'Camera & Microphone Required',
+          description: msg,
+          variant: 'warning',
+        });
+        return;
+      }
     }
     await requestFullscreen();
 
@@ -1048,7 +1093,7 @@ export default function SecureAssessmentPage() {
   // Pre-Flight ExamSecure Security Gate
   if (!preflightPassed || !session) {
     return (
-      <div className="min-h-screen bg-bg-primary px-4 pt-28 pb-20 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-bg-primary px-4 pt-12 pb-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl glass-panel rounded-3xl p-6 shadow-glass sm:p-8 space-y-6">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -1107,17 +1152,25 @@ export default function SecureAssessmentPage() {
                   {copy.preflightRule2Body}
                 </span>
               </li>
-              {stage === 'coding_oa' && (
-                <li className="flex items-start gap-2">
-                  <Camera className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-main" />
-                  <span>
-                    <strong className="text-text-main">{copy.preflightRule3Title}</strong>{' '}
-                    {copy.preflightRule3Body}
-                  </span>
-                </li>
-              )}
+              <li className="flex items-start gap-2">
+                <Camera className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-main" />
+                <span>
+                  <strong className="text-text-main">{copy.preflightRule3Title}</strong>{' '}
+                  {copy.preflightRule3Body}
+                </span>
+              </li>
             </ul>
           </div>
+
+          {mediaGateError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-600 dark:text-rose-300"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{mediaGateError}</span>
+            </div>
+          )}
 
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line-subtle/15 bg-bg-inset/50 p-4 text-xs">
             <input
@@ -1172,10 +1225,12 @@ export default function SecureAssessmentPage() {
         remainingSeconds={remainingSeconds}
         proctorState={proctorState}
         requireWebcam={requireWebcam}
+        requireMic={requireMic}
         requireFullscreen={requireFullscreen}
         savingText={savingText}
         videoRef={videoRef}
         onRequestFullscreen={() => void requestFullscreen()}
+        onRequestCameraAndMic={() => void startCamera()}
         extraControls={
           <>
             <OfflineSyncBadge
@@ -1195,6 +1250,40 @@ export default function SecureAssessmentPage() {
           </>
         }
       />
+
+      {/* Prominent On-Screen Malpractice Warning Pop-Up */}
+      {popupWarning && (
+        <div
+          role="alertdialog"
+          aria-live="assertive"
+          className="fixed top-20 left-1/2 z-[120] w-[92%] max-w-lg -translate-x-1/2 rounded-2xl border-2 border-amber-500/80 bg-bg-card/95 p-4 shadow-2xl backdrop-blur-xl"
+        >
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-500 dark:text-amber-300">
+              <AlertTriangle className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300">
+                  Malpractice Warning ({popupWarning.count}/{popupWarning.max})
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPopupWarning(null)}
+                  aria-label="Dismiss warning"
+                  className="rounded-lg p-1 text-text-muted hover:bg-bg-inset hover:text-text-main"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <p className="mt-1 text-sm font-semibold text-text-main">{popupWarning.message}</p>
+              <p className="mt-1 text-[11px] text-text-muted">
+                Total {popupWarning.max} warnings (camera, mic, gadget, multi-person, or tab switch) will auto-submit your assessment.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Fullscreen Exit / Concurrent Tab Lockout Shield */}
       {(fullscreenLockout || proctorState.concurrentTabLocked) && (
@@ -1312,9 +1401,14 @@ export default function SecureAssessmentPage() {
         </div>
 
         {proctorState.lastWarning && (
-          <div className="flex items-center gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>Latest Integrity Event: {proctorState.lastWarning}</span>
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{proctorState.lastWarning}</span>
+            </div>
+            <span className="shrink-0 font-mono text-[11px] font-bold">
+              Warnings: {proctorState.violationCount}/{proctorState.maxViolations}
+            </span>
           </div>
         )}
 

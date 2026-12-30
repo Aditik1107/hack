@@ -151,11 +151,11 @@ const CACHED_UI_PACKS: Record<SupportedLanguage, WorkspaceCopyPack> = {
     tabSwitchesLabel: 'Tab switches',
     submissionHeading: 'Your Practical Submission',
     storedPrivately: 'Stored Privately',
-    notesLabel: 'Implementation Notes, Summary & Walkthrough',
+    notesLabel: 'Implementation Notes, Summary & Walkthrough (Required)',
     notesPlaceholder:
       'Summarize your solution architecture, key trade-offs, setup/run steps, and any assumptions made...',
-    urlLabel: 'External Project / Repository URL (Optional)',
-    uploadTitle: 'Upload Assignment Deliverable (Optional)',
+    urlLabel: 'External Project / Repository URL (Required)',
+    uploadTitle: 'Upload Assignment Deliverable (Required)',
     uploadHint: 'PDF, ZIP, DOCX, TXT, MD, IPYNB, SQL, CSV, JSON — up to 15 MB in private Storage.',
     uploadBtn: 'Upload File',
     replaceFileBtn: 'Replace File',
@@ -180,9 +180,9 @@ const CACHED_UI_PACKS: Record<SupportedLanguage, WorkspaceCopyPack> = {
     preflightRule2Title: 'Strict Browser Lockdown:',
     preflightRule2Body:
       'Full-screen mode, single active tab lock, DevTools blocking, and tab-switch monitoring are active. Violations append to a tamper-evident SHA-256 audit log.',
-    preflightRule3Title: 'Blind-Safe On-Device Webcam Check:',
+    preflightRule3Title: 'On-Device Camera, Microphone & Malpractice Guard (5 Warnings Max):',
     preflightRule3Body:
-      'Presence & multi-face checks run locally in your browser. Zero photos or video frames are ever uploaded or shown to recruiters before shortlist lock.',
+      'Camera & mic stay active locally to detect extra people, mobile phones/gadgets, and loud reading/speech aloud. Zero video or audio leaves your device. 5 total warnings (including tab switches) auto-submit the session.',
     preflightConsent:
       'I agree to complete this assessment independently without external assistance, tab switching, or secondary devices, and acknowledge ExamSecure proctoring telemetry.',
     cancelBtn: 'Cancel',
@@ -275,11 +275,11 @@ const CACHED_UI_PACKS: Record<SupportedLanguage, WorkspaceCopyPack> = {
     tabSwitchesLabel: 'टैब स्विच',
     submissionHeading: 'आपका प्रैक्टिकल सबमिशन',
     storedPrivately: 'निजी रूप से सुरक्षित',
-    notesLabel: 'इम्प्लीमेंटेशन नोट्स, सारांश और वॉकथ्रू',
+    notesLabel: 'इम्प्लीमेंटेशन नोट्स, सारांश और वॉकथ्रू (अनिवार्य)',
     notesPlaceholder:
       'अपनी आर्किटेक्चर, मुख्य ट्रेड-ऑफ़, सेटअप चरण और अनुमानों का संक्षिप्त विवरण लिखें...',
-    urlLabel: 'बाहरी प्रोजेक्ट / GitHub रिपॉज़िटरी URL (वैकल्पिक)',
-    uploadTitle: 'असाइनमेंट फ़ाइल अपलोड करें (वैकल्पिक)',
+    urlLabel: 'बाहरी प्रोजेक्ट / GitHub रिपॉज़िटरी URL (अनिवार्य)',
+    uploadTitle: 'असाइनमेंट फ़ाइल अपलोड करें (अनिवार्य)',
     uploadHint: 'PDF, ZIP, DOCX, TXT, MD, IPYNB, SQL, CSV, JSON — निजी स्टोरेज में 15 MB तक।',
     uploadBtn: 'फ़ाइल अपलोड करें',
     replaceFileBtn: 'फ़ाइल बदलें',
@@ -304,9 +304,9 @@ const CACHED_UI_PACKS: Record<SupportedLanguage, WorkspaceCopyPack> = {
     preflightRule2Title: 'कठोर ब्राउज़र लॉकडाउन:',
     preflightRule2Body:
       'फुल-स्क्रीन मोड, सिंगल टैब लॉक, DevTools ब्लॉक और टैब-स्विच मॉनिटरिंग सक्रिय है। सभी उल्लंघन SHA-256 ऑडिट लॉग में दर्ज होते हैं।',
-    preflightRule3Title: 'ब्लाइंड-सेफ ऑन-डिवाइस वेबकैम जाँच:',
+    preflightRule3Title: 'ऑन-डिवाइस कैमरा, माइक्रोफ़ोन व अनुशासन जाँच (अधिकतम 5 चेतावनियाँ):',
     preflightRule3Body:
-      'उपस्थिति जाँच केवल आपके ब्राउज़र में लोकली चलती है। शॉर्टलिस्ट लॉक से पहले कोई फ़ोटो या वीडियो अपलोड नहीं किया जाता।',
+      'कैमरा और माइक केवल आपके ब्राउज़र में अधिक व्यक्तियों, मोबाइल/गैजेट व ज़ोर से बोलकर पढ़ने की जाँच करते हैं। कोई वीडियो या ऑडियो अपलोड नहीं होता। कुल 5 चेतावनियों पर सत्र स्वतः जमा हो जाएगा।',
     preflightConsent:
       'मैं बिना बाहरी सहायता, टैब स्विच या दूसरे डिवाइस के स्वतंत्र रूप से यह मूल्यांकन पूरा करने के लिए सहमत हूँ।',
     cancelBtn: 'रद्द करें',
@@ -397,11 +397,11 @@ const CACHED_UI_PACKS: Record<SupportedLanguage, WorkspaceCopyPack> = {
     tabSwitchesLabel: 'टॅब स्विच',
     submissionHeading: 'तुमचे प्रात्यक्षिक सबमिशन',
     storedPrivately: 'खाजगीरीत्या सुरक्षित',
-    notesLabel: 'इम्प्लीमेंटेशन नोट्स, सारांश आणि स्पष्टीकरण',
+    notesLabel: 'इम्प्लीमेंटेशन नोट्स, सारांश आणि स्पष्टीकरण (आवश्यक)',
     notesPlaceholder:
       'तुमचे सोल्यूशन आर्किटेक्चर, मुख्य ट्रेड-ऑफ, सेटअप पायऱ्या आणि गृहीतके थोडक्यात लिहा...',
-    urlLabel: 'बाह्य प्रोजेक्ट / GitHub रिपॉझिटरी URL (ऐच्छिक)',
-    uploadTitle: 'असाइनमेंट फाइल अपलोड करा (ऐच्छिक)',
+    urlLabel: 'बाह्य प्रोजेक्ट / GitHub रिपॉझिटरी URL (आवश्यक)',
+    uploadTitle: 'असाइनमेंट फाइल अपलोड करा (आवश्यक)',
     uploadHint: 'PDF, ZIP, DOCX, TXT, MD, IPYNB, SQL, CSV, JSON — खाजगी स्टोरेजमध्ये 15 MB पर्यंत.',
     uploadBtn: 'फाइल अपलोड करा',
     replaceFileBtn: 'फाइल बदला',
@@ -426,9 +426,9 @@ const CACHED_UI_PACKS: Record<SupportedLanguage, WorkspaceCopyPack> = {
     preflightRule2Title: 'कडक ब्राउझर लॉकडाउन:',
     preflightRule2Body:
       'फुल-स्क्रीन मोड, सिंगल टॅब लॉक, DevTools ब्लॉक आणि टॅब-स्विच निरीक्षण सक्रिय आहे. सर्व उल्लंघन SHA-256 ऑडिट लॉगमध्ये नोंदवले जाते.',
-    preflightRule3Title: 'ब्लाईंड-सेफ ऑन-डिव्हाइस वेबकॅम तपासणी:',
+    preflightRule3Title: 'ऑन-डिव्हाइस कॅमेरा, मायक्रोफोन व गैरप्रकार तपासणी (कमाल 5 इशारे):',
     preflightRule3Body:
-      'उपस्थिती तपासणी फक्त तुमच्या ब्राउझरमध्ये स्थानिक पातळीवर चालते. शॉर्टलिस्ट लॉक होण्यापूर्वी कोणतेही फोटो अपलोड केले जात नाहीत.',
+      'कॅमेरा आणि माइक फक्त तुमच्या ब्राउझरमध्ये अतिरिक्त व्यक्ती, मोबाईल/गॅझेट आणि मोठ्याने वाचण्याची तपासणी करतात. कोणताही व्हिडिओ किंवा ऑडिओ अपलोड होत नाही. 5 इशाऱ्यांनंतर चाचणी आपोआप सबमिट होईल.',
     preflightConsent:
       'मी बाह्य मदत, टॅब स्विच किंवा दुसऱ्या उपकरणाशिवाय स्वतंत्रपणे हे मूल्यांकन पूर्ण करण्यास सहमत आहे.',
     cancelBtn: 'रद्द करा',
