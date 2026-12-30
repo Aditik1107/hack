@@ -15,6 +15,7 @@ export interface CompanyProfile {
   contact_number: string;
   company_size: string;
   location: string;
+  logo_url?: string;
   verification_status: CompanyVerificationStatus;
   profile_completion: number;
   created_at: string;

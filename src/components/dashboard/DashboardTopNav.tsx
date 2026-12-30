@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Building2, ChevronDown, Home, LogOut, Settings, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/utils/cn';
 
@@ -21,6 +22,7 @@ interface DashboardTopNavProps<T extends string> {
   profileTabId: T;
   settingsTabId: T;
   ariaLabel: string;
+  avatarUrl?: string;
 }
 
 export function DashboardTopNav<T extends string>({
@@ -34,6 +36,7 @@ export function DashboardTopNav<T extends string>({
   profileTabId,
   settingsTabId,
   ariaLabel,
+  avatarUrl,
 }: DashboardTopNavProps<T>) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -132,9 +135,13 @@ export function DashboardTopNav<T extends string>({
                 scrolled && 'shadow-glass'
               )}
             >
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#7C5CFF] to-[#00D4FF] text-white">
-                <ProfileIcon className="h-3.5 w-3.5" />
-              </span>
+              <ProfileAvatar
+                src={avatarUrl}
+                alt={`${displayName} logo`}
+                fallbackIcon={ProfileIcon}
+                className="h-6 w-6 rounded-full"
+                iconClassName="h-3.5 w-3.5"
+              />
               <ChevronDown
                 className={cn(
                   'h-3.5 w-3.5 text-text-muted transition-transform',
@@ -148,13 +155,22 @@ export function DashboardTopNav<T extends string>({
                 role="menu"
                 className="glass-panel absolute right-0 mt-2 w-60 rounded-2xl border border-line-subtle/20 bg-bg-card/95 p-2 shadow-2xl backdrop-blur-xl"
               >
-                <div className="border-b border-line-subtle/10 px-3 py-2.5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
-                    {workspaceLabel}
-                  </p>
-                  <p className="mt-0.5 truncate font-display text-sm font-bold text-text-main">
-                    {displayName}
-                  </p>
+                <div className="flex items-center gap-2.5 border-b border-line-subtle/10 px-3 py-2.5">
+                  <ProfileAvatar
+                    src={avatarUrl}
+                    alt={`${displayName} logo`}
+                    fallbackIcon={ProfileIcon}
+                    className="h-8 w-8 rounded-full"
+                    iconClassName="h-4 w-4"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                      {workspaceLabel}
+                    </p>
+                    <p className="mt-0.5 truncate font-display text-sm font-bold text-text-main">
+                      {displayName}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="mt-1 space-y-0.5">

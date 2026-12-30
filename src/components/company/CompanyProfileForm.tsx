@@ -1,16 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Edit3, Globe, Loader2, Save, X } from 'lucide-react';
+import { Edit3, Globe, Image as ImageIcon, Loader2, Save, Trash2, Upload, X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { FormInput } from '@/components/forms/FormInput';
 import { FormSelect } from '@/components/forms/FormSelect';
 import { FormTextarea } from '@/components/forms/FormTextarea';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 import { useToast } from '@/components/ui/ToastProvider';
 import { COMPANY_SIZE_OPTIONS, INDUSTRY_OPTIONS } from '@/data/options';
 import { companyProfileEditSchema } from '@/schemas/companySchema';
 import { updateCompanyProfile } from '@/services/companyService';
+import { uploadCompanyLogoImage } from '@/services/storageService';
 import type { CompanyProfile } from '@/types/company';
 import { handlePhoneInputChange, normalizeStoredPhone } from '@/utils/phone';
 
@@ -27,11 +29,15 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
 }) => {
   const { pushToast } = useToast();
   const [editing, setEditing] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<CompanyFormValues>({
     resolver: zodResolver(companyProfileEditSchema),
@@ -41,12 +47,15 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
       company_website: company.company_website,
       company_size: company.company_size,
       location: company.location ?? '',
+      logo_url: company.logo_url ?? '',
       company_description: company.company_description,
       recruiter_name: company.recruiter_name,
       recruiter_designation: company.recruiter_designation,
       contact_number: normalizeStoredPhone(company.contact_number),
     },
   });
+
+  const watchedLogoUrl = watch('logo_url');
 
   useEffect(() => {
     reset({
@@ -55,12 +64,35 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
       company_website: company.company_website,
       company_size: company.company_size,
       location: company.location ?? '',
+      logo_url: company.logo_url ?? '',
       company_description: company.company_description,
       recruiter_name: company.recruiter_name,
       recruiter_designation: company.recruiter_designation,
       contact_number: normalizeStoredPhone(company.contact_number),
     });
   }, [company, reset]);
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingLogo(true);
+    const res = await uploadCompanyLogoImage({ userId: company.user_id, file });
+    setUploadingLogo(false);
+
+    if (!res.ok || !res.data) {
+      pushToast({ title: 'Logo Upload Failed', description: res.message, variant: 'warning' });
+      return;
+    }
+
+    setValue('logo_url', res.data.logoUrl, { shouldValidate: true, shouldDirty: true });
+    pushToast({
+      title: 'Logo Ready',
+      description: 'Click Save Changes to apply this logo across your company dashboard.',
+      variant: 'success',
+    });
+  };
 
   const onSubmit = async (values: CompanyFormValues) => {
     const res = await updateCompanyProfile(company.id, values);
@@ -78,14 +110,23 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
   };
 
   if (!editing) {
+    const activeLogo = (company.logo_url || '').trim();
     return (
       <div className="glass-panel gradient-border-box rounded-3xl p-6 shadow-glass">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle/10 pb-4">
-          <div>
-            <h2 className="font-display text-xl font-bold text-text-main">Company Profile</h2>
-            <p className="mt-1 text-xs text-text-muted">
-              Keep company and recruiter details up to date.
-            </p>
+          <div className="flex items-center gap-3.5">
+            <ProfileAvatar
+              src={activeLogo}
+              alt={company.company_name || 'Company logo'}
+              className="h-12 w-12 rounded-2xl"
+              iconClassName="h-5 w-5"
+            />
+            <div>
+              <h2 className="font-display text-xl font-bold text-text-main">Company Profile</h2>
+              <p className="mt-1 text-xs text-text-muted">
+                Keep company details, logo, and recruiter contact up to date.
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -102,6 +143,16 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
             <p className="text-xs text-text-muted">Company Name</p>
             <p className="mt-1 text-sm font-semibold text-text-main">
               {company.company_name || 'Not added yet'}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">Company Logo</p>
+            <p className="mt-1 text-sm font-semibold text-text-main">
+              {activeLogo
+                ? activeLogo.startsWith('data:image/')
+                  ? 'Uploaded logo image active (shown as profile icon)'
+                  : activeLogo
+                : 'Default icon (upload logo image or add URL in Edit)'}
             </p>
           </div>
           <div>
@@ -230,6 +281,74 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
           error={errors.location?.message}
           {...register('location')}
         />
+      </div>
+
+      {/* Company Logo Upload or URL */}
+      <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/70 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <ProfileAvatar
+              src={watchedLogoUrl}
+              alt="Company logo preview"
+              fallbackIcon={ImageIcon}
+              className="h-12 w-12 rounded-full"
+              iconClassName="h-5 w-5"
+            />
+            <div>
+              <p className="text-xs font-semibold text-text-main">
+                Company Logo (Dashboard Profile Icon)
+              </p>
+              <p className="text-[11px] text-text-muted">
+                Upload a PNG, JPG, or WEBP logo or paste a direct image URL below.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => void handleLogoUpload(e)}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploadingLogo}
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-[#7C5CFF]/25 disabled:opacity-50 dark:text-[#C4B5FD]"
+            >
+              {uploadingLogo ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Upload className="h-3.5 w-3.5" />
+              )}
+              <span>{uploadingLogo ? 'Processing...' : 'Upload Logo Image'}</span>
+            </button>
+            {watchedLogoUrl?.trim() && (
+              <button
+                type="button"
+                onClick={() => {
+                  setValue('logo_url', '', { shouldValidate: true, shouldDirty: true });
+                }}
+                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-500 transition hover:bg-rose-500/20"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Remove</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-3">
+          <FormInput
+            label="Company Logo URL"
+            hint="(Optional)"
+            placeholder="https://yourcompany.com/logo.png"
+            error={errors.logo_url?.message}
+            {...register('logo_url')}
+          />
+        </div>
       </div>
 
       <FormTextarea

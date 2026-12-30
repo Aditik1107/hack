@@ -31,6 +31,7 @@ import { DashboardCard } from '@/components/dashboard/DashboardCard';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { NotificationBell } from '@/components/dashboard/NotificationBell';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '@/hooks/useAuth';
 import { useCompanyProfile } from '@/hooks/useCompanyProfile';
@@ -231,6 +232,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         onSelectTab={handleSelectTab}
         onLogout={() => setLogoutModalOpen(true)}
         companyName={displayCompany}
+        companyLogoUrl={company.logo_url}
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:px-8">
@@ -323,13 +325,21 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                   {/* Company Information Summary */}
                   <div className="glass-panel rounded-3xl p-6 shadow-glass">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle/10 pb-4">
-                      <div>
-                        <h2 className="font-display text-lg font-bold text-text-main">
-                          Company Information
-                        </h2>
-                        <p className="text-xs text-text-muted">
-                          Current organization profile and recruiter contact
-                        </p>
+                      <div className="flex items-center gap-3">
+                        <ProfileAvatar
+                          src={company.logo_url}
+                          alt={displayCompany}
+                          className="h-10 w-10 rounded-xl"
+                          iconClassName="h-4 w-4"
+                        />
+                        <div>
+                          <h2 className="font-display text-lg font-bold text-text-main">
+                            Company Information
+                          </h2>
+                          <p className="text-xs text-text-muted">
+                            Current organization profile and recruiter contact
+                          </p>
+                        </div>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <button

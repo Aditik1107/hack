@@ -9,6 +9,28 @@ import type { AuthServiceResponse } from '@/types/auth';
 import type { CompanyBundle, CompanyDocument, CompanyProfile } from '@/types/company';
 import { calculateCompanyCompletion } from '@/utils/profileCompletion';
 
+const COMPANY_LOGO_FALLBACK_PREFIX = 'meritiq_company_logo_';
+
+function readFallbackLogo(companyId: string): string {
+  try {
+    return window.localStorage.getItem(`${COMPANY_LOGO_FALLBACK_PREFIX}${companyId}`) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function writeFallbackLogo(companyId: string, logoUrl: string): void {
+  try {
+    if (logoUrl) {
+      window.localStorage.setItem(`${COMPANY_LOGO_FALLBACK_PREFIX}${companyId}`, logoUrl);
+    } else {
+      window.localStorage.removeItem(`${COMPANY_LOGO_FALLBACK_PREFIX}${companyId}`);
+    }
+  } catch {
+    // Ignore storage quota / private browsing errors
+  }
+}
+
 export async function fetchCompanyBundle(
   userId: string
 ): Promise<AuthServiceResponse<CompanyBundle>> {
@@ -57,6 +79,10 @@ export async function fetchCompanyBundle(
     }
 
     const typedCompany = company as CompanyProfile;
+    const resolvedLogoUrl =
+      typeof typedCompany.logo_url === 'string'
+        ? typedCompany.logo_url || readFallbackLogo(typedCompany.id)
+        : readFallbackLogo(typedCompany.id);
 
     const { data: docs } = await supabase
       .from('company_documents')
@@ -67,7 +93,7 @@ export async function fetchCompanyBundle(
     return {
       ok: true,
       data: {
-        company: typedCompany,
+        company: { ...typedCompany, logo_url: resolvedLogoUrl },
         documents: (docs ?? []) as CompanyDocument[],
       },
       message: 'Company profile loaded.',
@@ -119,6 +145,7 @@ export async function updateCompanyProfile(
       | 'contact_number'
       | 'company_size'
       | 'location'
+      | 'logo_url'
     >
   >
 ): Promise<AuthServiceResponse<CompanyProfile>> {
@@ -127,12 +154,41 @@ export async function updateCompanyProfile(
   }
 
   try {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('companies')
       .update(updates)
       .eq('id', companyId)
       .select('*')
       .single();
+
+    let savedInFallbackOnly = false;
+    if (error && updates.logo_url !== undefined) {
+      const errMsg = `${error.message ?? ''} ${error.details ?? ''}`.toLowerCase();
+      if (errMsg.includes('logo_url') || error.code === 'PGRST204') {
+        const { logo_url, ...restUpdates } = updates;
+        writeFallbackLogo(companyId, logo_url ?? '');
+        savedInFallbackOnly = true;
+
+        if (Object.keys(restUpdates).length > 0) {
+          const retry = await supabase
+            .from('companies')
+            .update(restUpdates)
+            .eq('id', companyId)
+            .select('*')
+            .single();
+          data = retry.data;
+          error = retry.error;
+        } else {
+          const refetch = await supabase
+            .from('companies')
+            .select('*')
+            .eq('id', companyId)
+            .single();
+          data = refetch.data;
+          error = refetch.error;
+        }
+      }
+    }
 
     if (error || !data) {
       return {
@@ -142,7 +198,16 @@ export async function updateCompanyProfile(
       };
     }
 
+    if (!savedInFallbackOnly && updates.logo_url !== undefined) {
+      writeFallbackLogo(companyId, updates.logo_url ?? '');
+    }
+
     const savedCompany = data as CompanyProfile;
+    const effectiveLogoUrl =
+      updates.logo_url !== undefined
+        ? updates.logo_url
+        : savedCompany.logo_url || readFallbackLogo(companyId);
+
     if (updates.recruiter_name?.trim() && savedCompany.user_id) {
       await supabase
         .from('profiles')
@@ -154,7 +219,11 @@ export async function updateCompanyProfile(
 
     return {
       ok: true,
-      data: { ...savedCompany, profile_completion: percentage },
+      data: {
+        ...savedCompany,
+        logo_url: effectiveLogoUrl,
+        profile_completion: percentage,
+      },
       message: 'Company profile updated.',
     };
   } catch {

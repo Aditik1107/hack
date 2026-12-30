@@ -152,6 +152,7 @@ db.exec(`
     contact_number TEXT NOT NULL DEFAULT '',
     company_size TEXT NOT NULL DEFAULT '',
     location TEXT NOT NULL DEFAULT '',
+    logo_url TEXT NOT NULL DEFAULT '',
     verification_status TEXT NOT NULL DEFAULT 'pending',
     profile_completion INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
@@ -561,6 +562,11 @@ const ALLOWED_TABLES = new Set([
   'campaign_closure_logs',
   'decision_audit_logs',
 ]);
+
+const companyCols = db.prepare('PRAGMA table_info(companies)').all().map((c) => c.name);
+if (!companyCols.includes('logo_url')) {
+  db.exec("ALTER TABLE companies ADD COLUMN logo_url TEXT NOT NULL DEFAULT ''");
+}
 
 const TABLE_COLUMNS = new Map();
 for (const table of ALLOWED_TABLES) {

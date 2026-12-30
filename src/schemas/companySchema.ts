@@ -39,12 +39,31 @@ export const companyStep3Schema = z.object({
   contact_number: phoneNumberSchema,
 });
 
+const isSafeLogoSource = (val: string): boolean => {
+  if (!val) return true;
+  if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
+    return val.length <= 280000;
+  }
+  try {
+    const parsed = new URL(val);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
 export const companyProfileEditSchema = z.object({
   company_name: z.string().trim().min(2, 'Company name is required.'),
   industry: z.string().min(1, 'Industry is required.'),
   company_website: z.string().trim().url('Enter a valid URL starting with https:// or http://.'),
   company_size: z.string().min(1, 'Company size is required.'),
   location: z.string().trim().min(2, 'Company location / HQ is required.'),
+  logo_url: z
+    .string()
+    .trim()
+    .refine(isSafeLogoSource, 'Enter a valid image URL (https://...) or upload a PNG/JPG/WEBP image.')
+    .optional()
+    .default(''),
   company_description: z.string().trim().min(20, 'Minimum 20 characters required.').max(1200),
   recruiter_name: z.string().trim().min(2, 'Recruiter name is required.'),
   recruiter_designation: z.string().trim().min(2, 'Recruiter designation is required.'),

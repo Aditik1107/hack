@@ -3,9 +3,13 @@ import type { AuthServiceResponse } from '@/types/auth';
 
 export const RESUME_BUCKET = 'applicant-resumes';
 export const COMPANY_DOCS_BUCKET = 'company-documents';
+export const COMPANY_LOGOS_BUCKET = 'company-logos';
 
 const RESUME_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const COMPANY_DOC_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+const COMPANY_LOGO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB input
+
+const LOGO_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 const RESUME_MIME_TYPES = new Set([
   'application/pdf',
@@ -200,6 +204,123 @@ export async function deletePrivateFile(
       ok: false,
       code: 'network_error',
       message: 'Network error while removing file.',
+    };
+  }
+}
+
+export function validateCompanyLogoFile(file: File): string | null {
+  const lower = file.name.toLowerCase();
+  const hasValidExt =
+    lower.endsWith('.png') ||
+    lower.endsWith('.jpg') ||
+    lower.endsWith('.jpeg') ||
+    lower.endsWith('.webp');
+  const hasValidMime = !file.type || LOGO_MIME_TYPES.has(file.type);
+
+  if (!hasValidExt || !hasValidMime) {
+    return 'Please select a PNG, JPG, or WEBP logo image.';
+  }
+  if (file.size <= 0) {
+    return 'The selected image file is empty.';
+  }
+  if (file.size > COMPANY_LOGO_MAX_BYTES) {
+    return 'Logo image exceeds the 5 MB upload limit.';
+  }
+  return null;
+}
+
+async function optimizeLogoImageBlob(file: File): Promise<{ blob: Blob; mime: string; dataUrl: string }> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not decode selected image.'));
+      el.src = objectUrl;
+    });
+
+    const maxDim = 256;
+    const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Canvas context unavailable.');
+    }
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const outMime = 'image/webp';
+    const dataUrl = canvas.toDataURL(outMime, 0.9);
+    const finalDataUrl = dataUrl.startsWith('data:image/webp')
+      ? dataUrl
+      : canvas.toDataURL('image/png');
+    const finalMime = finalDataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/png';
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error('Unable to encode optimized logo image.'))),
+        finalMime,
+        0.9
+      );
+    });
+
+    return { blob, mime: finalMime, dataUrl: finalDataUrl };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export async function uploadCompanyLogoImage(params: {
+  userId: string;
+  file: File;
+}): Promise<AuthServiceResponse<{ logoUrl: string; storedInBucket: boolean }>> {
+  const validationError = validateCompanyLogoFile(params.file);
+  if (validationError) {
+    return { ok: false, code: 'validation_error', message: validationError };
+  }
+
+  try {
+    const optimized = await optimizeLogoImageBlob(params.file);
+
+    if (isSupabaseConfigured && supabase) {
+      const ext = optimized.mime === 'image/webp' ? 'webp' : 'png';
+      const storagePath = `${params.userId}/logo-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from(COMPANY_LOGOS_BUCKET)
+        .upload(storagePath, optimized.blob, {
+          cacheControl: '3600',
+          upsert: true,
+          contentType: optimized.mime,
+        });
+
+      if (!error) {
+        const { data: pubData } = supabase.storage
+          .from(COMPANY_LOGOS_BUCKET)
+          .getPublicUrl(storagePath);
+        if (pubData?.publicUrl) {
+          return {
+            ok: true,
+            data: { logoUrl: pubData.publicUrl, storedInBucket: true },
+            message: 'Company logo uploaded to storage.',
+          };
+        }
+      }
+    }
+
+    return {
+      ok: true,
+      data: { logoUrl: optimized.dataUrl, storedInBucket: false },
+      message: 'Company logo processed and ready to save.',
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      code: 'validation_error',
+      message: err instanceof Error ? err.message : 'Unable to process logo image.',
     };
   }
 }

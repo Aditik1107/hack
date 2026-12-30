@@ -36,6 +36,7 @@ interface CompanySidebarProps {
   onSelectTab: (tab: CompanySectionTab) => void;
   onLogout: () => void;
   companyName: string;
+  companyLogoUrl?: string;
 }
 
 const ITEMS: Array<DashboardNavItem<CompanySectionTab>> = [
@@ -59,6 +60,7 @@ export const CompanySidebar: React.FC<CompanySidebarProps> = ({
   onSelectTab,
   onLogout,
   companyName,
+  companyLogoUrl,
 }) => {
   return (
     <DashboardTopNav
@@ -72,6 +74,7 @@ export const CompanySidebar: React.FC<CompanySidebarProps> = ({
       profileTabId="profile"
       settingsTabId="settings"
       ariaLabel="Company dashboard sections"
+      avatarUrl={companyLogoUrl}
     />
   );
 };
