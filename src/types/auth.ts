@@ -17,5 +17,11 @@ export interface AuthServiceResponse<T = undefined> {
   data?: T;
   message: string;
   requiresEmailConfirmation?: boolean;
-  code?: 'supabase_unconfigured' | 'auth_error' | 'network_error' | 'validation_error';
+  code?:
+    | 'supabase_unconfigured'
+    | 'auth_error'
+    | 'network_error'
+    | 'validation_error'
+    | 'email_not_confirmed'
+    | 'otp_expired';
 }

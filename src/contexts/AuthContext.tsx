@@ -8,6 +8,12 @@ import {
 } from '@/services/authService';
 import type { UserAccountRecord, UserRole } from '@/types/auth';
 
+export interface RefreshedAuthSnapshot {
+  session: Session | null;
+  authUser: User | null;
+  userRecord: UserAccountRecord | null;
+}
+
 export interface AuthContextValue {
   session: Session | null;
   authUser: User | null;
@@ -18,7 +24,7 @@ export interface AuthContextValue {
   onboardingCompleted: boolean;
   loading: boolean;
   accountError: string | null;
-  refreshAccount: () => Promise<void>;
+  refreshAccount: () => Promise<RefreshedAuthSnapshot>;
   signOut: () => Promise<void>;
 }
 
@@ -31,35 +37,53 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [accountError, setAccountError] = useState<string | null>(null);
 
-  const loadAccount = useCallback(async (currentUser: User | null) => {
+  const loadAccount = useCallback(async (currentUser: User | null): Promise<UserAccountRecord | null> => {
     if (!currentUser) {
       setUserRecord(null);
       setAccountError(null);
-      return;
+      return null;
     }
 
-    const res = await fetchUserAccountRecord(currentUser.id);
+    let res = await fetchUserAccountRecord(currentUser.id);
+    if (!res.ok) {
+      // Retry once briefly in case the Postgres signup trigger just finished committing
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      res = await fetchUserAccountRecord(currentUser.id);
+    }
+
     if (res.ok && res.data) {
       setUserRecord(res.data);
       setAccountError(null);
-    } else {
-      setUserRecord(null);
-      setAccountError(res.message);
+      return res.data;
     }
+
+    setUserRecord(null);
+    setAccountError(res.message);
+    return null;
   }, []);
 
-  const refreshAccount = useCallback(async () => {
-    if (!isSupabaseConfigured || !supabase) return;
+  const refreshAccount = useCallback(async (): Promise<RefreshedAuthSnapshot> => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { session: null, authUser: null, userRecord: null };
+    }
     setLoading(true);
     try {
-      const { data } = await supabase.auth.getUser();
-      setAuthUser(data.user ?? null);
-      if (!data.user) {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const activeSession = sessionData.session ?? null;
+      setSession(activeSession);
+
+      const { data: userData } = await supabase.auth.getUser();
+      const resolvedUser = userData.user ?? activeSession?.user ?? null;
+      setAuthUser(resolvedUser);
+
+      if (!resolvedUser) {
         setUserRecord(null);
         setAccountError(null);
-        return;
+        return { session: activeSession, authUser: null, userRecord: null };
       }
-      await loadAccount(data.user);
+
+      const record = await loadAccount(resolvedUser);
+      return { session: activeSession, authUser: resolvedUser, userRecord: record };
     } finally {
       setLoading(false);
     }

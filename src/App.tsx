@@ -12,6 +12,7 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
 import { About } from '@/pages/About';
 import { ApplicantRegister } from '@/pages/ApplicantRegister';
+import { AuthCallback } from '@/pages/AuthCallback';
 import { CompanyRegister } from '@/pages/CompanyRegister';
 import { ForgotPassword } from '@/pages/ForgotPassword';
 import { Home } from '@/pages/Home';
@@ -55,6 +56,54 @@ const ScrollToTopOnRoute: React.FC = () => {
   return null;
 };
 
+const AuthCallbackBridge: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.pathname === '/auth/callback' || location.pathname === '/auth/confirm') {
+      return;
+    }
+
+    const searchParams = new URLSearchParams(location.search);
+    const rawHash = location.hash.startsWith('#') ? location.hash.slice(1) : location.hash;
+    const hashParams = new URLSearchParams(rawHash);
+
+    const hasCode = Boolean(searchParams.get('code'));
+    const hasTokenHash = Boolean(searchParams.get('token_hash'));
+    const hasHashAccessToken = Boolean(hashParams.get('access_token'));
+    const hasAuthError = Boolean(
+      hashParams.get('error_code') ||
+        searchParams.get('error_code') ||
+        (hashParams.get('error') && hashParams.get('error_description')) ||
+        (searchParams.get('error') && searchParams.get('error_description'))
+    );
+
+    if (!hasCode && !hasTokenHash && !hasHashAccessToken && !hasAuthError) {
+      return;
+    }
+
+    const isRecoveryOnResetPage =
+      location.pathname === '/reset-password' &&
+      !hasAuthError &&
+      !hasTokenHash &&
+      (hashParams.get('type') === 'recovery' || searchParams.get('type') === 'recovery');
+
+    if (isRecoveryOnResetPage) {
+      return;
+    }
+
+    const nextParam =
+      location.pathname === '/reset-password' && !searchParams.get('next')
+        ? `${location.search ? `${location.search}&` : '?'}next=%2Freset-password`
+        : location.search;
+
+    navigate(`/auth/callback${nextParam}${location.hash}`, { replace: true });
+  }, [location.hash, location.pathname, location.search, navigate]);
+
+  return null;
+};
+
 const AppRoutes: React.FC = () => {
   const [roleModalOpen, setRoleModalOpen] = useState(false);
   const navigate = useNavigate();
@@ -74,6 +123,7 @@ const AppRoutes: React.FC = () => {
 
   return (
     <>
+      <AuthCallbackBridge />
       <ScrollToTopOnRoute />
       <CursorGlow />
       <PageShell onOpenRoleModal={() => setRoleModalOpen(true)}>
@@ -96,6 +146,8 @@ const AppRoutes: React.FC = () => {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/auth/confirm" element={<AuthCallback />} />
 
           {/* Week 2 Protected Applicant Routes */}
           <Route

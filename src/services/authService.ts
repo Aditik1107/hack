@@ -1,6 +1,13 @@
-import type { Session, User } from '@supabase/supabase-js';
+import type { EmailOtpType, Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, setRememberMePreference, supabase } from '@/lib/supabase';
 import type { AuthServiceResponse, UserAccountRecord, UserRole } from '@/types/auth';
+
+function getAuthCallbackUrl(nextPath?: string): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const base = `${window.location.origin}/auth/callback`;
+  if (!nextPath) return base;
+  return `${base}?next=${encodeURIComponent(nextPath)}`;
+}
 
 function mapAuthError(rawMessage: string): string {
   const lower = rawMessage.toLowerCase();
@@ -11,11 +18,20 @@ function mapAuthError(rawMessage: string): string {
   if (lower.includes('invalid login credentials')) {
     return 'Invalid email or password. Please check your credentials and try again.';
   }
-  if (lower.includes('email not confirmed')) {
-    return 'Please verify your email address using the confirmation link sent to your inbox before signing in.';
+  if (lower.includes('email not confirmed') || lower.includes('email_not_confirmed')) {
+    return 'Your email address is not verified yet. Open the latest confirmation link in your inbox or resend a fresh link below.';
   }
-  if (lower.includes('rate limit') || lower.includes('too many requests')) {
-    return 'Too many attempts. Please wait a moment before trying again.';
+  if (
+    lower.includes('otp_expired') ||
+    lower.includes('token has expired') ||
+    lower.includes('link is invalid or has expired') ||
+    lower.includes('one-time token not found') ||
+    lower.includes('email link has expired')
+  ) {
+    return 'This verification link or code has expired or was replaced by a newer email. Request a fresh verification link below and open the newest email.';
+  }
+  if (lower.includes('rate limit') || lower.includes('too many requests') || lower.includes('security purposes')) {
+    return 'Too many email requests in a short time. Please wait 60 seconds before requesting another verification link.';
   }
   if (lower.includes('password') && lower.includes('weak')) {
     return 'Password is too weak. Use at least 8 characters with uppercase, lowercase, and numbers.';
@@ -103,8 +119,7 @@ export async function signUpApplicant(
     await supabase.auth.signOut({ scope: 'local' });
 
     setRememberMePreference(true);
-    const redirectUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+    const redirectUrl = getAuthCallbackUrl();
 
     const { data, error } = await supabase.auth.signUp({
       email: params.email.trim(),
@@ -193,8 +208,7 @@ export async function signUpCompany(
     await supabase.auth.signOut({ scope: 'local' });
 
     setRememberMePreference(true);
-    const redirectUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+    const redirectUrl = getAuthCallbackUrl();
 
     const { data, error } = await supabase.auth.signUp({
       email: params.official_email.trim(),
@@ -287,10 +301,14 @@ export async function signInWithPassword(
     });
 
     if (error || !data.user || !data.session) {
+      const rawMsg = error?.message ?? 'Invalid login credentials.';
+      const isUnconfirmed =
+        rawMsg.toLowerCase().includes('email not confirmed') ||
+        (error as { code?: string } | null)?.code === 'email_not_confirmed';
       return {
         ok: false,
-        code: 'auth_error',
-        message: mapAuthError(error?.message ?? 'Invalid login credentials.'),
+        code: isUnconfirmed ? 'email_not_confirmed' : 'auth_error',
+        message: mapAuthError(rawMsg),
       };
     }
 
@@ -336,8 +354,8 @@ export async function resendVerificationEmail(email: string): Promise<AuthServic
   }
 
   try {
-    const redirectUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+    setRememberMePreference(true);
+    const redirectUrl = getAuthCallbackUrl();
 
     const { error } = await supabase.auth.resend({
       type: 'signup',
@@ -351,13 +369,188 @@ export async function resendVerificationEmail(email: string): Promise<AuthServic
 
     return {
       ok: true,
-      message: `A new verification link has been sent to ${email.trim()}.`,
+      message: `A fresh verification link has been sent to ${email.trim()}. Open the newest email in your inbox (check Spam/Promotions too).`,
     };
   } catch {
     return {
       ok: false,
       code: 'network_error',
       message: 'Unable to resend verification email. Please try again.',
+    };
+  }
+}
+
+export async function verifyEmailOtpCode(
+  email: string,
+  token: string
+): Promise<AuthServiceResponse<{ user: User | null; session: Session | null }>> {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      ok: false,
+      code: 'supabase_unconfigured',
+      message: 'Supabase is not configured.',
+    };
+  }
+
+  const trimmedEmail = email.trim();
+  const trimmedToken = token.trim();
+  if (!trimmedEmail || !trimmedToken) {
+    return {
+      ok: false,
+      code: 'validation_error',
+      message: 'Enter both your email address and verification code.',
+    };
+  }
+
+  if (typeof supabase.auth.verifyOtp !== 'function') {
+    return {
+      ok: false,
+      code: 'auth_error',
+      message: 'OTP verification is only required when cloud email confirmation is active.',
+    };
+  }
+
+  try {
+    setRememberMePreference(true);
+    let result = await supabase.auth.verifyOtp({
+      email: trimmedEmail,
+      token: trimmedToken,
+      type: 'signup',
+    });
+
+    if (result.error) {
+      const fallback = await supabase.auth.verifyOtp({
+        email: trimmedEmail,
+        token: trimmedToken,
+        type: 'email',
+      });
+      if (!fallback.error) {
+        result = fallback;
+      }
+    }
+
+    if (result.error) {
+      const raw = result.error.message ?? 'Invalid or expired verification code.';
+      const expired =
+        raw.toLowerCase().includes('expired') || raw.toLowerCase().includes('not found');
+      return {
+        ok: false,
+        code: expired ? 'otp_expired' : 'auth_error',
+        message: mapAuthError(raw),
+      };
+    }
+
+    if (result.data.user) {
+      await ensureBaseProfileRecord(result.data.user);
+    }
+
+    return {
+      ok: true,
+      data: { user: result.data.user, session: result.data.session },
+      message: 'Email verified successfully! Connecting your workspace...',
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: 'Network error while verifying code. Please retry.',
+    };
+  }
+}
+
+export async function verifyEmailTokenHash(
+  tokenHash: string,
+  type: EmailOtpType
+): Promise<AuthServiceResponse<{ user: User | null; session: Session | null }>> {
+  if (!isSupabaseConfigured || !supabase || typeof supabase.auth.verifyOtp !== 'function') {
+    return {
+      ok: false,
+      code: 'supabase_unconfigured',
+      message: 'Supabase auth verification is not available.',
+    };
+  }
+
+  try {
+    setRememberMePreference(true);
+    const { data, error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type,
+    });
+
+    if (error) {
+      const expired =
+        error.message.toLowerCase().includes('expired') ||
+        error.message.toLowerCase().includes('invalid');
+      return {
+        ok: false,
+        code: expired ? 'otp_expired' : 'auth_error',
+        message: mapAuthError(error.message),
+      };
+    }
+
+    if (data.user) {
+      await ensureBaseProfileRecord(data.user);
+    }
+
+    return {
+      ok: true,
+      data: { user: data.user, session: data.session },
+      message: 'Email verified successfully.',
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: 'Network error while verifying email link.',
+    };
+  }
+}
+
+export async function exchangeAuthCodeForSession(
+  code: string
+): Promise<AuthServiceResponse<{ user: User | null; session: Session | null }>> {
+  if (
+    !isSupabaseConfigured ||
+    !supabase ||
+    typeof supabase.auth.exchangeCodeForSession !== 'function'
+  ) {
+    return {
+      ok: false,
+      code: 'supabase_unconfigured',
+      message: 'Supabase auth code exchange is not available.',
+    };
+  }
+
+  try {
+    setRememberMePreference(true);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+
+    if (error) {
+      const expired =
+        error.message.toLowerCase().includes('expired') ||
+        error.message.toLowerCase().includes('invalid') ||
+        error.message.toLowerCase().includes('code verifier');
+      return {
+        ok: false,
+        code: expired ? 'otp_expired' : 'auth_error',
+        message: mapAuthError(error.message),
+      };
+    }
+
+    if (data.user) {
+      await ensureBaseProfileRecord(data.user);
+    }
+
+    return {
+      ok: true,
+      data: { user: data.user, session: data.session },
+      message: 'Email verified and session connected.',
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: 'Network error while connecting your verified session.',
     };
   }
 }
@@ -372,8 +565,7 @@ export async function sendPasswordResetEmail(email: string): Promise<AuthService
   }
 
   try {
-    const redirectUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}/reset-password` : undefined;
+    const redirectUrl = getAuthCallbackUrl('/reset-password');
 
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: redirectUrl,

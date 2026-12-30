@@ -9,7 +9,6 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  MailCheck,
   ShieldAlert,
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -18,6 +17,7 @@ import { z } from 'zod';
 import { ProjectManager } from '@/components/applicant/ProjectManager';
 import { ResumeUploader } from '@/components/applicant/ResumeUploader';
 import { SkillManager } from '@/components/applicant/SkillManager';
+import { EmailVerificationPanel } from '@/components/auth/EmailVerificationPanel';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { FormInput } from '@/components/forms/FormInput';
 import { FormProgress } from '@/components/forms/FormProgress';
@@ -45,11 +45,14 @@ import {
 } from '@/services/applicantService';
 import {
   markUserOnboardingCompleted,
-  resendVerificationEmail,
   signUpApplicant,
 } from '@/services/authService';
 import type { ApplicantProject, ApplicantSkill } from '@/types/applicant';
 import { cn } from '@/utils/cn';
+import {
+  saveApplicantRegistrationDraft,
+  savePendingVerificationInfo,
+} from '@/utils/registrationDraft';
 
 const STEPS = [
   'Account',
@@ -63,7 +66,6 @@ const STEPS = [
 
 const OTHER_COLLEGE = 'Other (Enter Manually)';
 const OTHER_ROLE = 'Other (Specify Role)';
-const DRAFT_KEY_PREFIX = 'meritiq-applicant-draft:';
 
 type Step1Values = z.infer<typeof applicantStep1Schema>;
 type Step2Values = z.infer<typeof applicantStep2Schema>;
@@ -84,7 +86,6 @@ export const ApplicantRegister: React.FC = () => {
     email: string;
     message: string;
   } | null>(null);
-  const [resending, setResending] = useState(false);
 
   // Step 4, 5, 6 local draft state
   const [skills, setSkills] = useState<ApplicantSkill[]>([
@@ -174,6 +175,7 @@ export const ApplicantRegister: React.FC = () => {
     }
 
     if (signUpRes.requiresEmailConfirmation || !signUpRes.data?.session || !signUpRes.data?.user) {
+      savePendingVerificationInfo(vals.email, 'applicant');
       setSubmitting(false);
       setVerificationState({
         email: vals.email,
@@ -265,43 +267,39 @@ export const ApplicantRegister: React.FC = () => {
     }
 
     // Case A: Email verification required -> session is null until verified.
-    // Persist non-sensitive onboarding draft in sessionStorage (never passwords) so /applicant/onboarding finishes seamlessly after verification.
+    // Persist non-sensitive onboarding draft in localStorage (never passwords) so opening the email link in a NEW tab restores every field automatically.
     if (signUpRes.requiresEmailConfirmation || !signUpRes.data?.session || !signUpRes.data?.user) {
-      try {
-        sessionStorage.setItem(
-          `${DRAFT_KEY_PREFIX}${s1.email.toLowerCase()}`,
-          JSON.stringify({
-            profile: {
-              full_name: s2.full_name,
-              phone: s2.phone,
-              current_location: s2.current_location,
-              date_of_birth: s2.date_of_birth || null,
-              bio: s2.bio,
-              preferred_job_roles: resolvedRole ? [resolvedRole] : [],
-              education_level: s3.education_level,
-              degree: s3.degree,
-              specialization: s3.specialization,
-              college_name: resolvedCollege,
-              graduation_year: s3.graduation_year ? Number(s3.graduation_year) : null,
-              cgpa: s3.cgpa ? Number(s3.cgpa) : null,
-            },
-            skills: skills.map((sk) => ({
-              skill_name: sk.skill_name,
-              proficiency_level: sk.proficiency_level,
-              years_of_experience: sk.years_of_experience,
-            })),
-            projects: projects.map((pr) => ({
-              project_title: pr.project_title,
-              project_description: pr.project_description,
-              technologies: pr.technologies,
-              project_url: pr.project_url ?? '',
-              github_url: pr.github_url ?? '',
-            })),
-          })
-        );
-      } catch {
-        // Ignore storage quota issues gracefully
-      }
+      savePendingVerificationInfo(s1.email, 'applicant');
+      saveApplicantRegistrationDraft(s1.email, {
+        completedFullForm: true,
+        hadResumeFile: Boolean(resumeFile),
+        profile: {
+          full_name: s2.full_name,
+          phone: s2.phone,
+          current_location: s2.current_location,
+          date_of_birth: s2.date_of_birth || null,
+          bio: s2.bio,
+          preferred_job_roles: resolvedRole ? [resolvedRole] : [],
+          education_level: s3.education_level,
+          degree: s3.degree,
+          specialization: s3.specialization,
+          college_name: resolvedCollege,
+          graduation_year: s3.graduation_year ? Number(s3.graduation_year) : null,
+          cgpa: s3.cgpa ? Number(s3.cgpa) : null,
+        },
+        skills: skills.map((sk) => ({
+          skill_name: sk.skill_name,
+          proficiency_level: sk.proficiency_level,
+          years_of_experience: sk.years_of_experience,
+        })),
+        projects: projects.map((pr) => ({
+          project_title: pr.project_title,
+          project_description: pr.project_description,
+          technologies: pr.technologies,
+          project_url: pr.project_url ?? '',
+          github_url: pr.github_url ?? '',
+        })),
+      });
 
       setSubmitting(false);
       setVerificationState({
@@ -383,44 +381,14 @@ export const ApplicantRegister: React.FC = () => {
       <AuthShell
         badge="Check Your Inbox"
         title="Verify Your Email"
-        subtitle="Confirm your email to access your dashboard."
+        subtitle="Confirm your email to connect and unlock your applicant dashboard."
+        maxWidthClass="max-w-lg"
       >
-        <div className="space-y-5 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:bg-[#A8FFCB]/15 dark:text-[#A8FFCB]">
-            <MailCheck className="h-8 w-8" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-text-main">{verificationState.message}</p>
-            <p className="mt-2 text-xs leading-relaxed text-text-muted">
-              Sent to <span className="font-mono text-text-main">{verificationState.email}</span>.
-              Open the link in your inbox, then sign in.
-            </p>
-          </div>
-
-          <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
-            <MagneticButton variant="primary" onClick={() => navigate('/login')}>
-              <span>Proceed to Login</span>
-              <ArrowRight className="h-4 w-4" />
-            </MagneticButton>
-            <button
-              type="button"
-              disabled={resending}
-              onClick={async () => {
-                setResending(true);
-                const r = await resendVerificationEmail(verificationState.email);
-                setResending(false);
-                pushToast({
-                  title: r.ok ? 'Verification Email Resent' : 'Could Not Resend',
-                  description: r.message,
-                  variant: r.ok ? 'success' : 'warning',
-                });
-              }}
-              className="rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2.5 text-sm font-medium text-text-main hover:border-[#00D4FF]/50 disabled:opacity-50"
-            >
-              {resending ? 'Sending...' : 'Resend Verification Email'}
-            </button>
-          </div>
-        </div>
+        <EmailVerificationPanel
+          initialEmail={verificationState.email}
+          role="applicant"
+          headlineMessage={verificationState.message}
+        />
       </AuthShell>
     );
   }

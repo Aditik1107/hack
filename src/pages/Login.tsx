@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, Loader2, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Loader2, MailCheck, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
@@ -10,7 +10,9 @@ import { getRememberMePreference } from '@/lib/supabase';
 import { AuthShell } from '@/features/auth/AuthShell';
 import { useAuth } from '@/hooks/useAuth';
 import { loginSchema, type LoginFormValues } from '@/schemas/authSchema';
-import { signInWithPassword } from '@/services/authService';
+import { resendVerificationEmail, signInWithPassword } from '@/services/authService';
+import { syncRegistrationDraftToDatabase } from '@/services/onboardingSyncService';
+import { savePendingVerificationInfo } from '@/utils/registrationDraft';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -21,6 +23,10 @@ export const Login: React.FC = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
+  const [resendingLink, setResendingLink] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [verifiedBanner, setVerifiedBanner] = useState<string | null>(null);
 
   const {
     register,
@@ -36,15 +42,34 @@ export const Login: React.FC = () => {
     },
   });
 
-  // Auto-fill if redirected from Demo Credentials modal
   useEffect(() => {
-    const demoRole = (location.state as { demoRole?: 'applicant' | 'company' } | null)?.demoRole;
-    if (demoRole === 'applicant') {
+    if (resendCooldown <= 0) return;
+    const id = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [resendCooldown]);
+
+  // Auto-fill if redirected from Demo Credentials modal or Verify Email flow
+  useEffect(() => {
+    const state = location.state as {
+      demoRole?: 'applicant' | 'company';
+      email?: string;
+      verifiedMessage?: string;
+    } | null;
+
+    if (state?.demoRole === 'applicant') {
       setValue('email', 'applicant@meritiq.demo', { shouldValidate: true });
       setValue('password', 'MeritIQ2026!', { shouldValidate: true });
-    } else if (demoRole === 'company') {
+    } else if (state?.demoRole === 'company') {
       setValue('email', 'company@meritiq.demo', { shouldValidate: true });
       setValue('password', 'MeritIQ2026!', { shouldValidate: true });
+    } else if (state?.email) {
+      setValue('email', state.email, { shouldValidate: false });
+    }
+
+    if (state?.verifiedMessage) {
+      setVerifiedBanner(state.verifiedMessage);
     }
   }, [location.state, setValue]);
 
@@ -70,19 +95,43 @@ export const Login: React.FC = () => {
 
   const onSubmit = async (values: LoginFormValues) => {
     setAuthError(null);
+    setUnconfirmedEmail(null);
     const res = await signInWithPassword(values.email, values.password, values.rememberMe ?? true);
 
     if (!res.ok) {
       setAuthError(res.message);
+      if (res.code === 'email_not_confirmed') {
+        const email = values.email.trim();
+        setUnconfirmedEmail(email);
+        savePendingVerificationInfo(email);
+      }
       pushToast({ title: 'Login Failed', description: res.message, variant: 'warning' });
       return;
     }
 
+    if (res.data?.user) {
+      await syncRegistrationDraftToDatabase(res.data.user);
+    }
     await refreshAccount();
     pushToast({
       title: 'Welcome back to MeritIQ',
       description: 'Restoring your role workspace...',
       variant: 'success',
+    });
+  };
+
+  const handleResendFromLogin = async () => {
+    if (!unconfirmedEmail || resendCooldown > 0) return;
+    setResendingLink(true);
+    const res = await resendVerificationEmail(unconfirmedEmail);
+    setResendingLink(false);
+    if (res.ok) {
+      setResendCooldown(60);
+    }
+    pushToast({
+      title: res.ok ? 'Fresh Verification Link Sent' : 'Could Not Resend',
+      description: res.message,
+      variant: res.ok ? 'success' : 'warning',
     });
   };
 
@@ -145,16 +194,58 @@ export const Login: React.FC = () => {
           <span>Keep me signed in</span>
         </label>
 
+        {verifiedBanner && (
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-2xl border border-lime-600/35 bg-lime-500/10 p-4 text-xs text-lime-900 dark:border-[#C8FF2E]/35 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]"
+          >
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+            <p className="leading-relaxed">{verifiedBanner}</p>
+          </div>
+        )}
+
         {authError && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-2xl border border-rose-500/35 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200"
+            className="space-y-3 rounded-2xl border border-rose-500/35 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200"
           >
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
-            <div>
-              <p className="font-semibold">Unable to Sign In</p>
-              <p className="mt-1">{authError}</p>
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
+              <div>
+                <p className="font-semibold">
+                  {unconfirmedEmail ? 'Email Verification Pending' : 'Unable to Sign In'}
+                </p>
+                <p className="mt-1 leading-relaxed">{authError}</p>
+              </div>
             </div>
+
+            {unconfirmedEmail && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-rose-500/20 pt-3">
+                <button
+                  type="button"
+                  disabled={resendingLink || resendCooldown > 0}
+                  onClick={() => void handleResendFromLogin()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-card px-3 py-2 text-xs font-semibold text-text-main transition hover:border-lime-600/50 disabled:opacity-55 dark:hover:border-[#C8FF2E]/50"
+                >
+                  <RefreshCw className={resendingLink ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+                  <span>
+                    {resendingLink
+                      ? 'Sending...'
+                      : resendCooldown > 0
+                        ? `Resend in ${resendCooldown}s`
+                        : 'Resend Verification Link'}
+                  </span>
+                </button>
+                <Link
+                  to="/verify-email"
+                  state={{ email: unconfirmedEmail }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2 text-xs font-medium text-text-main transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
+                >
+                  <MailCheck className="h-3.5 w-3.5" />
+                  <span>Verification Options</span>
+                </Link>
+              </div>
+            )}
           </div>
         )}
 

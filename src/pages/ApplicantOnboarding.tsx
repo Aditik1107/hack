@@ -28,11 +28,14 @@ import {
 } from '@/services/applicantService';
 import { markUserOnboardingCompleted } from '@/services/authService';
 import type { ApplicantProject, ApplicantResume, ApplicantSkill } from '@/types/applicant';
+import {
+  clearApplicantRegistrationDraft,
+  loadApplicantRegistrationDraft,
+} from '@/utils/registrationDraft';
 
 const STEPS = ['Personal Info', 'Education', 'Skills', 'Projects & Resume'];
 const OTHER_COLLEGE = 'Other (Enter Manually)';
 const OTHER_ROLE = 'Other (Specify Role)';
-const DRAFT_KEY_PREFIX = 'meritiq-applicant-draft:';
 
 type Step2Values = z.infer<typeof applicantStep2Schema>;
 type Step3Values = z.infer<typeof applicantStep3Schema>;
@@ -81,30 +84,7 @@ export const ApplicantOnboarding: React.FC = () => {
     if (!bundle || draftApplied) return;
 
     const p = bundle.profile;
-    let draft: {
-      profile?: Record<string, unknown>;
-      skills?: Array<{
-        skill_name: string;
-        proficiency_level: ApplicantSkill['proficiency_level'];
-        years_of_experience: number | null;
-      }>;
-      projects?: Array<{
-        project_title: string;
-        project_description: string;
-        technologies: string[];
-        project_url: string;
-        github_url: string;
-      }>;
-    } | null = null;
-
-    if (authUser?.email) {
-      try {
-        const raw = sessionStorage.getItem(`${DRAFT_KEY_PREFIX}${authUser.email.toLowerCase()}`);
-        if (raw) draft = JSON.parse(raw);
-      } catch {
-        draft = null;
-      }
-    }
+    const draft = authUser?.email ? loadApplicantRegistrationDraft(authUser.email) : null;
 
     const dp = draft?.profile ?? {};
     const savedRole =
@@ -259,11 +239,7 @@ export const ApplicantOnboarding: React.FC = () => {
     await syncApplicantCompletion(applicantId);
     const res = await markUserOnboardingCompleted(authUser.id);
     if (authUser.email) {
-      try {
-        sessionStorage.removeItem(`${DRAFT_KEY_PREFIX}${authUser.email.toLowerCase()}`);
-      } catch {
-        // ignore
-      }
+      clearApplicantRegistrationDraft(authUser.email);
     }
     await refreshAccount();
     setSavingFinal(false);

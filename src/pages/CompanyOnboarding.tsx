@@ -20,9 +20,12 @@ import { companyStep2Schema, companyStep3Schema } from '@/schemas/companySchema'
 import { markUserOnboardingCompleted } from '@/services/authService';
 import { syncCompanyCompletion, updateCompanyProfile } from '@/services/companyService';
 import type { CompanyDocument } from '@/types/company';
+import {
+  clearCompanyRegistrationDraft,
+  loadCompanyRegistrationDraft,
+} from '@/utils/registrationDraft';
 
 const STEPS = ['Company Info', 'Recruiter Details', 'Verification'];
-const COMPANY_DRAFT_PREFIX = 'meritiq-company-draft:';
 
 type Step2Values = z.infer<typeof companyStep2Schema>;
 type Step3Values = z.infer<typeof companyStep3Schema>;
@@ -62,15 +65,7 @@ export const CompanyOnboarding: React.FC = () => {
     if (!bundle || hydrated) return;
     const c = bundle.company;
 
-    let draft: Record<string, string> = {};
-    if (authUser?.email) {
-      try {
-        const raw = sessionStorage.getItem(`${COMPANY_DRAFT_PREFIX}${authUser.email.toLowerCase()}`);
-        if (raw) draft = JSON.parse(raw);
-      } catch {
-        draft = {};
-      }
-    }
+    const draft = (authUser?.email ? loadCompanyRegistrationDraft(authUser.email) : null) ?? {};
 
     companyForm.reset({
       company_name: draft.company_name || c.company_name || '',
@@ -139,11 +134,7 @@ export const CompanyOnboarding: React.FC = () => {
     await syncCompanyCompletion(companyId);
     const res = await markUserOnboardingCompleted(authUser.id);
     if (authUser.email) {
-      try {
-        sessionStorage.removeItem(`${COMPANY_DRAFT_PREFIX}${authUser.email.toLowerCase()}`);
-      } catch {
-        // ignore
-      }
+      clearCompanyRegistrationDraft(authUser.email);
     }
     await refreshAccount();
     setFinishing(false);

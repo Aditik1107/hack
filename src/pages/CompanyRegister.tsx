@@ -11,12 +11,12 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  MailCheck,
   ShieldAlert,
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
+import { EmailVerificationPanel } from '@/components/auth/EmailVerificationPanel';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { CompanyVerification } from '@/components/company/CompanyVerification';
 import { FormInput } from '@/components/forms/FormInput';
@@ -35,12 +35,15 @@ import {
   companyStep2Schema,
   companyStep3Schema,
 } from '@/schemas/companySchema';
-import { markUserOnboardingCompleted, resendVerificationEmail, signUpCompany } from '@/services/authService';
+import { markUserOnboardingCompleted, signUpCompany } from '@/services/authService';
 import { fetchCompanyBundle, updateCompanyProfile, uploadCompanyDocument } from '@/services/companyService';
 import { cn } from '@/utils/cn';
+import {
+  saveCompanyRegistrationDraft,
+  savePendingVerificationInfo,
+} from '@/utils/registrationDraft';
 
 const STEPS = ['Account', 'Company', 'Recruiter', 'Verification', 'Summary'];
-const COMPANY_DRAFT_PREFIX = 'meritiq-company-draft:';
 
 type Step1Values = z.infer<typeof companyStep1Schema>;
 type Step2Values = z.infer<typeof companyStep2Schema>;
@@ -62,7 +65,6 @@ export const CompanyRegister: React.FC = () => {
     email: string;
     message: string;
   } | null>(null);
-  const [resending, setResending] = useState(false);
 
   const step1Form = useForm<Step1Values>({
     resolver: zodResolver(companyStep1Schema),
@@ -129,6 +131,7 @@ export const CompanyRegister: React.FC = () => {
     }
 
     if (signUpRes.requiresEmailConfirmation || !signUpRes.data?.session || !signUpRes.data?.user) {
+      savePendingVerificationInfo(vals.official_email, 'company');
       setSubmitting(false);
       setVerificationNotice({
         email: vals.official_email,
@@ -181,14 +184,13 @@ export const CompanyRegister: React.FC = () => {
     }
 
     if (signUpRes.requiresEmailConfirmation || !signUpRes.data?.session || !signUpRes.data?.user) {
-      try {
-        sessionStorage.setItem(
-          `${COMPANY_DRAFT_PREFIX}${s1.official_email.toLowerCase()}`,
-          JSON.stringify({ ...s2, ...s3 })
-        );
-      } catch {
-        // ignore storage restrictions
-      }
+      savePendingVerificationInfo(s1.official_email, 'company');
+      saveCompanyRegistrationDraft(s1.official_email, {
+        ...s2,
+        ...s3,
+        completedFullForm: true,
+        hadDocumentFile: Boolean(draftDoc),
+      });
 
       setSubmitting(false);
       setVerificationNotice({
@@ -246,47 +248,23 @@ export const CompanyRegister: React.FC = () => {
       <AuthShell
         badge="Verification Pending"
         title="Verify Your Work Email"
-        subtitle="Confirm your email to access your company workspace."
+        subtitle="Confirm your official email to connect your company workspace."
+        maxWidthClass="max-w-lg"
       >
-        <div className="space-y-5 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#7C5CFF]/15 text-[#7C5CFF]">
-            <MailCheck className="h-8 w-8" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-text-main">{verificationNotice.message}</p>
-            <p className="mt-2 text-xs leading-relaxed text-text-muted">
-              Sent to <span className="font-mono text-text-main">{verificationNotice.email}</span>.
-              Your account stays{' '}
+        <EmailVerificationPanel
+          initialEmail={verificationNotice.email}
+          role="company"
+          headlineMessage={verificationNotice.message}
+          extraNote={
+            <p className="text-xs text-text-muted">
+              Employer status remains{' '}
               <span className="font-semibold text-amber-600 dark:text-amber-300">
                 Pending Verification
               </span>{' '}
               until reviewed.
             </p>
-          </div>
-          <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
-            <MagneticButton variant="primary" onClick={() => navigate('/login')}>
-              <span>Proceed to Login</span>
-              <ArrowRight className="h-4 w-4" />
-            </MagneticButton>
-            <button
-              type="button"
-              disabled={resending}
-              onClick={async () => {
-                setResending(true);
-                const r = await resendVerificationEmail(verificationNotice.email);
-                setResending(false);
-                pushToast({
-                  title: r.ok ? 'Email Resent' : 'Resend Failed',
-                  description: r.message,
-                  variant: r.ok ? 'success' : 'warning',
-                });
-              }}
-              className="rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2.5 text-sm font-medium text-text-main hover:border-[#00D4FF]/50 disabled:opacity-50"
-            >
-              {resending ? 'Sending...' : 'Resend Verification Email'}
-            </button>
-          </div>
-        </div>
+          }
+        />
       </AuthShell>
     );
   }
