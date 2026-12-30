@@ -13,6 +13,7 @@ import type {
   HiringCampaign,
   PublishedOpportunity,
 } from '../types/campaign';
+import { isCampaignApplicationClosed } from '../utils/campaignDeadline';
 
 export const CAMPAIGN_REFS_BUCKET = 'campaign-references';
 const MAX_REF_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -544,9 +545,8 @@ export async function fetchPublishedOpportunities(): Promise<
     };
   }
 
-  const todayStr = new Date().toISOString().slice(0, 10);
   const openCampaigns = ((campaigns ?? []) as HiringCampaign[]).filter(
-    (c) => !c.application_deadline || c.application_deadline >= todayStr
+    (c) => !isCampaignApplicationClosed(c)
   );
 
   if (openCampaigns.length === 0) {
@@ -578,11 +578,13 @@ export async function fetchPublishedOpportunities(): Promise<
   const allSkills = (skillsRes.data ?? []) as CampaignSkill[];
   const allAssignments = (assignmentsRes.data ?? []) as CampaignAssignment[];
 
-  const opportunities: PublishedOpportunity[] = openCampaigns.map((campaign) => ({
-    campaign,
-    skills: allSkills.filter((s) => s.campaign_id === campaign.id),
-    assignment: allAssignments.find((a) => a.campaign_id === campaign.id) ?? null,
-  }));
+  const opportunities: PublishedOpportunity[] = openCampaigns
+    .map((campaign) => ({
+      campaign,
+      skills: allSkills.filter((s) => s.campaign_id === campaign.id),
+      assignment: allAssignments.find((a) => a.campaign_id === campaign.id) ?? null,
+    }))
+    .filter((opp) => !isCampaignApplicationClosed(opp.campaign, opp.assignment));
 
   return { ok: true, message: 'Opportunities loaded.', data: opportunities };
 }

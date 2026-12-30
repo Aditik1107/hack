@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isDeadlineElapsed } from '@/utils/campaignDeadline';
 
 export const evaluationParameterSchema = z.object({
   name: z.string().trim().min(2, 'Parameter name must be at least 2 characters'),
@@ -141,16 +142,15 @@ export const campaignPublishSchema = campaignStep1Schema
     }
 
     if (data.application_deadline) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const deadlineDate = new Date(data.application_deadline);
-      if (Number.isNaN(deadlineDate.getTime())) {
+      const trimmed = data.application_deadline.trim();
+      const validFormat = /^\d{4}-\d{2}-\d{2}$/.test(trimmed) || !Number.isNaN(Date.parse(trimmed));
+      if (!validFormat) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['application_deadline'],
           message: 'Enter a valid application deadline date',
         });
-      } else if (deadlineDate < today) {
+      } else if (isDeadlineElapsed(trimmed)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['application_deadline'],

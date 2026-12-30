@@ -1466,6 +1466,11 @@ async function handleRpc(req, res, fnName) {
         if (!campaign) {
           return sendJson(res, 200, { data: null, error: { message: 'Campaign is not open for applications.' } });
         }
+        const now = new Date();
+        const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        if (campaign.application_deadline && String(campaign.application_deadline).trim() < localToday) {
+          return sendJson(res, 200, { data: null, error: { message: 'The application deadline for this campaign has passed.' } });
+        }
         const dup = db
           .prepare('SELECT id FROM applications WHERE campaign_id = ? AND applicant_id = ?')
           .get(campaign.id, applicant.id);

@@ -20,6 +20,7 @@ import { EmptyState } from '@/components/dashboard/EmptyState';
 import { useToast } from '@/components/ui/ToastProvider';
 import { deleteCampaignDraft, updateCampaignStatus } from '@/services/campaignService';
 import type { CampaignStats, CampaignStatus, CompanyCampaignBundle } from '@/types/campaign';
+import { isDeadlineElapsed } from '@/utils/campaignDeadline';
 
 interface CompanyCampaignListProps {
   campaigns: CompanyCampaignBundle[];
@@ -194,6 +195,8 @@ export function CompanyCampaignList({
           {filtered.map(({ campaign, skills, assignment, oaConfig }) => {
             const reqSkills = skills.filter((s) => s.skill_category === 'required_technical');
             const isBusy = busyId === campaign.id;
+            const deadlineExpired =
+              campaign.status === 'published' && isDeadlineElapsed(campaign.application_deadline);
 
             return (
               <div
@@ -217,6 +220,11 @@ export function CompanyCampaignList({
                         {campaign.status === 'draft' && <FileText className="h-3 w-3" />}
                         {campaign.status}
                       </span>
+                      {deadlineExpired && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-rose-500 dark:text-rose-300">
+                          Deadline Passed
+                        </span>
+                      )}
                       <span className="text-xs text-text-muted">
                         {campaign.department || 'General'}
                       </span>

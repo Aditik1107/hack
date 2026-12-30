@@ -9,6 +9,7 @@ import {
   FileUp,
   Filter,
   Loader2,
+  Lock,
   MapPin,
   Search,
   Send,
@@ -23,6 +24,7 @@ import { applyToCampaign } from '@/services/applicationService';
 import { getCampaignReferenceUrl } from '@/services/campaignService';
 import type { ApplicantApplicationBundle } from '@/types/application';
 import type { PublishedOpportunity, WorkMode } from '@/types/campaign';
+import { isCampaignApplicationClosed } from '@/utils/campaignDeadline';
 
 interface PublishedOpportunitiesBrowserProps {
   opportunities: PublishedOpportunity[];
@@ -121,7 +123,17 @@ export function PublishedOpportunitiesBrowser({
     window.open(res.data, '_blank', 'noopener,noreferrer');
   };
 
-  const handleApply = async (campaignId: string) => {
+  const handleApply = async (opp: PublishedOpportunity) => {
+    if (isCampaignApplicationClosed(opp.campaign, opp.assignment)) {
+      pushToast({
+        title: 'Applications closed',
+        description: 'The application deadline for this campaign has already passed.',
+        variant: 'warning',
+      });
+      return;
+    }
+
+    const campaignId = opp.campaign.id;
     setApplyingId(campaignId);
     const res = await applyToCampaign(campaignId);
     setApplyingId(null);
@@ -249,6 +261,7 @@ export function PublishedOpportunitiesBrowser({
             const { campaign, skills, assignment } = opp;
             const reqSkills = skills.filter((s) => s.skill_category === 'required_technical');
             const existingApp = applicationByCampaign.get(campaign.id);
+            const isDeadlineOver = isCampaignApplicationClosed(campaign, assignment);
 
             return (
               <div
@@ -270,6 +283,11 @@ export function PublishedOpportunitiesBrowser({
                       {existingApp && (
                         <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-[#A8FFCB]">
                           Applied
+                        </span>
+                      )}
+                      {!existingApp && isDeadlineOver && (
+                        <span className="rounded-full border border-rose-500/35 bg-rose-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-300">
+                          Deadline Passed
                         </span>
                       )}
                       <span className="rounded-full border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-2.5 py-0.5 text-[11px] font-semibold text-text-main">
@@ -331,7 +349,7 @@ export function PublishedOpportunitiesBrowser({
                     onClick={() => setActiveDetail(opp)}
                     className="shrink-0 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
                   >
-                    {existingApp ? 'View Application' : 'View Details & Apply'}
+                    {existingApp ? 'View Application' : isDeadlineOver ? 'View Details' : 'View Details & Apply'}
                   </button>
                 </div>
               </div>
@@ -508,6 +526,29 @@ export function PublishedOpportunitiesBrowser({
                   );
                 }
 
+                const isDeadlineOver = isCampaignApplicationClosed(
+                  activeDetail.campaign,
+                  activeDetail.assignment
+                );
+
+                if (isDeadlineOver) {
+                  return (
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-500/35 bg-rose-500/10 p-4 text-xs">
+                      <div className="flex items-start gap-2.5">
+                        <Lock className="mt-0.5 h-5 w-5 shrink-0 text-rose-500 dark:text-rose-300" />
+                        <div>
+                          <p className="font-semibold text-text-main">Applications Closed</p>
+                          <p className="mt-0.5 text-text-muted">
+                            {activeDetail.campaign.application_deadline
+                              ? `The application deadline (${activeDetail.campaign.application_deadline}) has passed. New applications are no longer accepted.`
+                              : 'This campaign is no longer accepting new applications.'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
                 const isApplying = applyingId === activeDetail.campaign.id;
                 return (
                   <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#7C5CFF]/30 bg-bg-inset/80 p-4 text-xs">
@@ -522,7 +563,7 @@ export function PublishedOpportunitiesBrowser({
                     <button
                       type="button"
                       disabled={isApplying}
-                      onClick={() => void handleApply(activeDetail.campaign.id)}
+                      onClick={() => void handleApply(activeDetail)}
                       className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                     >
                       {isApplying ? (
