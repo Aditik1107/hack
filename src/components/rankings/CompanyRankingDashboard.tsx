@@ -30,11 +30,13 @@ import {
 } from '@/components/evaluations/CodeEvidenceDrawer';
 import { useToast } from '@/components/ui/ToastProvider';
 import { resolveCodeEvidencePayload } from '@/utils/codeEvidenceBuilder';
+import { buildBlindSnapshotData, buildShortlistProposal } from '@/utils/shortlistEngine';
 import {
   fetchCampaignRankingConfig,
   fetchRankedCandidates,
   fetchRankingAuditLogs,
   finalizeBlindShortlist,
+  lockCampaignShortlist,
   markCandidateForAdditionalReview,
   saveCampaignRankingConfig,
   triggerServerRecalculateRankings,
@@ -287,12 +289,25 @@ export function CompanyRankingDashboard({
   const handleFinalizeShortlist = async (lockShortlist: boolean) => {
     if (!selectedCampaignId) return;
     setFinalizingShortlist(true);
-    const res = await finalizeBlindShortlist(
-      selectedCampaignId,
-      shortlistSelectedIds,
-      confirmationNote,
-      lockShortlist
-    );
+
+    let res;
+    if (lockShortlist && config) {
+      const proposal = buildShortlistProposal(rankings, config);
+      const snapshotData = buildBlindSnapshotData(shortlistSelectedIds, proposal, config);
+      res = await lockCampaignShortlist(
+        selectedCampaignId,
+        shortlistSelectedIds,
+        confirmationNote,
+        snapshotData
+      );
+    } else {
+      res = await finalizeBlindShortlist(
+        selectedCampaignId,
+        shortlistSelectedIds,
+        confirmationNote,
+        false
+      );
+    }
     setFinalizingShortlist(false);
 
     if (!res.ok) {

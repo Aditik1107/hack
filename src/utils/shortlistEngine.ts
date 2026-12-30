@@ -68,8 +68,11 @@ export function buildShortlistProposal(
     const score = candidate.overall_score;
     const completeness = Number(sb?.evaluation_completeness ?? 0);
     const missing = sb?.missing_components ?? [];
+    const isHumanReadyForShortlist =
+      sb?.reviewer_feedback?.final_review_status === 'ready_for_shortlist';
     const isIncomplete =
-      candidate.evaluation_status === 'pending' || Boolean(sb?.is_provisional);
+      candidate.evaluation_status === 'pending' ||
+      (Boolean(sb?.is_provisional) && !isHumanReadyForShortlist);
     const hasClarificationConcern =
       candidate.evaluation_status === 'needs_review' ||
       sb?.reviewer_feedback?.final_review_status === 'needs_clarification';

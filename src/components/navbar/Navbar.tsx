@@ -225,13 +225,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6 lg:px-8">
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-5 sm:px-6 sm:pt-6 lg:px-8">
       <div className="mx-auto flex max-w-5xl flex-col items-center">
         {/* Glassified Floating Pill Bar */}
         <nav
           aria-label="Primary navigation"
           className={cn(
-            'glass-nav-bar relative z-10 flex w-full items-center justify-between rounded-full px-4 py-2.5 transition-[box-shadow,border-color,background-color] duration-300 sm:px-5',
+            'glass-nav-theme relative z-10 flex w-full items-center justify-between rounded-full px-4 py-2.5 transition-[box-shadow,border-color,background-color] duration-300 sm:px-5',
             scrolled && 'shadow-glass'
           )}
         >
@@ -310,7 +310,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
 
           {/* Right: Theme Toggle & Auth Actions */}
           <div className="hidden items-center gap-2 lg:flex">
-            <ThemeToggle />
+            <ThemeToggle variant="theme-glass" />
             {isAuthenticated && role ? (
               <>
                 <button

@@ -7,9 +7,14 @@ import { cn } from '@/utils/cn';
 interface ThemeToggleProps {
   className?: string;
   showLabel?: boolean;
+  variant?: 'default' | 'theme-glass';
 }
 
-export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel = false }) => {
+export const ThemeToggle: React.FC<ThemeToggleProps> = ({
+  className,
+  showLabel = false,
+  variant = 'default',
+}) => {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -28,7 +33,10 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className, showLabel =
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       className={cn(
-        'relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border border-white/75 bg-white/45 px-3 py-2 text-xs font-medium text-text-main shadow-[0_0_0_1px_rgba(15,17,21,0.09),inset_0_1.5px_1px_rgba(255,255,255,0.95)] backdrop-blur-xl transition hover:border-lime-600/60 dark:border-white/15 dark:bg-white/[0.08] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] dark:hover:border-[#C8FF2E]/60',
+        'relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-3 py-2 text-xs font-medium text-text-main transition',
+        variant === 'theme-glass'
+          ? 'glass-nav-theme h-10 hover:border-[#7C5CFF]/60 dark:hover:border-[#C8FF2E]/60'
+          : 'border border-white/75 bg-white/45 shadow-[0_0_0_1px_rgba(15,17,21,0.09),inset_0_1.5px_1px_rgba(255,255,255,0.95)] backdrop-blur-xl hover:border-lime-600/60 dark:border-white/15 dark:bg-white/[0.08] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] dark:hover:border-[#C8FF2E]/60',
         className
       )}
     >

@@ -32,6 +32,7 @@ import {
   summarizeCandidateQuestionAnswer,
   triggerSubmissionEvaluation,
 } from '@/services/evaluationService';
+import { triggerServerRecalculateRankings } from '@/services/rankingService';
 import type { CompanyBlindApplicationItem } from '@/types/application';
 import type {
   EvaluationBundle,
@@ -212,9 +213,13 @@ export function CompanyEvaluationWorkspace({
       return;
     }
 
+    if (selectedItem) {
+      await triggerServerRecalculateRankings(selectedItem.campaign_id, 'evaluation_completed');
+    }
+
     pushToast({
       title: 'Evaluation complete',
-      description: res.message,
+      description: `${res.message} Rankings refreshed automatically.`,
       variant: 'success',
     });
     await onRefresh();
@@ -254,9 +259,13 @@ export function CompanyEvaluationWorkspace({
       return;
     }
 
+    if (selectedItem) {
+      await triggerServerRecalculateRankings(selectedItem.campaign_id, 'question_review_saved');
+    }
+
     pushToast({
       title: 'Verification response saved',
-      description: `Question #${selectedQuestion.question_order} updated.`,
+      description: `Question #${selectedQuestion.question_order} updated and rankings recalculated.`,
       variant: 'success',
     });
     await onRefresh();
@@ -285,9 +294,24 @@ export function CompanyEvaluationWorkspace({
       return;
     }
 
+    if (selectedItem) {
+      await triggerServerRecalculateRankings(
+        selectedItem.campaign_id,
+        finalReviewStatus === 'ready_for_shortlist'
+          ? 'reviewer_ready_for_shortlist'
+          : 'reviewer_decision_saved'
+      );
+    }
+
     pushToast({
-      title: 'Reviewer evaluation saved',
-      description: 'Human review overrides and notes recorded.',
+      title:
+        finalReviewStatus === 'ready_for_shortlist'
+          ? 'Ready for Shortlist & Rankings Updated'
+          : 'Reviewer evaluation saved',
+      description:
+        finalReviewStatus === 'ready_for_shortlist'
+          ? 'Candidate is now updated in Rankings and proposed in the Shortlist tab (confirm & lock shortlist there to reveal identity).'
+          : 'Human review overrides and rankings updated.',
       variant: 'success',
     });
     await onRefresh();
@@ -349,7 +373,9 @@ export function CompanyEvaluationWorkspace({
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${
                   health.reachable && health.providerConfigured
                     ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-[#A8FFCB]'
-                    : 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+                    : !health.reachable
+                      ? 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300'
+                      : 'border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-[#00D4FF]'
                 }`}
               >
                 <BrainCircuit className="h-3.5 w-3.5" />
@@ -357,7 +383,7 @@ export function CompanyEvaluationWorkspace({
                   ? 'Evaluation Backend Offline (Start `npm run ai-server`)'
                   : health.providerConfigured
                     ? `Live AI Ready (${health.provider}: ${health.model})`
-                    : 'Mock / Demo Mode (No Server AI API Key)'}
+                    : 'Local Rubric Engine Active (No External AI Key)'}
               </span>
             ) : null}
             <span className="inline-flex items-center gap-1 text-[11px] text-text-muted">
@@ -554,16 +580,18 @@ export function CompanyEvaluationWorkspace({
                           className={`rounded-2xl border px-4 py-3 text-xs ${
                             selectedBundle.evaluation.evaluation_status === 'completed'
                               ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-[#A8FFCB]'
-                              : 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-200'
+                              : 'border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-200'
                           }`}
                         >
                           <p className="font-semibold">
                             {selectedBundle.evaluation.evaluation_status === 'completed'
                               ? `Live AI Report (${selectedBundle.evaluation.evaluation_report.model_used})`
-                              : 'Mock / Demo Mode Report (No Live AI Provider Key Configured)'}
+                              : 'Deterministic Local Rubric Report (Placeholder — No External AI Key Set)'}
                           </p>
                           <p className="mt-0.5 opacity-90">
-                            {selectedBundle.evaluation.evaluation_report.notice}
+                            {selectedBundle.evaluation.evaluation_status === 'completed'
+                              ? selectedBundle.evaluation.evaluation_report.notice
+                              : 'Evaluation succeeded using MeritIQ’s local submission parser (no external OPENAI_API_KEY or GEMINI_API_KEY is configured). Scores and follow-up questions are saved normally.'}
                           </p>
                         </div>
                       )}

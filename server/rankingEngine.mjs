@@ -210,6 +210,8 @@ function buildGroundedExplanation({
 
   if (evaluationStatus === 'needs_review') {
     parts.push('Human review flagged: unresolved clarification items require authorized reviewer attention.');
+  } else if (reviewerEval?.final_review_status === 'ready_for_shortlist') {
+    parts.push('Authorized human reviewer marked candidate Ready for Shortlist.');
   } else if (missingComponents.length > 0) {
     parts.push(
       `Provisional ranking (${completeness}% of weighted criteria evaluated; awaiting ${missingComponents.join(', ')}).`
@@ -296,7 +298,8 @@ export function scoreCandidateForRanking(candidate, rawConfig, campaignSkills) {
   const overallScore =
     evaluation && availableWeight > 0 ? round2(weightedSum / availableWeight) : null;
   const evaluationCompleteness = round2(availableWeight);
-  const isProvisional = evaluationCompleteness < 100 || !evaluation;
+  const isHumanReadyForShortlist = reviewerEval?.final_review_status === 'ready_for_shortlist';
+  const isProvisional = (!isHumanReadyForShortlist && evaluationCompleteness < 100) || !evaluation;
 
   let evaluationStatus = 'pending';
   if (evaluation) {
@@ -328,7 +331,7 @@ export function scoreCandidateForRanking(candidate, rawConfig, campaignSkills) {
   const shortlistEligible =
     overallScore !== null &&
     overallScore >= Number(config.minimum_qualifying_score ?? 70) &&
-    (!config.require_evaluation_completion || !isProvisional);
+    (!config.require_evaluation_completion || !isProvisional || isHumanReadyForShortlist);
 
   return {
     application_id: candidate.application_id,
