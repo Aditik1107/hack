@@ -187,9 +187,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRoleModal }) => 
             initial={reducedMotion ? undefined : { opacity: 0, y: 14 }}
             animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.14, ease: EASE }}
-            className="mt-5 max-w-[460px] text-[clamp(16px,1.3vw,19.5px)] font-normal leading-[1.4] text-[#4b5260] dark:text-[#a7a6a6]"
+            className="mt-5 max-w-[500px] text-[clamp(16px,1.3vw,19.5px)] font-normal leading-[1.42] text-[#4b5260] dark:text-[#a7a6a6]"
           >
-            Rubric tasks, 6-format verification quizzes, and proctored coding OAs—blind until shortlist lock.
+            Real work tasks, live authorship verification, and blind human-reviewed shortlists—built for slow networks and Indian languages.
           </motion.p>
 
           <motion.div
