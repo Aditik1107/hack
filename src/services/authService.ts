@@ -1,12 +1,25 @@
 import type { EmailOtpType, Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, setRememberMePreference, supabase } from '@/lib/supabase';
 import type { AuthServiceResponse, UserAccountRecord, UserRole } from '@/types/auth';
+import { clearPendingOAuthRole, savePendingOAuthRole } from '@/utils/registrationDraft';
 
-function getAuthCallbackUrl(nextPath?: string): string | undefined {
+function getAuthCallbackUrl(
+  nextOrOptions?: string | { next?: string; oauthRole?: UserRole }
+): string | undefined {
   if (typeof window === 'undefined') return undefined;
   const base = `${window.location.origin}/auth/callback`;
-  if (!nextPath) return base;
-  return `${base}?next=${encodeURIComponent(nextPath)}`;
+  if (!nextOrOptions) return base;
+
+  const params = new URLSearchParams();
+  if (typeof nextOrOptions === 'string') {
+    params.set('next', nextOrOptions);
+  } else {
+    if (nextOrOptions.next) params.set('next', nextOrOptions.next);
+    if (nextOrOptions.oauthRole) params.set('oauth_role', nextOrOptions.oauthRole);
+  }
+
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
 }
 
 function mapAuthError(rawMessage: string): string {
@@ -329,8 +342,13 @@ export async function signInWithPassword(
   }
 }
 
+export interface GoogleSignInOptions {
+  rememberMe?: boolean;
+  intendedRole?: UserRole;
+}
+
 export async function signInWithGoogle(
-  rememberMe = true
+  options: boolean | GoogleSignInOptions = true
 ): Promise<AuthServiceResponse<{ url: string }>> {
   if (
     !isSupabaseConfigured ||
@@ -344,6 +362,9 @@ export async function signInWithGoogle(
         'Google Sign-In requires Cloud Supabase authentication to be configured.',
     };
   }
+
+  const rememberMe = typeof options === 'boolean' ? options : (options.rememberMe ?? true);
+  const intendedRole = typeof options === 'boolean' ? undefined : options.intendedRole;
 
   try {
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()?.replace(/\/+$/, '');
@@ -365,19 +386,28 @@ export async function signInWithGoogle(
             ok: false,
             code: 'auth_error',
             message:
-              'Google OAuth is disabled in your Supabase project. Enable it in Supabase Dashboard -> Authentication -> Providers -> Google (with your Google Client ID & Secret).',
+              'Google OAuth is not enabled yet in Supabase. Turn it on in Supabase Dashboard -> Authentication -> Providers -> Google with your Google Client ID & Secret.',
           };
         }
       }
     }
 
     setRememberMePreference(rememberMe);
-    const redirectUrl = getAuthCallbackUrl();
+    if (intendedRole) {
+      savePendingOAuthRole(intendedRole);
+    } else {
+      clearPendingOAuthRole();
+    }
+
+    const redirectUrl = getAuthCallbackUrl(
+      intendedRole ? { oauthRole: intendedRole } : undefined
+    );
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: redirectUrl,
+        scopes: 'openid email profile',
         queryParams: {
           prompt: 'select_account',
         },
@@ -407,6 +437,45 @@ export async function signInWithGoogle(
       ok: false,
       code: 'network_error',
       message: 'Network error while starting Google Sign-In. Please try again.',
+    };
+  }
+}
+
+export async function setInitialOAuthRole(
+  role: UserRole
+): Promise<AuthServiceResponse<UserRole>> {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      ok: false,
+      code: 'supabase_unconfigured',
+      message: 'Supabase is not configured.',
+    };
+  }
+
+  try {
+    const { data, error } = await supabase.rpc('set_initial_oauth_role', {
+      p_role: role,
+    });
+
+    if (error) {
+      return {
+        ok: false,
+        code: 'auth_error',
+        message: error.message || 'Could not assign your workspace role.',
+      };
+    }
+
+    const resolvedRole: UserRole = data === 'company' ? 'company' : 'applicant';
+    return {
+      ok: true,
+      data: resolvedRole,
+      message: 'Workspace role configured.',
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: 'Network error while setting up your workspace role.',
     };
   }
 }

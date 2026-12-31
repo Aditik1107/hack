@@ -17,6 +17,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { EmailVerificationPanel } from '@/components/auth/EmailVerificationPanel';
+import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { CompanyVerification } from '@/components/company/CompanyVerification';
 import { FormInput } from '@/components/forms/FormInput';
@@ -456,6 +457,21 @@ export const CompanyRegister: React.FC = () => {
                 </MagneticButton>
               </div>
             </div>
+
+            <div className="relative flex items-center py-0.5">
+              <div className="h-px flex-1 bg-line-subtle/15" />
+              <span className="px-3 text-[11px] font-medium uppercase tracking-wider text-text-muted">
+                or
+              </span>
+              <div className="h-px flex-1 bg-line-subtle/15" />
+            </div>
+
+            <GoogleAuthButton
+              label="Continue with Google as Company"
+              intendedRole="company"
+              disabled={submitting}
+              onError={(msg) => setSubmitError(msg)}
+            />
           </motion.form>
         )}
 

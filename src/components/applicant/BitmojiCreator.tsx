@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Dices, Sparkles, Trash2, User } from 'lucide-react';
+import { Dices, Smile, Trash2, User } from 'lucide-react';
 import {
   BITMOJI_ACCESSORIES,
   BITMOJI_BACKDROPS,
@@ -66,7 +66,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
           )}
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-main">
-              <Sparkles className="h-3.5 w-3.5 text-[#7C5CFF] dark:text-[#C8FF2E]" />
+              <Smile className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
               <span>{title}</span>
             </p>
             <p className="mt-0.5 text-[11px] text-text-muted">

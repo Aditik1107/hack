@@ -4,8 +4,10 @@ import type { UserRole } from '@/types/auth';
 const APPLICANT_DRAFT_PREFIX = 'meritiq-applicant-draft:';
 const COMPANY_DRAFT_PREFIX = 'meritiq-company-draft:';
 const PENDING_EMAIL_KEY = 'meritiq-pending-verification-email';
+const PENDING_OAUTH_ROLE_KEY = 'meritiq-pending-oauth-role';
 const EMAIL_VERIFIED_EVENT_KEY = 'meritiq-email-verified-event';
 const DRAFT_TTL_MS = 1000 * 60 * 60 * 48; // 48 hours
+const OAUTH_ROLE_TTL_MS = 1000 * 60 * 15; // 15 minutes
 
 export interface ApplicantRegistrationDraft {
   savedAt?: number;
@@ -219,4 +221,33 @@ export function broadcastEmailVerified(email?: string): void {
 
 export function getEmailVerifiedEventKey(): string {
   return EMAIL_VERIFIED_EVENT_KEY;
+}
+
+export function savePendingOAuthRole(role: UserRole): void {
+  safeWriteBoth(
+    PENDING_OAUTH_ROLE_KEY,
+    JSON.stringify({ role, savedAt: Date.now() })
+  );
+}
+
+export function loadPendingOAuthRole(): UserRole | null {
+  const raw = safeReadEither(PENDING_OAUTH_ROLE_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as { role?: string; savedAt?: number };
+    if (parsed.savedAt && Date.now() - parsed.savedAt > OAUTH_ROLE_TTL_MS) {
+      clearPendingOAuthRole();
+      return null;
+    }
+    if (parsed.role === 'applicant' || parsed.role === 'company') {
+      return parsed.role;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingOAuthRole(): void {
+  safeRemoveBoth(PENDING_OAUTH_ROLE_KEY);
 }

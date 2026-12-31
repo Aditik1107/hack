@@ -70,7 +70,7 @@ export function DashboardTopNav<T extends string>({
   const ProfileIcon = accountType === 'company' ? Building2 : User;
 
   return (
-    <header className="pointer-events-none sticky top-0 z-40 px-4 pt-5 pb-2 sm:px-6 sm:pt-6 lg:px-8">
+    <header className="pointer-events-none sticky top-0 z-40 px-4 pt-4 pb-2 sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
         {/* Left Corner: Glassified Home Icon Button */}
         <div className="pointer-events-auto flex shrink-0 items-center justify-start sm:min-w-[104px]">
@@ -79,7 +79,7 @@ export function DashboardTopNav<T extends string>({
             aria-label="Go to Home page"
             title="Go to Home page"
             className={cn(
-              'glass-nav-theme inline-flex h-10 w-10 items-center justify-center rounded-full text-text-main transition duration-300 hover:border-[#7C5CFF]/60 hover:text-[#7C5CFF] dark:hover:border-[#C8FF2E]/60 dark:hover:text-[#C8FF2E]',
+              'glass-nav-bar inline-flex h-10 w-10 items-center justify-center rounded-full text-text-main transition duration-300 hover:border-lime-600/60 hover:text-lime-700 dark:hover:border-[#C8FF2E]/60 dark:hover:text-[#C8FF2E]',
               scrolled && 'shadow-glass'
             )}
           >
@@ -87,12 +87,12 @@ export function DashboardTopNav<T extends string>({
           </Link>
         </div>
 
-        {/* Middle: Centered Glassified Navigation with Theme-Tinted Transparent Glass */}
+        {/* Middle: Centered Monochrome Liquid-Glass Navigation Bar */}
         <div className="pointer-events-auto flex min-w-0 flex-1 justify-center">
           <nav
             aria-label={ariaLabel}
             className={cn(
-              'glass-nav-theme inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1.5 transition-[box-shadow,border-color,background-color] duration-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+              'glass-nav-bar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1.5 transition-[box-shadow,border-color,background-color] duration-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
               scrolled && 'shadow-glass'
             )}
           >
@@ -105,14 +105,17 @@ export function DashboardTopNav<T extends string>({
                   type="button"
                   onClick={() => onSelectTab(item.id)}
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200',
+                    'relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200',
                     active
-                      ? 'border border-white/40 bg-gradient-to-r from-[#7C5CFF]/80 to-[#00D4FF]/80 text-white shadow-[0_6px_20px_-4px_rgba(124,92,255,0.5),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md dark:border-[#C8FF2E]/35'
-                      : 'text-text-soft hover:bg-white/40 hover:text-text-main dark:text-text-muted dark:hover:bg-white/10 dark:hover:text-text-main'
+                      ? 'glass-nav-pill text-text-main font-semibold'
+                      : 'text-text-muted hover:bg-line-subtle/10 hover:text-text-main'
                   )}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{item.label}</span>
+                  {active && (
+                    <span className="absolute bottom-[3px] left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-lime-600 shadow-[0_0_8px_rgba(101,163,13,0.65)] dark:bg-[#C8FF2E] dark:shadow-[0_0_10px_#C8FF2E]" />
+                  )}
                 </button>
               );
             })}
@@ -121,7 +124,7 @@ export function DashboardTopNav<T extends string>({
 
         {/* Right Corner: Glassified Theme Toggle + Profile Symbol with Logout */}
         <div className="pointer-events-auto flex shrink-0 items-center justify-end gap-2 sm:min-w-[104px]">
-          <ThemeToggle variant="theme-glass" />
+          <ThemeToggle />
 
           <div ref={menuRef} className="relative">
             <button
@@ -131,7 +134,7 @@ export function DashboardTopNav<T extends string>({
               aria-expanded={menuOpen}
               aria-label="Account profile and logout menu"
               className={cn(
-                'glass-nav-theme inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-text-main transition duration-300 hover:border-[#7C5CFF]/60 dark:hover:border-[#C8FF2E]/60',
+                'glass-nav-bar inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-text-main transition duration-300 hover:border-lime-600/60 dark:hover:border-[#C8FF2E]/60',
                 scrolled && 'shadow-glass'
               )}
             >
@@ -164,7 +167,7 @@ export function DashboardTopNav<T extends string>({
                     iconClassName="h-4 w-4"
                   />
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                       {workspaceLabel}
                     </p>
                     <p className="mt-0.5 truncate font-display text-sm font-bold text-text-main">
@@ -183,7 +186,7 @@ export function DashboardTopNav<T extends string>({
                     }}
                     className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-text-main transition hover:bg-line-subtle/10"
                   >
-                    <ProfileIcon className="h-3.5 w-3.5 text-[#00D4FF]" />
+                    <ProfileIcon className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                     <span>{accountType === 'company' ? 'Company Profile' : 'My Profile'}</span>
                   </button>
 
@@ -196,7 +199,7 @@ export function DashboardTopNav<T extends string>({
                     }}
                     className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-text-main transition hover:bg-line-subtle/10"
                   >
-                    <Settings className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                    <Settings className="h-3.5 w-3.5 text-text-muted" />
                     <span>Settings</span>
                   </button>
 

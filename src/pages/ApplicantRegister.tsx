@@ -19,6 +19,7 @@ import { ProjectManager } from '@/components/applicant/ProjectManager';
 import { ResumeUploader } from '@/components/applicant/ResumeUploader';
 import { SkillManager } from '@/components/applicant/SkillManager';
 import { EmailVerificationPanel } from '@/components/auth/EmailVerificationPanel';
+import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { FormInput } from '@/components/forms/FormInput';
 import { FormProgress } from '@/components/forms/FormProgress';
@@ -577,6 +578,21 @@ export const ApplicantRegister: React.FC = () => {
                 </MagneticButton>
               </div>
             </div>
+
+            <div className="relative flex items-center py-0.5">
+              <div className="h-px flex-1 bg-line-subtle/15" />
+              <span className="px-3 text-[11px] font-medium uppercase tracking-wider text-text-muted">
+                or
+              </span>
+              <div className="h-px flex-1 bg-line-subtle/15" />
+            </div>
+
+            <GoogleAuthButton
+              label="Continue with Google as Applicant"
+              intendedRole="applicant"
+              disabled={submitting}
+              onError={(msg) => setSubmitError(msg)}
+            />
           </motion.form>
         )}
 
