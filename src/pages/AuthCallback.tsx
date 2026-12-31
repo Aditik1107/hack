@@ -235,7 +235,10 @@ export const AuthCallback: React.FC = () => {
       }
 
       // Ensure base profile & sync any multi-step registration draft saved in localStorage
-      setStatusHeadline('Email Verified! Connecting Account...');
+      const isGoogleProvider = activeSession.user.app_metadata?.provider === 'google';
+      setStatusHeadline(
+        isGoogleProvider ? 'Google Account Connected! Opening Workspace...' : 'Email Verified! Connecting Account...'
+      );
       setStatusDetail('Syncing your profile details and opening your MeritIQ workspace.');
 
       await ensureBaseProfileRecord(activeSession.user);
@@ -267,7 +270,7 @@ export const AuthCallback: React.FC = () => {
       );
 
       pushToast({
-        title: 'Email Verified & Connected',
+        title: isGoogleProvider ? 'Signed In with Google' : 'Email Verified & Connected',
         description: draftResult.synced
           ? 'Your registration details were restored automatically.'
           : 'Welcome to MeritIQ!',

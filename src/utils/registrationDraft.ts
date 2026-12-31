@@ -17,6 +17,7 @@ export interface ApplicantRegistrationDraft {
     current_location?: string;
     date_of_birth?: string | null;
     bio?: string;
+    avatar_url?: string;
     preferred_job_roles?: string[];
     education_level?: string;
     degree?: string;

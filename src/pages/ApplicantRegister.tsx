@@ -14,6 +14,7 @@ import {
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
+import { BitmojiCreator } from '@/components/applicant/BitmojiCreator';
 import { ProjectManager } from '@/components/applicant/ProjectManager';
 import { ResumeUploader } from '@/components/applicant/ResumeUploader';
 import { SkillManager } from '@/components/applicant/SkillManager';
@@ -131,6 +132,7 @@ export const ApplicantRegister: React.FC = () => {
       bio: '',
       preferred_job_role: '',
       custom_job_role: '',
+      avatar_url: '',
     },
   });
 
@@ -280,6 +282,7 @@ export const ApplicantRegister: React.FC = () => {
           current_location: s2.current_location,
           date_of_birth: s2.date_of_birth || null,
           bio: s2.bio,
+          avatar_url: s2.avatar_url ?? '',
           preferred_job_roles: resolvedRole ? [resolvedRole] : [],
           education_level: s3.education_level,
           degree: s3.degree,
@@ -328,6 +331,7 @@ export const ApplicantRegister: React.FC = () => {
         current_location: s2.current_location,
         date_of_birth: s2.date_of_birth?.trim() ? s2.date_of_birth : null,
         bio: s2.bio,
+        avatar_url: s2.avatar_url ?? '',
         preferred_job_roles: resolvedRole ? [resolvedRole] : [],
         education_level: s3.education_level,
         degree: s3.degree,
@@ -589,6 +593,16 @@ export const ApplicantRegister: React.FC = () => {
             <h2 className="font-display text-xl font-bold text-text-main">
               Step 2 — Personal Information
             </h2>
+
+            <BitmojiCreator
+              value={step2Form.watch('avatar_url')}
+              onChange={(nextUrl) =>
+                step2Form.setValue('avatar_url', nextUrl, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
+            />
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormInput

@@ -16,6 +16,7 @@ export interface ApplicantProfile {
   bio: string;
   preferred_job_roles: string[];
   experience_level: string;
+  avatar_url?: string;
   profile_completion: number;
   created_at: string;
   updated_at: string;

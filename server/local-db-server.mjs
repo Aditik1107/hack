@@ -100,6 +100,7 @@ db.exec(`
     preferred_job_roles TEXT NOT NULL DEFAULT '[]',
     preferred_role TEXT NOT NULL DEFAULT '',
     experience_level TEXT NOT NULL DEFAULT '',
+    avatar_url TEXT NOT NULL DEFAULT '',
     profile_completion INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -562,6 +563,11 @@ const ALLOWED_TABLES = new Set([
   'campaign_closure_logs',
   'decision_audit_logs',
 ]);
+
+const applicantCols = db.prepare('PRAGMA table_info(applicant_profiles)').all().map((c) => c.name);
+if (!applicantCols.includes('avatar_url')) {
+  db.exec("ALTER TABLE applicant_profiles ADD COLUMN avatar_url TEXT NOT NULL DEFAULT ''");
+}
 
 const companyCols = db.prepare('PRAGMA table_info(companies)').all().map((c) => c.name);
 if (!companyCols.includes('logo_url')) {

@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Edit3, Loader2, Plus, Save, X } from 'lucide-react';
+import { CheckCircle2, Edit3, Loader2, Plus, Save, User, X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { BitmojiCreator } from '@/components/applicant/BitmojiCreator';
 import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { FormInput } from '@/components/forms/FormInput';
 import { FormSelect } from '@/components/forms/FormSelect';
 import { FormTextarea } from '@/components/forms/FormTextarea';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 import { useToast } from '@/components/ui/ToastProvider';
 import { COLLEGE_OPTIONS, JOB_ROLE_OPTIONS } from '@/data/demoData';
 import { EDUCATION_LEVEL_OPTIONS, EXPERIENCE_LEVEL_OPTIONS } from '@/data/options';
@@ -52,6 +54,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
       graduation_year: profile.graduation_year ? String(profile.graduation_year) : '',
       cgpa: profile.cgpa !== null && profile.cgpa !== undefined ? String(profile.cgpa) : '',
       experience_level: profile.experience_level ?? '',
+      avatar_url: profile.avatar_url ?? '',
       preferred_job_roles: profile.preferred_job_roles ?? [],
     },
   });
@@ -70,11 +73,13 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
       graduation_year: profile.graduation_year ? String(profile.graduation_year) : '',
       cgpa: profile.cgpa !== null && profile.cgpa !== undefined ? String(profile.cgpa) : '',
       experience_level: profile.experience_level ?? '',
+      avatar_url: profile.avatar_url ?? '',
       preferred_job_roles: profile.preferred_job_roles ?? [],
     });
   }, [profile, reset]);
 
   const preferredRoles = watch('preferred_job_roles');
+  const watchedAvatarUrl = watch('avatar_url');
 
   const addPreferredRole = (roleName: string) => {
     const cleaned = roleName.trim();
@@ -112,6 +117,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
       graduation_year: values.graduation_year?.trim() ? Number(values.graduation_year) : null,
       cgpa: values.cgpa?.trim() ? Number(values.cgpa) : null,
       experience_level: values.experience_level ?? '',
+      avatar_url: values.avatar_url ?? '',
       preferred_job_roles: values.preferred_job_roles,
     });
 
@@ -136,11 +142,20 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
     return (
       <div className="glass-panel gradient-border-box rounded-3xl p-6 shadow-glass">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle/10 pb-4">
-          <div>
-            <h2 className="font-display text-xl font-bold text-text-main">My Profile</h2>
-            <p className="mt-1 text-xs text-text-muted">
-              Personal and college details stay hidden during blind screening.
-            </p>
+          <div className="flex items-center gap-3.5">
+            <ProfileAvatar
+              src={profile.avatar_url}
+              alt={profile.full_name || 'Applicant Bitmoji'}
+              fallbackIcon={User}
+              className="h-12 w-12 rounded-full"
+              iconClassName="h-5 w-5"
+            />
+            <div>
+              <h2 className="font-display text-xl font-bold text-text-main">My Profile</h2>
+              <p className="mt-1 text-xs text-text-muted">
+                Personal details stay hidden during blind screening; customize your Bitmoji in Edit.
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -148,7 +163,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
             className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-[#00D4FF]/20 dark:text-[#00D4FF]"
           >
             <Edit3 className="h-3.5 w-3.5" />
-            <span>Edit Profile</span>
+            <span>Edit Profile &amp; Bitmoji</span>
           </button>
         </div>
 
@@ -255,6 +270,13 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
           <span>Cancel</span>
         </button>
       </div>
+
+      <BitmojiCreator
+        value={watchedAvatarUrl}
+        onChange={(nextUrl) =>
+          setValue('avatar_url', nextUrl, { shouldValidate: true, shouldDirty: true })
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormInput

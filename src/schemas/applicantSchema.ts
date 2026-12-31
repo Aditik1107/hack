@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isSafeApplicantAvatarSource } from '@/utils/bitmoji';
 import { phoneNumberSchema } from '@/utils/phone';
 import { passwordSchema } from './authSchema';
 
@@ -29,6 +30,12 @@ export const applicantStep2Schema = z.object({
     .max(600, 'Bio cannot exceed 600 characters.'),
   preferred_job_role: z.string().min(1, 'Please select a preferred job role.'),
   custom_job_role: z.string().optional(),
+  avatar_url: z
+    .string()
+    .trim()
+    .refine(isSafeApplicantAvatarSource, 'Invalid Bitmoji or avatar source.')
+    .optional()
+    .default(''),
 });
 
 export const applicantStep3Schema = z.object({
@@ -82,6 +89,12 @@ export const applicantProfileEditSchema = z.object({
       message: 'CGPA must be between 0 and 10.',
     }),
   experience_level: z.string().optional(),
+  avatar_url: z
+    .string()
+    .trim()
+    .refine(isSafeApplicantAvatarSource, 'Invalid Bitmoji or avatar source.')
+    .optional()
+    .default(''),
   preferred_job_roles: z.array(z.string()).min(1, 'Select at least one preferred job role.'),
 });
 

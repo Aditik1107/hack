@@ -34,6 +34,7 @@ import { DashboardCard } from '@/components/dashboard/DashboardCard';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { NotificationBell } from '@/components/dashboard/NotificationBell';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useApplicantProfile } from '@/hooks/useApplicantProfile';
 import { useAuth } from '@/hooks/useAuth';
@@ -240,6 +241,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
         onSelectTab={handleSelectTab}
         onLogout={() => setLogoutModalOpen(true)}
         applicantName={displayName}
+        avatarUrl={profile.avatar_url}
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:px-8">
@@ -359,9 +361,13 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                     <div className="glass-panel rounded-3xl p-6 shadow-glass">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00D4FF]/15 text-sky-600 dark:text-[#00D4FF]">
-                            <User className="h-4 w-4" />
-                          </span>
+                          <ProfileAvatar
+                            src={profile.avatar_url}
+                            alt={displayName}
+                            fallbackIcon={User}
+                            className="h-9 w-9 rounded-xl"
+                            iconClassName="h-4 w-4"
+                          />
                           <h2 className="font-display text-lg font-bold text-text-main">
                             Personal Profile
                           </h2>

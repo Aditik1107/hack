@@ -30,6 +30,7 @@ interface ApplicantSidebarProps {
   onSelectTab: (tab: ApplicantSectionTab) => void;
   onLogout: () => void;
   applicantName: string;
+  avatarUrl?: string;
 }
 
 const ITEMS: Array<DashboardNavItem<ApplicantSectionTab>> = [
@@ -50,6 +51,7 @@ export const ApplicantSidebar: React.FC<ApplicantSidebarProps> = ({
   onSelectTab,
   onLogout,
   applicantName,
+  avatarUrl,
 }) => {
   return (
     <DashboardTopNav
@@ -63,6 +65,7 @@ export const ApplicantSidebar: React.FC<ApplicantSidebarProps> = ({
       profileTabId="profile"
       settingsTabId="settings"
       ariaLabel="Applicant dashboard sections"
+      avatarUrl={avatarUrl}
     />
   );
 };

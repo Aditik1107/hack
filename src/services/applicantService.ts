@@ -18,6 +18,28 @@ import type {
 import type { AuthServiceResponse } from '@/types/auth';
 import { calculateApplicantCompletion } from '@/utils/profileCompletion';
 
+const APPLICANT_AVATAR_FALLBACK_PREFIX = 'meritiq_applicant_avatar_';
+
+function readFallbackApplicantAvatar(applicantId: string): string {
+  try {
+    return window.localStorage.getItem(`${APPLICANT_AVATAR_FALLBACK_PREFIX}${applicantId}`) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function writeFallbackApplicantAvatar(applicantId: string, avatarUrl: string): void {
+  try {
+    if (avatarUrl) {
+      window.localStorage.setItem(`${APPLICANT_AVATAR_FALLBACK_PREFIX}${applicantId}`, avatarUrl);
+    } else {
+      window.localStorage.removeItem(`${APPLICANT_AVATAR_FALLBACK_PREFIX}${applicantId}`);
+    }
+  } catch {
+    // Ignore storage quota or private mode restrictions
+  }
+}
+
 export async function fetchApplicantBundle(
   userId: string
 ): Promise<AuthServiceResponse<ApplicantBundle>> {
@@ -66,6 +88,10 @@ export async function fetchApplicantBundle(
     }
 
     const typedProfile = profile as ApplicantProfile;
+    const resolvedAvatarUrl =
+      typeof typedProfile.avatar_url === 'string'
+        ? typedProfile.avatar_url || readFallbackApplicantAvatar(typedProfile.id)
+        : readFallbackApplicantAvatar(typedProfile.id);
 
     const [skillsRes, projectsRes, resumeRes] = await Promise.all([
       supabase
@@ -94,7 +120,7 @@ export async function fetchApplicantBundle(
     return {
       ok: true,
       data: {
-        profile: typedProfile,
+        profile: { ...typedProfile, avatar_url: resolvedAvatarUrl },
         skills,
         projects,
         resume,
@@ -161,6 +187,7 @@ export async function updateApplicantProfile(
       | 'bio'
       | 'preferred_job_roles'
       | 'experience_level'
+      | 'avatar_url'
     >
   >
 ): Promise<AuthServiceResponse<ApplicantProfile>> {
@@ -180,12 +207,41 @@ export async function updateApplicantProfile(
       dbPayload.preferred_role = updates.preferred_job_roles[0] ?? '';
     }
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('applicant_profiles')
       .update(dbPayload)
       .eq('id', applicantId)
       .select('*')
       .single();
+
+    let savedInFallbackOnly = false;
+    if (error && updates.avatar_url !== undefined) {
+      const errMsg = `${error.message ?? ''} ${error.details ?? ''}`.toLowerCase();
+      if (errMsg.includes('avatar_url') || error.code === 'PGRST204') {
+        writeFallbackApplicantAvatar(applicantId, updates.avatar_url ?? '');
+        savedInFallbackOnly = true;
+        delete dbPayload.avatar_url;
+
+        if (Object.keys(dbPayload).length > 0) {
+          const retry = await supabase
+            .from('applicant_profiles')
+            .update(dbPayload)
+            .eq('id', applicantId)
+            .select('*')
+            .single();
+          data = retry.data;
+          error = retry.error;
+        } else {
+          const refetch = await supabase
+            .from('applicant_profiles')
+            .select('*')
+            .eq('id', applicantId)
+            .single();
+          data = refetch.data;
+          error = refetch.error;
+        }
+      }
+    }
 
     if (error || !data) {
       return {
@@ -195,7 +251,16 @@ export async function updateApplicantProfile(
       };
     }
 
+    if (!savedInFallbackOnly && updates.avatar_url !== undefined) {
+      writeFallbackApplicantAvatar(applicantId, updates.avatar_url ?? '');
+    }
+
     const savedProfile = data as ApplicantProfile;
+    const effectiveAvatarUrl =
+      updates.avatar_url !== undefined
+        ? updates.avatar_url
+        : savedProfile.avatar_url || readFallbackApplicantAvatar(applicantId);
+
     if (updates.full_name !== undefined && savedProfile.user_id) {
       await supabase
         .from('profiles')
@@ -207,7 +272,11 @@ export async function updateApplicantProfile(
 
     return {
       ok: true,
-      data: { ...savedProfile, profile_completion: percentage },
+      data: {
+        ...savedProfile,
+        avatar_url: effectiveAvatarUrl,
+        profile_completion: percentage,
+      },
       message: 'Profile updated successfully.',
     };
   } catch {

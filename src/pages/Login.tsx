@@ -10,7 +10,11 @@ import { getRememberMePreference } from '@/lib/supabase';
 import { AuthShell } from '@/features/auth/AuthShell';
 import { useAuth } from '@/hooks/useAuth';
 import { loginSchema, type LoginFormValues } from '@/schemas/authSchema';
-import { resendVerificationEmail, signInWithPassword } from '@/services/authService';
+import {
+  resendVerificationEmail,
+  signInWithGoogle,
+  signInWithPassword,
+} from '@/services/authService';
 import { syncRegistrationDraftToDatabase } from '@/services/onboardingSyncService';
 import { savePendingVerificationInfo } from '@/utils/registrationDraft';
 
@@ -34,11 +38,13 @@ export const Login: React.FC = () => {
   const [resendingLink, setResendingLink] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [verifiedBanner, setVerifiedBanner] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const {
     register,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -133,7 +139,23 @@ export const Login: React.FC = () => {
     });
   };
 
-    const handleResendFromLogin = async () => {
+  const handleGoogleSignIn = async () => {
+    setAuthError(null);
+    setUnconfirmedEmail(null);
+    setGoogleLoading(true);
+    const res = await signInWithGoogle(getValues('rememberMe') ?? true);
+    if (!res.ok) {
+      setGoogleLoading(false);
+      setAuthError(res.message);
+      pushToast({
+        title: 'Google Sign-In Unavailable',
+        description: res.message,
+        variant: 'warning',
+      });
+    }
+  };
+
+  const handleResendFromLogin = async () => {
     if (!unconfirmedEmail || resendCooldown > 0) return;
     setResendingLink(true);
     const res = await resendVerificationEmail(unconfirmedEmail);
@@ -266,7 +288,7 @@ export const Login: React.FC = () => {
           type="submit"
           variant="primary"
           size="lg"
-          disabled={isSubmitting}
+          disabled={isSubmitting || googleLoading}
           className="w-full"
         >
           {isSubmitting ? (
@@ -278,6 +300,54 @@ export const Login: React.FC = () => {
             <span>Login</span>
           )}
         </MagneticButton>
+
+        <div className="relative flex items-center py-0.5">
+          <div className="h-px flex-1 bg-line-subtle/15" />
+          <span className="px-3 text-[11px] font-medium uppercase tracking-wider text-text-muted">
+            or
+          </span>
+          <div className="h-px flex-1 bg-line-subtle/15" />
+        </div>
+
+        <button
+          type="button"
+          disabled={isSubmitting || googleLoading}
+          onClick={() => void handleGoogleSignIn()}
+          className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-line-subtle/20 bg-bg-card px-5 py-3 text-sm font-semibold text-text-main shadow-sm transition hover:border-line-subtle/40 hover:bg-bg-inset disabled:opacity-55"
+        >
+          {googleLoading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Connecting to Google...</span>
+            </>
+          ) : (
+            <>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0"
+              >
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.3 0 6.08-1.09 8.105-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.225 1.16-3.24 0-5.98-2.19-6.96-5.13H1.04v3.14C3.05 21.15 7.21 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.04 14.02A7.22 7.22 0 0 1 4.66 12c0-.7.12-1.39.38-2.02V6.84H1.04A11.98 11.98 0 0 0 0 12c0 1.93.46 3.76 1.04 5.16l4-3.14Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.85 1.04 6.84l4 3.14c.98-2.94 3.72-5.23 6.96-5.23Z"
+                />
+              </svg>
+              <span>Sign in with Google</span>
+            </>
+          )}
+        </button>
 
         <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-3.5 text-xs">
           <div className="flex items-center justify-between gap-2">

@@ -88,8 +88,9 @@ export async function ensureBaseProfileRecord(user: User): Promise<void> {
   if (!isSupabaseConfigured || !supabase) return;
 
   const meta = user.user_metadata ?? {};
-  const fallbackName =
-    String(meta.full_name || meta.recruiter_name || meta.company_name || '').trim();
+  const fallbackName = String(
+    meta.full_name || meta.name || meta.recruiter_name || meta.company_name || ''
+  ).trim();
 
   await supabase
     .from('profiles')
@@ -324,6 +325,88 @@ export async function signInWithPassword(
       ok: false,
       code: 'network_error',
       message: 'Network error while signing in. Please try again.',
+    };
+  }
+}
+
+export async function signInWithGoogle(
+  rememberMe = true
+): Promise<AuthServiceResponse<{ url: string }>> {
+  if (
+    !isSupabaseConfigured ||
+    !supabase ||
+    typeof supabase.auth.signInWithOAuth !== 'function'
+  ) {
+    return {
+      ok: false,
+      code: 'supabase_unconfigured',
+      message:
+        'Google Sign-In requires Cloud Supabase authentication to be configured.',
+    };
+  }
+
+  try {
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()?.replace(/\/+$/, '');
+    const supabaseKey =
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+      import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ||
+      '';
+
+    if (supabaseUrl && supabaseKey) {
+      const settingsResp = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+        headers: { apikey: supabaseKey },
+      });
+      if (settingsResp.ok) {
+        const settingsJson = (await settingsResp.json()) as {
+          external?: Record<string, boolean>;
+        };
+        if (settingsJson.external && settingsJson.external.google === false) {
+          return {
+            ok: false,
+            code: 'auth_error',
+            message:
+              'Google OAuth is disabled in your Supabase project. Enable it in Supabase Dashboard -> Authentication -> Providers -> Google (with your Google Client ID & Secret).',
+          };
+        }
+      }
+    }
+
+    setRememberMePreference(rememberMe);
+    const redirectUrl = getAuthCallbackUrl();
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectUrl,
+        queryParams: {
+          prompt: 'select_account',
+        },
+      },
+    });
+
+    if (error) {
+      const lower = error.message.toLowerCase();
+      const message =
+        lower.includes('not enabled') || lower.includes('unsupported provider')
+          ? 'Google sign-in is not enabled yet in Supabase (Authentication -> Providers -> Google).'
+          : mapAuthError(error.message);
+      return {
+        ok: false,
+        code: 'auth_error',
+        message,
+      };
+    }
+
+    return {
+      ok: true,
+      data: { url: data.url },
+      message: 'Redirecting to Google Sign-In...',
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: 'Network error while starting Google Sign-In. Please try again.',
     };
   }
 }

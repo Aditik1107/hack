@@ -67,6 +67,7 @@ export async function syncRegistrationDraftToDatabase(user: User): Promise<Draft
         current_location: dp.current_location ?? bundleRes.data.profile.current_location,
         date_of_birth: dp.date_of_birth ?? bundleRes.data.profile.date_of_birth,
         bio: dp.bio ?? bundleRes.data.profile.bio,
+        avatar_url: dp.avatar_url ?? bundleRes.data.profile.avatar_url,
         preferred_job_roles:
           dp.preferred_job_roles && dp.preferred_job_roles.length > 0
             ? dp.preferred_job_roles

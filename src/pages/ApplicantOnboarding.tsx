@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { AuthLoading } from '@/components/auth/AuthLoading';
+import { BitmojiCreator } from '@/components/applicant/BitmojiCreator';
 import { ProjectManager } from '@/components/applicant/ProjectManager';
 import { ResumeUploader } from '@/components/applicant/ResumeUploader';
 import { SkillManager } from '@/components/applicant/SkillManager';
@@ -64,6 +65,7 @@ export const ApplicantOnboarding: React.FC = () => {
       bio: '',
       preferred_job_role: '',
       custom_job_role: '',
+      avatar_url: '',
     },
   });
 
@@ -105,6 +107,7 @@ export const ApplicantOnboarding: React.FC = () => {
       bio: (dp.bio as string) || p.bio || '',
       preferred_job_role: savedRole ? (isStandardRole ? savedRole : OTHER_ROLE) : '',
       custom_job_role: savedRole && !isStandardRole ? savedRole : '',
+      avatar_url: (dp.avatar_url as string) || p.avatar_url || '',
     });
 
     eduForm.reset({
@@ -198,6 +201,7 @@ export const ApplicantOnboarding: React.FC = () => {
       date_of_birth: vals.date_of_birth?.trim() ? vals.date_of_birth : null,
       bio: vals.bio,
       preferred_job_roles: [roleValue],
+      avatar_url: vals.avatar_url ?? '',
     });
 
     if (!res.ok) {
@@ -274,6 +278,16 @@ export const ApplicantOnboarding: React.FC = () => {
 
       {step === 0 && (
         <form onSubmit={handleSavePersonal} className="space-y-5">
+          <BitmojiCreator
+            value={personalForm.watch('avatar_url')}
+            onChange={(nextUrl) =>
+              personalForm.setValue('avatar_url', nextUrl, {
+                shouldValidate: true,
+                shouldDirty: true,
+              })
+            }
+          />
+
           <div className="grid gap-4 sm:grid-cols-2">
             <FormInput
               label="Full Name"
