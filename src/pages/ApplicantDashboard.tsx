@@ -248,7 +248,6 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
         {/* Main Workspace */}
         <div className="space-y-6">
           <DashboardHeader
-              badge="Applicant Dashboard"
               title={`Welcome back, ${displayName}`}
               subtitle="Manage your skills, projects, resume, and blind applications."
               rightSlot={

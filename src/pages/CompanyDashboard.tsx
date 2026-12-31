@@ -239,7 +239,6 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
         {/* Main Workspace */}
         <div className="space-y-6">
           <DashboardHeader
-              badge={`Verification: ${verificationLabel}`}
               title={`Welcome, ${displayCompany}`}
               subtitle="Publish campaigns, review anonymous submissions, and shortlist talent."
               rightSlot={
