@@ -239,5 +239,5 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.set_initial_oauth_role(TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.set_initial_oauth_role(TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_initial_oauth_role(TEXT) TO authenticated;
