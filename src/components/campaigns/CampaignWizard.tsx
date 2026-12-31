@@ -80,6 +80,15 @@ import {
 } from '@/utils/meritAssessmentGenerator';
 import { AIJobAssistant } from './AIJobAssistant';
 import { CampaignOAConfigStep } from './CampaignOAConfigStep';
+import { SocialDispatchModal } from './SocialDispatchModal';
+import { SocialSyndicationPanel } from './SocialSyndicationPanel';
+import {
+  autoSyndicateCampaignToSocials,
+  buildDefaultCompanySocialSettings,
+  fetchCompanySocialSettings,
+  saveCompanySocialSettings,
+} from '@/services/socialSyndicationService';
+import type { CampaignSocialPost, CompanySocialSettings } from '@/types/social';
 
 const WIZARD_STEPS = [
   { id: 1, title: 'Job Info', icon: Briefcase },
@@ -228,6 +237,13 @@ export function CampaignWizard({
   const [savingMode, setSavingMode] = useState<'draft' | 'publish' | 'close' | null>(null);
   const [uploadingRef, setUploadingRef] = useState(false);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [socialSettings, setSocialSettings] = useState<CompanySocialSettings>(() =>
+    buildDefaultCompanySocialSettings(companyId)
+  );
+  const [socialDispatchOpen, setSocialDispatchOpen] = useState(false);
+  const [dispatchedPosts, setDispatchedPosts] = useState<CampaignSocialPost[]>([]);
+  const [pendingPublishedBundle, setPendingPublishedBundle] =
+    useState<CompanyCampaignBundle | null>(null);
 
   // Skill draft inputs
   const [reqSkillInput, setReqSkillInput] = useState('');
@@ -241,6 +257,18 @@ export function CampaignWizard({
       ? { ...buildDefaultOAConfig(existingBundle.campaign.id), ...existingBundle.oaConfig }
       : buildDefaultOAConfig(existingBundle?.campaign.id ?? '')
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchCompanySocialSettings(companyId).then((loaded) => {
+      if (!cancelled) {
+        setSocialSettings(loaded);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId]);
 
   useEffect(() => {
     const campaignId = existingBundle?.campaign.id;
@@ -532,12 +560,41 @@ export function CampaignWizard({
     }
     await saveCampaignOAConfig(finalOaToSave);
 
+    const savedBundle: CompanyCampaignBundle = {
+      ...res.data,
+      oaConfig: finalOaToSave,
+    };
+
+    await saveCompanySocialSettings(socialSettings);
+
+    if (
+      socialSettings.auto_post_on_publish &&
+      socialSettings.enabled_platforms.length > 0
+    ) {
+      const socialRes = await autoSyndicateCampaignToSocials({
+        bundle: savedBundle,
+        companyName,
+        settings: socialSettings,
+      });
+
+      setDispatchedPosts(socialRes.posts);
+      setPendingPublishedBundle(savedBundle);
+      setSocialDispatchOpen(true);
+
+      pushToast({
+        title: 'Campaign published & auto-posted to socials',
+        description: socialRes.summary,
+        variant: 'success',
+      });
+      return;
+    }
+
     pushToast({
       title: 'Campaign published',
       description: 'Applicants can now apply and progress through Assignment, Quizzes & Secure OA.',
       variant: 'success',
     });
-    onSaved({ ...res.data, oaConfig: finalOaToSave });
+    onSaved(savedBundle);
   };
 
   const handleCloseCampaign = async () => {
@@ -1812,6 +1869,21 @@ export function CampaignWizard({
                 </div>
               </div>
 
+              <SocialSyndicationPanel
+                settings={socialSettings}
+                onChange={setSocialSettings}
+                companyName={companyName}
+                campaignId={values.id}
+                jobTitle={values.job_title}
+                department={values.department}
+                jobType={values.job_type}
+                workMode={values.work_mode}
+                jobLocation={values.job_location}
+                vacancies={Number(values.vacancies || 1)}
+                applicationDeadline={values.application_deadline || null}
+                requiredSkills={values.required_technical_skills}
+              />
+
               <div className="flex flex-wrap items-center justify-end gap-3">
                 <button
                   type="button"
@@ -1882,6 +1954,15 @@ export function CampaignWizard({
                   Publishing <strong>{values.job_title}</strong> makes the role, skills, and task
                   visible to applicants. Internal criteria and notes stay private.
                 </p>
+                {socialSettings.auto_post_on_publish &&
+                  socialSettings.enabled_platforms.length > 0 && (
+                    <p className="mt-2 rounded-xl border border-lime-500/30 bg-lime-500/10 px-3 py-2 text-[11px] font-medium text-lime-700 dark:text-[#C8FF2E]">
+                      Auto-Post enabled: this job will also be syndicated automatically across{' '}
+                      {socialSettings.enabled_platforms.length} social channel
+                      {socialSettings.enabled_platforms.length === 1 ? '' : 's'} with a live public
+                      apply link.
+                    </p>
+                  )}
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-2.5">
@@ -1904,6 +1985,24 @@ export function CampaignWizard({
           </div>
         </div>
       )}
+
+      {/* Post-Publish Social Distribution Hub */}
+      <SocialDispatchModal
+        open={socialDispatchOpen}
+        onClose={() => {
+          setSocialDispatchOpen(false);
+          if (pendingPublishedBundle) {
+            const toFinish = pendingPublishedBundle;
+            setPendingPublishedBundle(null);
+            onSaved(toFinish);
+          }
+        }}
+        bundle={pendingPublishedBundle}
+        companyName={companyName}
+        initialPosts={dispatchedPosts}
+        justPublished
+        onPostsUpdated={setDispatchedPosts}
+      />
     </div>
   );
 }

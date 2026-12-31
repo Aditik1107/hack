@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -11,6 +11,7 @@ import {
   MapPin,
   Megaphone,
   Plus,
+  Radio,
   Rocket,
   Trash2,
   Users,
@@ -19,8 +20,15 @@ import { MagneticButton } from '@/components/buttons/MagneticButton';
 import { EmptyState } from '@/components/dashboard/EmptyState';
 import { useToast } from '@/components/ui/ToastProvider';
 import { deleteCampaignDraft, updateCampaignStatus } from '@/services/campaignService';
+import {
+  autoSyndicateCampaignToSocials,
+  fetchCompanySocialPostsMap,
+  fetchCompanySocialSettings,
+} from '@/services/socialSyndicationService';
 import type { CampaignStats, CampaignStatus, CompanyCampaignBundle } from '@/types/campaign';
+import type { CampaignSocialPost } from '@/types/social';
 import { isDeadlineElapsed } from '@/utils/campaignDeadline';
+import { SocialDispatchModal } from './SocialDispatchModal';
 
 interface CompanyCampaignListProps {
   campaigns: CompanyCampaignBundle[];
@@ -43,6 +51,25 @@ export function CompanyCampaignList({
   const { pushToast } = useToast();
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [socialPostsByCampaign, setSocialPostsByCampaign] = useState<
+    Record<string, CampaignSocialPost[]>
+  >({});
+  const [activeSocialBundle, setActiveSocialBundle] = useState<CompanyCampaignBundle | null>(null);
+
+  const companyId = campaigns[0]?.campaign.company_id ?? '';
+
+  useEffect(() => {
+    if (!companyId) return;
+    let cancelled = false;
+    void fetchCompanySocialPostsMap(companyId).then((map) => {
+      if (!cancelled) {
+        setSocialPostsByCampaign(map);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [companyId, campaigns.length]);
 
   const filtered =
     filter === 'all'
@@ -52,14 +79,40 @@ export function CompanyCampaignList({
   const handleStatusChange = async (campaignId: string, nextStatus: CampaignStatus) => {
     setBusyId(campaignId);
     const res = await updateCampaignStatus(campaignId, nextStatus);
-    setBusyId(null);
     if (!res.ok) {
+      setBusyId(null);
       pushToast({ title: 'Update failed', description: res.message, variant: 'warning' });
       return;
     }
+
+    if (nextStatus === 'published') {
+      const targetBundle = campaigns.find((c) => c.campaign.id === campaignId);
+      if (targetBundle && (socialPostsByCampaign[campaignId]?.length ?? 0) === 0) {
+        const settings = await fetchCompanySocialSettings(targetBundle.campaign.company_id);
+        if (settings.auto_post_on_publish && settings.enabled_platforms.length > 0) {
+          const synced = await autoSyndicateCampaignToSocials({
+            bundle: {
+              ...targetBundle,
+              campaign: { ...targetBundle.campaign, status: 'published' },
+            },
+            companyName: targetBundle.campaign.company_name_snapshot,
+            settings,
+          });
+          setSocialPostsByCampaign((prev) => ({
+            ...prev,
+            [campaignId]: synced.posts,
+          }));
+        }
+      }
+    }
+
+    setBusyId(null);
     pushToast({
       title: `Campaign ${nextStatus}`,
-      description: `Status updated to ${nextStatus}.`,
+      description:
+        nextStatus === 'published'
+          ? 'Campaign is live and synced with your Social Distribution Hub.'
+          : `Status updated to ${nextStatus}.`,
       variant: 'success',
     });
     await onRefresh();
@@ -192,11 +245,13 @@ export function CompanyCampaignList({
         />
       ) : (
         <div className="space-y-4">
-          {filtered.map(({ campaign, skills, assignment, oaConfig }) => {
+          {filtered.map((bundle) => {
+            const { campaign, skills, assignment, oaConfig } = bundle;
             const reqSkills = skills.filter((s) => s.skill_category === 'required_technical');
             const isBusy = busyId === campaign.id;
             const deadlineExpired =
               campaign.status === 'published' && isDeadlineElapsed(campaign.application_deadline);
+            const socialCount = socialPostsByCampaign[campaign.id]?.length ?? 0;
 
             return (
               <div
@@ -258,6 +313,18 @@ export function CompanyCampaignList({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {campaign.status === 'published' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setActiveSocialBundle(bundle)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-lime-500/40 bg-lime-500/12 px-3.5 py-2 text-xs font-semibold text-lime-700 transition hover:bg-lime-500/20 dark:text-[#C8FF2E]"
+                      >
+                        <Radio className="h-3.5 w-3.5" />
+                        {socialCount > 0 ? `Socials (${socialCount})` : 'Auto-Post Socials'}
+                      </button>
+                    )}
+
                     {campaign.status !== 'draft' && (
                       <button
                         type="button"
@@ -357,6 +424,25 @@ export function CompanyCampaignList({
           })}
         </div>
       )}
+
+      <SocialDispatchModal
+        open={Boolean(activeSocialBundle)}
+        onClose={() => setActiveSocialBundle(null)}
+        bundle={activeSocialBundle}
+        companyName={activeSocialBundle?.campaign.company_name_snapshot ?? ''}
+        initialPosts={
+          activeSocialBundle
+            ? (socialPostsByCampaign[activeSocialBundle.campaign.id] ?? [])
+            : []
+        }
+        onPostsUpdated={(updatedPosts) => {
+          if (!activeSocialBundle) return;
+          setSocialPostsByCampaign((prev) => ({
+            ...prev,
+            [activeSocialBundle.campaign.id]: updatedPosts,
+          }));
+        }}
+      />
     </div>
   );
 }

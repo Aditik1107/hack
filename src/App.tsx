@@ -43,6 +43,7 @@ const CompanyDecisionsPage = lazy(() => import('@/pages/CompanyDecisionsPage'));
 const CampaignEditorPage = lazy(() => import('@/pages/CampaignEditorPage'));
 const JudgeDemoPage = lazy(() => import('@/pages/JudgeDemoPage'));
 const HumanReviewQueuePage = lazy(() => import('@/pages/HumanReviewQueuePage'));
+const PublicJobSharePage = lazy(() => import('@/pages/PublicJobSharePage'));
 
 const ScrollToTopOnRoute: React.FC = () => {
   const { pathname, hash } = useLocation();
@@ -138,6 +139,9 @@ const AppRoutes: React.FC = () => {
           {/* FH-4 Zero-Login Judge Demo & Human Review Queue (Additive) */}
           <Route path="/demo" element={<JudgeDemoPage />} />
           <Route path="/reviewer" element={<HumanReviewQueuePage />} />
+
+          {/* Public Shareable Job Posting Route (for Social Auto-Posting) */}
+          <Route path="/jobs/:campaignId" element={<PublicJobSharePage />} />
 
           {/* Week 2 Auth & Registration Routes */}
           <Route path="/register/applicant" element={<ApplicantRegister />} />

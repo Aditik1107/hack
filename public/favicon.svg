@@ -1,18 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="meritGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7C5CFF" />
-      <stop offset="55%" stop-color="#3B82F6" />
-      <stop offset="100%" stop-color="#00D4FF" />
+    <linearGradient id="miq-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B1E24" />
+      <stop offset="55%" stop-color="#0C0E12" />
+      <stop offset="100%" stop-color="#050608" />
     </linearGradient>
-    <linearGradient id="meritHighlight" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F4F7FF" />
-      <stop offset="100%" stop-color="#A8FFCB" />
+    <linearGradient id="miq-rim" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88" />
+      <stop offset="45%" stop-color="#9CA3AF" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#C8FF2E" stop-opacity="0.72" />
+    </linearGradient>
+    <linearGradient id="miq-pillar" x1="14" y1="16" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#D4D8E0" />
+      <stop offset="100%" stop-color="#8E96A4" />
+    </linearGradient>
+    <linearGradient id="miq-lime" x1="24" y1="14" x2="40" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4FF7A" />
+      <stop offset="55%" stop-color="#C8FF2E" />
+      <stop offset="100%" stop-color="#84CC16" />
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="#0E1422" stroke="url(#meritGrad)" stroke-width="2.5" />
-  <path d="M16 44V21L32 34L48 21V44" stroke="url(#meritGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="32" cy="19" r="3.5" fill="url(#meritHighlight)" />
-  <circle cx="16" cy="44" r="2.5" fill="#7C5CFF" />
-  <circle cx="48" cy="44" r="2.5" fill="#00D4FF" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="16.5" fill="url(#miq-bg)" stroke="url(#miq-rim)" stroke-width="2" />
+  <path d="M17 6.5H47" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M15 47V20.5C15 18.8 17.05 17.95 18.25 19.15L32 32.9V42.4L22.2 32.6V47H15Z" fill="url(#miq-pillar)" />
+  <path d="M49 47V20.5C49 18.8 46.95 17.95 45.75 19.15L32 32.9V42.4L41.8 32.6V47H49Z" fill="url(#miq-pillar)" fill-opacity="0.88" />
+  <path d="M32 13L38.2 21.8L32 28.4L25.8 21.8L32 13Z" fill="url(#miq-lime)" />
+  <rect x="29.6" y="43.5" width="4.8" height="4.8" rx="1.5" fill="#C8FF2E" />
 </svg>
