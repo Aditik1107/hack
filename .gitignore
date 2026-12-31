@@ -8,25 +8,22 @@ node_modules
 .pnp
 .pnp.js
 
-# Build
+# Build & Deploy
 dist
 dist-ssr
 *.local
 .vercel
 
-# Environment files
+# Environment files (keep .env.example tracked)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Local SQLite database & private storage
 /data/
 
-# Editor
+# Editor & OS
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
-
-.vercel
-.env*
