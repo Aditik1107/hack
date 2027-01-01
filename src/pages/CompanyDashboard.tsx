@@ -242,7 +242,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
               title={`Welcome, ${displayCompany}`}
               subtitle="Publish campaigns, review anonymous submissions, and shortlist talent."
               rightSlot={
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                   <NotificationBell
                     notifications={notifications}
                     onMarkRead={(id) => {
@@ -344,7 +344,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelectTab('verification')}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-[#00D4FF]/45"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-lime-600/45 dark:hover:border-[#C8FF2E]/45"
                         >
                           <ShieldCheck className="h-3.5 w-3.5 text-amber-500 dark:text-amber-300" />
                           <span>Upload Documents</span>
@@ -352,7 +352,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelectTab('profile')}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3.5 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           <span>Manage Company Profile</span>
@@ -374,7 +374,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                             href={company.company_website}
                             target="_blank"
                             rel="noreferrer"
-                            className="mt-1 inline-flex items-center gap-1 font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                            className="mt-1 inline-flex items-center gap-1 font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
                           >
                             <Globe className="h-3.5 w-3.5" />
                             <span className="truncate">{company.company_website}</span>
@@ -401,7 +401,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
 
                   <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6 shadow-glass">
                     <div>
-                      <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                      <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                         Hiring Campaigns ({campaignStats.published} Active • {campaignStats.draft} Drafts)
                       </p>
                       <h3 className="mt-1 font-display text-lg font-bold text-text-main">
@@ -641,7 +641,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                     </div>
                     <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
                       <p className="text-xs text-text-muted">Assigned Account Role (Locked)</p>
-                      <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-[#7C5CFF]">
+                      <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-lime-700 dark:text-[#C8FF2E]">
                         <CheckCircle2 className="h-4 w-4" />
                         company
                       </p>
@@ -670,7 +670,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                           variant: 'info',
                         });
                       }}
-                      className="h-5 w-5 accent-[#7C5CFF]"
+                      className="h-5 w-5 accent-lime-600 dark:accent-[#C8FF2E]"
                     />
                   </label>
 
@@ -679,7 +679,7 @@ export const CompanyDashboard: React.FC<CompanyDashboardProps> = ({
                       type="button"
                       disabled={resetSending}
                       onClick={() => void handlePasswordReset()}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2.5 text-xs font-semibold text-sky-700 transition hover:bg-[#00D4FF]/20 dark:text-[#00D4FF]"
+                      className="inline-flex items-center gap-2 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-4 py-2.5 text-xs font-semibold text-lime-800 transition hover:bg-lime-500/20 dark:hover:bg-[#C8FF2E]/20 dark:text-[#C8FF2E]"
                     >
                       <KeyRound className="h-4 w-4" />
                       <span>

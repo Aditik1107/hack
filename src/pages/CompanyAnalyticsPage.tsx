@@ -153,7 +153,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
               <button
                 type="button"
                 onClick={() => void loadAnalytics()}
-                className="rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2.5 text-xs font-semibold text-white"
+                className="rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
               >
                 Retry
               </button>
@@ -175,7 +175,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
         <div className="glass-panel rounded-3xl p-5 shadow-glass sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00D4FF]/30 bg-[#00D4FF]/10 px-3 py-1 font-mono text-[11px] font-semibold text-sky-700 dark:text-[#00D4FF]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3 py-1 font-mono text-[11px] font-semibold text-lime-800 dark:text-[#C8FF2E]">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Blind Analytics • No PII
               </span>
@@ -199,7 +199,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
                 type="button"
                 onClick={() => void loadAnalytics()}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-[#00D4FF]/40"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-lime-600/40 dark:hover:border-[#C8FF2E]/40"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -207,7 +207,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3.5 py-2 text-xs font-semibold text-[#7C5CFF] dark:text-[#B9A7FF]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3.5 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
                 <span>Export CSV</span>
@@ -215,7 +215,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
               <button
                 type="button"
                 onClick={handleDownloadSummary}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white shadow-glow-purple"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Download Summary</span>
@@ -336,8 +336,8 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
           )}
 
           {ci.mock_evaluated_count > 0 && (
-            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/10 p-3 text-xs text-text-main">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#7C5CFF]" />
+            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 p-3 text-xs text-text-main">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-lime-700 dark:text-[#C8FF2E]" />
               <span>
                 {ci.mock_evaluated_count} of {ci.evaluated_count} evaluated submissions were scored in{' '}
                 <strong>Mock/Demo AI mode</strong> without a live LLM provider.
@@ -357,7 +357,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
           <div className="glass-panel rounded-2xl p-4 shadow-glass">
             <div className="flex items-center justify-between">
               <span className={STAT_LABEL_BASE}>Total Hiring Campaigns</span>
-              <Megaphone className="h-4 w-4 text-[#7C5CFF]" />
+              <Megaphone className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
             </div>
             <p className={STAT_VALUE_BASE}>{kpis.total_campaigns}</p>
             <p className="mt-1 text-[11px] text-text-muted">Drafts: {kpis.draft_campaigns}</p>
@@ -366,7 +366,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
           <div className="glass-panel rounded-2xl p-4 shadow-glass">
             <div className="flex items-center justify-between">
               <span className={STAT_LABEL_BASE}>Active / Closed Campaigns</span>
-              <Briefcase className="h-4 w-4 text-[#00D4FF]" />
+              <Briefcase className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
             </div>
             <p className={STAT_VALUE_BASE}>
               {kpis.active_campaigns} <span className="text-sm font-normal text-text-muted">/ {kpis.closed_campaigns}</span>
@@ -377,7 +377,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
           <div className="glass-panel rounded-2xl p-4 shadow-glass">
             <div className="flex items-center justify-between">
               <span className={STAT_LABEL_BASE}>Applications Received</span>
-              <Users className="h-4 w-4 text-[#00D4FF]" />
+              <Users className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
             </div>
             <p className={STAT_VALUE_BASE}>{kpis.applications_received}</p>
             <p className="mt-1 text-[11px] text-text-muted">Unique anonymous applicants</p>
@@ -386,7 +386,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
           <div className="glass-panel rounded-2xl p-4 shadow-glass">
             <div className="flex items-center justify-between">
               <span className={STAT_LABEL_BASE}>Assignments Submitted</span>
-              <ClipboardCheck className="h-4 w-4 text-[#7C5CFF]" />
+              <ClipboardCheck className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
             </div>
             <p className={STAT_VALUE_BASE}>{kpis.assignments_submitted}</p>
             <p className="mt-1 text-[11px] text-text-muted">Under eval: {kpis.under_evaluation}</p>
@@ -395,7 +395,7 @@ export const CompanyAnalyticsPage: React.FC<CompanyAnalyticsPageProps> = ({ embe
           <div className="glass-panel rounded-2xl p-4 shadow-glass">
             <div className="flex items-center justify-between">
               <span className={STAT_LABEL_BASE}>Candidates Shortlisted</span>
-              <CheckCircle2 className="h-4 w-4 text-[#00D4FF]" />
+              <CheckCircle2 className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
             </div>
             <p className={STAT_VALUE_BASE}>{kpis.candidates_shortlisted}</p>
             <p className="mt-1 text-[11px] text-text-muted">Blind shortlist stage</p>

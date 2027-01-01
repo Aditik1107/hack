@@ -46,7 +46,7 @@ export function evaluatePasswordStrength(password: string): PasswordStrengthInfo
 
   if (points <= 1) return { score: 1, label: 'Weak', colorClass: 'bg-rose-500' };
   if (points === 2) return { score: 2, label: 'Fair', colorClass: 'bg-amber-400' };
-  if (points === 3) return { score: 3, label: 'Strong', colorClass: 'bg-[#00D4FF]' };
+  if (points === 3) return { score: 3, label: 'Strong', colorClass: 'bg-lime-600 dark:bg-[#C8FF2E]' };
   return { score: 4, label: 'Very Strong', colorClass: 'bg-emerald-500 dark:bg-[#A8FFCB]' };
 }
 

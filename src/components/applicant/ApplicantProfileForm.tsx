@@ -160,7 +160,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-[#00D4FF]/20 dark:text-[#00D4FF]"
+            className="inline-flex items-center gap-2 rounded-xl border border-lime-600/40 bg-lime-500/10 px-4 py-2 text-xs font-semibold text-lime-800 transition hover:bg-lime-500/20 dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E] dark:hover:bg-[#C8FF2E]/20"
           >
             <Edit3 className="h-3.5 w-3.5" />
             <span>Edit Profile &amp; Bitmoji</span>
@@ -232,7 +232,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
               profile.preferred_job_roles.map((r) => (
                 <span
                   key={r}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-3 py-1 text-xs font-medium text-text-main"
+                  className="inline-flex items-center gap-1 rounded-xl border border-lime-600/35 bg-lime-500/10 px-3 py-1 text-xs font-medium text-text-main dark:border-[#C8FF2E]/35 dark:bg-[#C8FF2E]/10"
                 >
                   <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-[#A8FFCB]" />
                   {r}
@@ -386,7 +386,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
           <select
             value={roleSelect}
             onChange={(e) => addPreferredRole(e.target.value)}
-            className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-sm text-text-main focus:border-[#00D4FF] focus:outline-none"
+            className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-sm text-text-main focus:border-lime-600 focus:outline-none dark:focus:border-[#C8FF2E]"
           >
             <option value="">Add a preferred job role...</option>
             {JOB_ROLE_OPTIONS.filter((r) => r !== 'Other (Specify Role)').map((r) => (
@@ -398,7 +398,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
           <button
             type="button"
             onClick={() => addPreferredRole(roleSelect)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/15 px-3 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-lime-600/40 bg-lime-500/15 px-3 py-2 text-xs font-semibold text-lime-800 dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]"
           >
             <Plus className="h-4 w-4" />
             <span>Add</span>
@@ -409,7 +409,7 @@ export const ApplicantProfileForm: React.FC<ApplicantProfileFormProps> = ({
           {preferredRoles.map((r) => (
             <span
               key={r}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1 text-xs font-medium text-text-main"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 bg-lime-500/12 px-3 py-1 text-xs font-medium text-text-main dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/12"
             >
               {r}
               <button

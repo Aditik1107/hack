@@ -365,15 +365,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
           </div>
         </nav>
 
-        {/* Mobile Drawer */}
+        {/* Mobile Drawer (drag up to close) */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
               id="mobile-navigation-drawer"
-              initial={reducedMotion ? undefined : { opacity: 0, y: -10, scale: 0.98 }}
+              initial={reducedMotion ? undefined : { opacity: 0, y: -12, scale: 0.98 }}
               animate={reducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-              exit={reducedMotion ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.2 }}
+              drag="y"
+              dragDirectionLock
+              dragConstraints={{ top: -240, bottom: 0 }}
+              dragElastic={{ top: 0.16, bottom: 0.04 }}
+              onDragEnd={(_, info) => {
+                if (info.offset.y < -55 || info.velocity.y < -260) {
+                  setMobileOpen(false);
+                }
+              }}
               className="glass-nav-bar mt-2 w-full overflow-hidden rounded-3xl p-4 lg:hidden"
             >
               <div className="flex flex-col gap-1">
@@ -392,7 +401,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
                       )}
                     >
                       <span>{item.label}</span>
-                      {isActive && <span className="h-2 w-2 rounded-full bg-[#C8FF2E]" />}
+                      {isActive && (
+                        <span className="h-2 w-2 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
+                      )}
                     </button>
                   );
                 })}
@@ -418,7 +429,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
                         setMobileOpen(false);
                         void signOut().then(() => navigate('/login'));
                       }}
-                      className="flex items-center justify-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-400"
+                      className="flex items-center justify-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-500 dark:text-rose-400"
                     >
                       <LogOut className="h-4 w-4" />
                       <span>Logout</span>
@@ -445,6 +456,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenRoleModal }) => {
                     </button>
                   </>
                 )}
+              </div>
+
+              {/* Subtle bottom drag handle */}
+              <div className="mt-3 flex justify-center">
+                <span className="h-1 w-10 rounded-full bg-zinc-400/45 dark:bg-zinc-500/55" />
               </div>
             </motion.div>
           )}

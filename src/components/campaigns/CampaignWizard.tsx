@@ -761,12 +761,12 @@ export function CampaignWizard({
             type="button"
             onClick={() => void handleSaveDraft()}
             disabled={savingMode !== null}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-4 py-2 text-xs font-semibold text-text-main transition hover:border-[#7C5CFF]/50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-4 py-2 text-xs font-semibold text-text-main transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50 disabled:opacity-50"
           >
             {savingMode === 'draft' ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Save className="h-3.5 w-3.5 text-[#7C5CFF]" />
+              <Save className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
             )}
             Save Draft
           </button>
@@ -792,7 +792,7 @@ export function CampaignWizard({
                 }}
                 className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
                   isActive
-                    ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 text-text-main shadow-sm'
+                    ? 'border-lime-600/55 dark:border-[#C8FF2E]/55 bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-text-main shadow-sm'
                     : isCompleted
                       ? 'border-emerald-500/30 bg-emerald-500/10 text-text-main'
                       : 'border-line-subtle/10 bg-bg-inset/50 text-text-muted hover:text-text-main'
@@ -801,7 +801,7 @@ export function CampaignWizard({
                 <span
                   className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                     isActive
-                      ? 'bg-[#7C5CFF] text-white'
+                      ? 'bg-zinc-950 text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]'
                       : isCompleted
                         ? 'bg-emerald-500/20 text-emerald-500 dark:text-[#A8FFCB]'
                         : 'bg-bg-inset text-text-muted'
@@ -1016,7 +1016,7 @@ export function CampaignWizard({
                       }
                     }}
                     placeholder="Type a required technical skill and press Enter"
-                    className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2 text-sm text-text-main placeholder:text-text-muted focus:border-[#7C5CFF] focus:outline-none"
+                    className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2 text-sm text-text-main placeholder:text-text-muted focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -1024,7 +1024,7 @@ export function CampaignWizard({
                       addSkillsToField('required_technical_skills', [reqSkillInput]);
                       setReqSkillInput('');
                     }}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#7C5CFF] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] hover:opacity-90"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add
@@ -1036,7 +1036,7 @@ export function CampaignWizard({
                       key={`quick-req-${s}`}
                       type="button"
                       onClick={() => addSkillsToField('required_technical_skills', [s])}
-                      className="rounded-lg border border-line-subtle/15 px-2 py-0.5 text-[11px] text-text-muted hover:border-[#7C5CFF]/50 hover:text-text-main"
+                      className="rounded-lg border border-line-subtle/15 px-2 py-0.5 text-[11px] text-text-muted hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50 hover:text-text-main"
                     >
                       + {s}
                     </button>
@@ -1049,7 +1049,7 @@ export function CampaignWizard({
                   {values.required_technical_skills.map((skill) => (
                     <span
                       key={`req-${skill}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1 text-xs font-medium text-text-main"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1 text-xs font-medium text-text-main"
                     >
                       {skill}
                       <button
@@ -1084,7 +1084,7 @@ export function CampaignWizard({
                         }
                       }}
                       placeholder="e.g., Docker, GraphQL"
-                      className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2 text-sm text-text-main placeholder:text-text-muted focus:border-[#00D4FF] focus:outline-none"
+                      className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2 text-sm text-text-main placeholder:text-text-muted focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -1092,7 +1092,7 @@ export function CampaignWizard({
                         addSkillsToField('preferred_technical_skills', [prefSkillInput]);
                         setPrefSkillInput('');
                       }}
-                      className="rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/15 px-3 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+                      className="rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/15 dark:bg-[#C8FF2E]/15 px-3 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
                     >
                       Add
                     </button>
@@ -1101,7 +1101,7 @@ export function CampaignWizard({
                     {values.preferred_technical_skills.map((skill) => (
                       <span
                         key={`pref-${skill}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-2.5 py-1 text-xs text-text-main"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-2.5 py-1 text-xs text-text-main"
                       >
                         {skill}
                         <button
@@ -1186,7 +1186,7 @@ export function CampaignWizard({
                     Internal only—never visible to applicants.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7C5CFF]/30 bg-[#7C5CFF]/10 px-3 py-1 text-[11px] font-semibold text-[#7C5CFF]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3 py-1 text-[11px] font-semibold text-lime-700 dark:text-[#C8FF2E]">
                   <Lock className="h-3 w-3" />
                   Confidential to Company
                 </span>
@@ -1265,7 +1265,7 @@ export function CampaignWizard({
                     <button
                       type="button"
                       onClick={addEvaluationParam}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-text-main"
+                      className="inline-flex items-center gap-1 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1.5 text-xs font-semibold text-text-main"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add Parameter
@@ -1498,7 +1498,7 @@ export function CampaignWizard({
                         onClick={() => toggleAcceptedFormat(fmt)}
                         className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                           selected
-                            ? 'border-[#00D4FF]/60 bg-[#00D4FF]/15 text-text-main'
+                            ? 'border-lime-600/60 dark:border-[#C8FF2E]/60 bg-lime-500/15 dark:bg-[#C8FF2E]/15 text-text-main'
                             : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                         }`}
                       >
@@ -1532,11 +1532,11 @@ export function CampaignWizard({
                       Starter dataset, API spec, or assignment brief (PDF, ZIP, DOCX, MD, CSV, PNG/JPG up to 10 MB).
                     </p>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3.5 py-2 text-xs font-semibold text-text-main hover:bg-[#7C5CFF]/25">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3.5 py-2 text-xs font-semibold text-text-main hover:bg-lime-500/20 dark:hover:bg-[#C8FF2E]/20">
                     {uploadingRef ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Upload className="h-3.5 w-3.5 text-[#00D4FF]" />
+                      <Upload className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                     )}
                     <span>{uploadingRef ? 'Uploading...' : 'Attach Reference File'}</span>
                     <input
@@ -1552,14 +1552,14 @@ export function CampaignWizard({
                 {values.reference_file_name && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-xs">
                     <span className="inline-flex items-center gap-2 font-medium text-text-main">
-                      <FileUp className="h-4 w-4 text-[#00D4FF]" />
+                      <FileUp className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                       {values.reference_file_name}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => void handlePreviewReferenceFile()}
-                        className="font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                        className="font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
                       >
                         Signed Preview
                       </button>
@@ -1637,7 +1637,7 @@ export function CampaignWizard({
               <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line-subtle/15 bg-bg-inset/60 p-4">
                 <input
                   type="checkbox"
-                  className="mt-1 h-4 w-4 accent-[#7C5CFF]"
+                  className="mt-1 h-4 w-4 accent-lime-600 dark:accent-[#C8FF2E]"
                   checked={values.require_technical_questions}
                   onChange={(e) =>
                     setValue('require_technical_questions', e.target.checked, {
@@ -1742,7 +1742,7 @@ export function CampaignWizard({
               <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/70 p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle/10 pb-4">
                   <div>
-                    <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                    <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                       {companyName} • {values.department || 'General'}
                     </p>
                     <h3 className="mt-1 font-display text-xl font-bold text-text-main">
@@ -1781,7 +1781,7 @@ export function CampaignWizard({
                         values.required_technical_skills.map((s) => (
                           <span
                             key={`prev-req-${s}`}
-                            className="rounded-lg border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-2.5 py-0.5 text-xs text-text-main"
+                            className="rounded-lg border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2.5 py-0.5 text-xs text-text-main"
                           >
                             {s}
                           </span>
@@ -1889,9 +1889,9 @@ export function CampaignWizard({
                   type="button"
                   onClick={() => void handleSaveDraft()}
                   disabled={savingMode !== null}
-                  className="inline-flex items-center gap-2 rounded-xl border border-line-subtle/20 bg-bg-inset px-5 py-2.5 text-xs font-semibold text-text-main hover:border-[#7C5CFF]/50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-line-subtle/20 bg-bg-inset px-5 py-2.5 text-xs font-semibold text-text-main hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
                 >
-                  <Save className="h-4 w-4 text-[#7C5CFF]" />
+                  <Save className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                   Save as Draft
                 </button>
                 <MagneticButton
@@ -1919,7 +1919,7 @@ export function CampaignWizard({
             type="button"
             onClick={handleBack}
             disabled={step === 1}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2 text-xs font-semibold text-text-main transition hover:border-[#7C5CFF]/40 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2 text-xs font-semibold text-text-main transition hover:border-lime-600/40 dark:hover:border-[#C8FF2E]/40 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Previous Step
@@ -1929,7 +1929,7 @@ export function CampaignWizard({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-5 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:opacity-90"
             >
               Next Step
               <ArrowRight className="h-3.5 w-3.5" />
@@ -1941,9 +1941,9 @@ export function CampaignWizard({
       {/* Publish Confirmation Modal */}
       {publishModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-w-md rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl">
+          <div className="glass-panel max-w-md rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl">
             <div className="flex items-start gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/20 text-[#7C5CFF]">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lime-500/15 dark:bg-[#C8FF2E]/15 text-lime-700 dark:text-[#C8FF2E]">
                 <AlertCircle className="h-5 w-5" />
               </span>
               <div>
@@ -1976,7 +1976,7 @@ export function CampaignWizard({
               <button
                 type="button"
                 onClick={() => void handleConfirmPublish()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
               >
                 <Rocket className="h-3.5 w-3.5" />
                 Confirm &amp; Publish

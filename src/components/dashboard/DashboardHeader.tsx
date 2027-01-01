@@ -17,7 +17,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     <div className="flex flex-col justify-between gap-4 border-b border-line-subtle/10 pb-6 sm:flex-row sm:items-center">
       <div>
         {badge && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#00D4FF]/35 bg-[#00D4FF]/10 px-3 py-1 text-xs font-medium text-sky-700 dark:text-[#00D4FF]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-lime-600/35 bg-lime-500/10 px-3 py-1 text-xs font-medium text-lime-800 dark:border-[#C8FF2E]/35 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]">
             {badge}
           </span>
         )}

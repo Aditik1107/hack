@@ -131,7 +131,7 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-sky-700 transition hover:bg-[#00D4FF]/20 dark:text-[#00D4FF]"
+            className="inline-flex items-center gap-2 rounded-xl border border-lime-600/40 bg-lime-500/10 px-4 py-2 text-xs font-semibold text-lime-800 transition hover:bg-lime-500/20 dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E] dark:hover:bg-[#C8FF2E]/20"
           >
             <Edit3 className="h-3.5 w-3.5" />
             <span>Edit Company Profile</span>
@@ -180,7 +180,7 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
                 href={company.company_website}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
               >
                 <Globe className="h-3.5 w-3.5" />
                 <span>{company.company_website}</span>
@@ -316,7 +316,7 @@ export const CompanyProfileForm: React.FC<CompanyProfileFormProps> = ({
               type="button"
               disabled={uploadingLogo}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-[#7C5CFF]/25 disabled:opacity-50 dark:text-[#C4B5FD]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 bg-lime-500/15 px-3 py-1.5 text-xs font-semibold text-lime-800 transition hover:bg-lime-500/25 disabled:opacity-50 dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E] dark:hover:bg-[#C8FF2E]/25"
             >
               {uploadingLogo ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -171,7 +171,7 @@ export const CompanyVerification: React.FC<CompanyVerificationProps> = ({
             id="company-doc-type"
             value={docType}
             onChange={(e) => setDocType(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-sm text-text-main focus:border-[#00D4FF] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-sm text-text-main focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
           >
             {COMPANY_DOCUMENT_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -202,12 +202,12 @@ export const CompanyVerification: React.FC<CompanyVerificationProps> = ({
               fileRef.current?.click();
             }
           }}
-          className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-line-subtle/25 bg-bg-inset px-4 py-7 text-center transition hover:border-[#00D4FF]/60"
+          className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-line-subtle/25 bg-bg-inset px-4 py-7 text-center transition hover:border-lime-600/60 dark:hover:border-[#C8FF2E]/60"
         >
           {busy ? (
-            <Loader2 className="h-7 w-7 animate-spin text-sky-600 dark:text-[#00D4FF]" />
+            <Loader2 className="h-7 w-7 animate-spin text-lime-700 dark:text-[#C8FF2E]" />
           ) : (
-            <UploadCloud className="h-7 w-7 text-sky-600 dark:text-[#00D4FF]" />
+            <UploadCloud className="h-7 w-7 text-lime-700 dark:text-[#C8FF2E]" />
           )}
           <p className="mt-2 text-sm font-medium text-text-main">
             {busy ? `Uploading (${progress}%)...` : 'Upload verification document (optional)'}
@@ -216,9 +216,9 @@ export const CompanyVerification: React.FC<CompanyVerificationProps> = ({
         </div>
 
         {mode === 'draft' && draftDoc && (
-          <div className="mt-4 flex items-center justify-between rounded-2xl border border-[#00D4FF]/35 bg-bg-inset p-3.5">
+          <div className="mt-4 flex items-center justify-between rounded-2xl border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-bg-inset p-3.5">
             <div className="flex items-center gap-3">
-              <FileText className="h-5 w-5 text-sky-600 dark:text-[#00D4FF]" />
+              <FileText className="h-5 w-5 text-lime-700 dark:text-[#C8FF2E]" />
               <div>
                 <p className="text-xs font-bold text-text-main">{draftDoc.file.name}</p>
                 <p className="text-[11px] text-text-muted">{draftDoc.documentType}</p>
@@ -242,7 +242,7 @@ export const CompanyVerification: React.FC<CompanyVerificationProps> = ({
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-subtle/15 bg-bg-inset p-4"
               >
                 <div className="flex items-center gap-3">
-                  <FileText className="h-5 w-5 text-sky-600 dark:text-[#00D4FF]" />
+                  <FileText className="h-5 w-5 text-lime-700 dark:text-[#C8FF2E]" />
                   <div>
                     <p className="text-xs font-bold text-text-main">
                       {doc.original_filename || doc.document_type}
@@ -256,7 +256,7 @@ export const CompanyVerification: React.FC<CompanyVerificationProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleView(doc)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+                    className="inline-flex items-center gap-1 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3 py-1.5 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>View</span>

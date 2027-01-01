@@ -53,8 +53,8 @@ interface CompanyEvaluationWorkspaceProps {
 
 const DIFFICULTY_BADGE: Record<string, string> = {
   foundational: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-[#A8FFCB]',
-  medium: 'border-[#00D4FF]/35 bg-[#00D4FF]/10 text-sky-700 dark:text-[#00D4FF]',
-  advanced: 'border-[#7C5CFF]/40 bg-[#7C5CFF]/15 text-[#7C5CFF]',
+  medium: 'border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/10 dark:bg-[#C8FF2E]/10 text-lime-800 dark:text-[#C8FF2E]',
+  advanced: 'border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-lime-700 dark:text-[#C8FF2E]',
 };
 
 const RESPONSE_STATUS_OPTIONS: { value: ResponseReviewStatus; label: string }[] = [
@@ -356,7 +356,7 @@ export function CompanyEvaluationWorkspace({
       <div className="glass-panel rounded-3xl p-5 shadow-glass">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+            <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
               AI Evaluation &amp; Verification
             </p>
             <h2 className="mt-1 font-display text-xl font-bold text-text-main">
@@ -375,7 +375,7 @@ export function CompanyEvaluationWorkspace({
                     ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-[#A8FFCB]'
                     : !health.reachable
                       ? 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300'
-                      : 'border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-[#00D4FF]'
+                      : 'border-lime-600/35 bg-lime-500/10 text-lime-800 dark:border-[#C8FF2E]/35 dark:bg-[#C8FF2E]/10 dark:text-[#C8FF2E]'
                 }`}
               >
                 <BrainCircuit className="h-3.5 w-3.5" />
@@ -402,7 +402,7 @@ export function CompanyEvaluationWorkspace({
 
       {loading ? (
         <div className="glass-panel flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-text-muted">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <Loader2 className="h-4 w-4 animate-spin text-lime-700 dark:text-[#C8FF2E]" />
           <span>Loading submissions and AI evaluations...</span>
         </div>
       ) : evaluableItems.length === 0 ? (
@@ -443,8 +443,8 @@ export function CompanyEvaluationWorkspace({
                       onClick={() => setSelectedSubmissionId(subId)}
                       className={`w-full rounded-2xl border p-3.5 text-left transition ${
                         active
-                          ? 'border-[#7C5CFF] bg-[#7C5CFF]/15'
-                          : 'border-line-subtle/10 bg-bg-inset/60 hover:border-[#7C5CFF]/40'
+                          ? 'border-lime-600 dark:border-[#C8FF2E] bg-lime-500/12 dark:bg-[#C8FF2E]/12'
+                          : 'border-line-subtle/10 bg-bg-inset/60 hover:border-lime-600/40 dark:hover:border-[#C8FF2E]/40'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -488,7 +488,7 @@ export function CompanyEvaluationWorkspace({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-2.5 py-0.5 font-mono text-xs font-bold text-text-main">
+                        <span className="rounded-lg border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2.5 py-0.5 font-mono text-xs font-bold text-text-main">
                           {selectedItem.anonymous_applicant_id}
                         </span>
                         <span className="text-xs text-text-muted">
@@ -506,7 +506,7 @@ export function CompanyEvaluationWorkspace({
                       type="button"
                       disabled={evaluating}
                       onClick={() => void handleRunEvaluation(Boolean(selectedBundle))}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:opacity-90 disabled:opacity-50"
                     >
                       {evaluating ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -550,9 +550,9 @@ export function CompanyEvaluationWorkspace({
                         <button
                           type="button"
                           onClick={() => void handleOpenSubmissionFile(selectedItem.file_path!)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 font-semibold text-text-main"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1.5 font-semibold text-text-main"
                         >
-                          <FileUp className="h-3.5 w-3.5 text-[#00D4FF]" />
+                          <FileUp className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                           {selectedItem.file_name ?? 'Submission File'}
                         </button>
                       )}
@@ -561,7 +561,7 @@ export function CompanyEvaluationWorkspace({
                           href={selectedItem.submission_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3 py-1.5 font-semibold text-sky-700 dark:text-[#00D4FF]"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3 py-1.5 font-semibold text-lime-800 dark:text-[#C8FF2E]"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           External Project Link
@@ -580,7 +580,7 @@ export function CompanyEvaluationWorkspace({
                           className={`rounded-2xl border px-4 py-3 text-xs ${
                             selectedBundle.evaluation.evaluation_status === 'completed'
                               ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-[#A8FFCB]'
-                              : 'border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-200'
+                              : 'border-line-subtle/25 bg-bg-inset text-text-soft'
                           }`}
                         >
                           <p className="font-semibold">
@@ -597,7 +597,7 @@ export function CompanyEvaluationWorkspace({
                       )}
 
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        <div className="rounded-2xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/10 p-3.5">
+                        <div className="rounded-2xl border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/10 dark:bg-[#C8FF2E]/10 p-3.5">
                           <p className="text-[11px] text-text-muted">Overall Score</p>
                           <p className="mt-1 font-display text-2xl font-bold text-text-main">
                             {selectedBundle.evaluation.overall_score}
@@ -605,7 +605,7 @@ export function CompanyEvaluationWorkspace({
                         </div>
                         <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-3.5">
                           <p className="text-[11px] text-text-muted">Technical Quality</p>
-                          <p className="mt-1 font-display text-2xl font-bold text-sky-600 dark:text-[#00D4FF]">
+                          <p className="mt-1 font-display text-2xl font-bold text-lime-700 dark:text-[#C8FF2E]">
                             {selectedBundle.evaluation.technical_score}
                           </p>
                         </div>
@@ -711,7 +711,7 @@ export function CompanyEvaluationWorkspace({
                     <div className="glass-panel rounded-3xl p-6 shadow-glass space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <HelpCircle className="h-4 w-4 text-[#00D4FF]" />
+                          <HelpCircle className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                           <h3 className="font-display text-lg font-bold text-text-main">
                             Personalized Technical Questions ({selectedBundle.questions.length})
                           </h3>
@@ -737,12 +737,12 @@ export function CompanyEvaluationWorkspace({
                                 onClick={() => setSelectedQuestionId(q.id)}
                                 className={`w-full rounded-xl border p-2.5 text-left text-xs transition ${
                                   active
-                                    ? 'border-[#00D4FF] bg-[#00D4FF]/15'
-                                    : 'border-line-subtle/10 bg-bg-inset/60 hover:border-[#7C5CFF]/40'
+                                    ? 'border-lime-600 dark:border-[#C8FF2E] bg-lime-500/15 dark:bg-[#C8FF2E]/15'
+                                    : 'border-line-subtle/10 bg-bg-inset/60 hover:border-lime-600/40 dark:hover:border-[#C8FF2E]/40'
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-1">
-                                  <span className="font-mono text-[10px] font-bold text-[#7C5CFF]">
+                                  <span className="font-mono text-[10px] font-bold text-lime-700 dark:text-[#C8FF2E]">
                                     Q{q.question_order} • {q.category}
                                   </span>
                                   {resp && resp.review_status !== 'pending' && (
@@ -780,7 +780,7 @@ export function CompanyEvaluationWorkspace({
                               </p>
 
                               <div className="rounded-xl border border-line-subtle/10 bg-bg-inset p-3 text-xs space-y-1">
-                                <p className="inline-flex items-center gap-1 font-semibold text-sky-600 dark:text-[#00D4FF]">
+                                <p className="inline-flex items-center gap-1 font-semibold text-lime-700 dark:text-[#C8FF2E]">
                                   <FileCode2 className="h-3.5 w-3.5" />
                                   Submission Reference:
                                 </p>
@@ -808,12 +808,12 @@ export function CompanyEvaluationWorkspace({
                                   type="button"
                                   disabled={summarizing || !responseText.trim()}
                                   onClick={() => void handleSummarizeResponse()}
-                                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-text-main disabled:opacity-40"
+                                  className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1.5 text-xs font-semibold text-text-main disabled:opacity-40"
                                 >
                                   {summarizing ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                   ) : (
-                                    <Cpu className="h-3.5 w-3.5 text-[#00D4FF]" />
+                                    <Cpu className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                                   )}
                                   <span>AI Technical Evidence Summary</span>
                                 </button>
@@ -823,7 +823,7 @@ export function CompanyEvaluationWorkspace({
                               </div>
 
                               {questionAiSummary && (
-                                <div className="rounded-xl border border-[#00D4FF]/30 bg-[#00D4FF]/10 p-3 text-xs text-text-main">
+                                <div className="rounded-xl border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 p-3 text-xs text-text-main">
                                   {questionAiSummary}
                                 </div>
                               )}
@@ -857,7 +857,7 @@ export function CompanyEvaluationWorkspace({
                                   type="button"
                                   disabled={savingQuestionResp}
                                   onClick={() => void handleSaveQuestionResponse()}
-                                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] disabled:opacity-50"
                                 >
                                   {savingQuestionResp ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -930,7 +930,7 @@ export function CompanyEvaluationWorkspace({
                           type="button"
                           disabled={savingReviewerEval}
                           onClick={() => void handleSaveReviewerEvaluation()}
-                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
+                          className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] disabled:opacity-50"
                         >
                           {savingReviewerEval ? (
                             <Loader2 className="h-4 w-4 animate-spin" />

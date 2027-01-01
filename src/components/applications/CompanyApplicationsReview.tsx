@@ -136,7 +136,7 @@ export function CompanyApplicationsReview({
       <div className="glass-panel rounded-3xl p-6 shadow-glass">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+            <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
               {focusAssignmentsOnly ? 'Anonymous Submissions' : 'Blind Applicant Review'}
             </p>
             <h2 className="mt-1 font-display text-xl font-bold text-text-main">
@@ -162,13 +162,13 @@ export function CompanyApplicationsReview({
           </div>
           <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset/70 p-3.5">
             <p className="text-xs text-text-muted">Assignments Submitted</p>
-            <p className="mt-1 font-display text-2xl font-bold text-sky-600 dark:text-[#00D4FF]">
+            <p className="mt-1 font-display text-2xl font-bold text-lime-700 dark:text-[#C8FF2E]">
               {stats.submitted}
             </p>
           </div>
           <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset/70 p-3.5">
             <p className="text-xs text-text-muted">Under Review</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#7C5CFF]">
+            <p className="mt-1 font-display text-2xl font-bold text-lime-700 dark:text-[#C8FF2E]">
               {stats.underReview}
             </p>
           </div>
@@ -221,7 +221,7 @@ export function CompanyApplicationsReview({
 
       {loading ? (
         <div className="glass-panel flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-text-muted">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <Loader2 className="h-4 w-4 animate-spin text-lime-700 dark:text-[#C8FF2E]" />
           <span>Loading anonymous candidate records...</span>
         </div>
       ) : filtered.length === 0 ? (
@@ -251,7 +251,7 @@ export function CompanyApplicationsReview({
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-2.5 py-0.5 font-mono text-xs font-bold text-text-main">
+                      <span className="rounded-lg border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2.5 py-0.5 font-mono text-xs font-bold text-text-main">
                         {item.anonymous_applicant_id}
                       </span>
                       <span
@@ -284,7 +284,7 @@ export function CompanyApplicationsReview({
                       </span>
                       {item.submitted_at && (
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-[#00D4FF]" />
+                          <Clock className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                           Submitted {new Date(item.submitted_at).toLocaleString()}
                         </span>
                       )}
@@ -297,7 +297,7 @@ export function CompanyApplicationsReview({
                       <button
                         type="button"
                         onClick={() => onOpenEvaluation(item.submission_id!)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:opacity-90"
                       >
                         <BrainCircuit className="h-3.5 w-3.5" />
                         <span>Evaluate &amp; Questions</span>
@@ -313,8 +313,8 @@ export function CompanyApplicationsReview({
                           onClick={() => void handleStatusChange(item.application_id, st)}
                           className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'border-[#00D4FF]/60 bg-[#00D4FF]/20 text-text-main'
-                              : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:border-[#7C5CFF]/50 hover:text-text-main'
+                              ? 'border-lime-600/60 dark:border-[#C8FF2E]/60 bg-lime-500/20 dark:bg-[#C8FF2E]/20 text-text-main'
+                              : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50 hover:text-text-main'
                           } disabled:opacity-60`}
                         >
                           {active && <CheckCircle2 className="mr-1 inline h-3 w-3" />}
@@ -345,9 +345,9 @@ export function CompanyApplicationsReview({
                           type="button"
                           disabled={openingFileId === item.application_id}
                           onClick={() => void handleDownloadSubmissionFile(item)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-[#7C5CFF]/25"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-lime-500/20 dark:hover:bg-[#C8FF2E]/20"
                         >
-                          <FileUp className="h-3.5 w-3.5 text-[#00D4FF]" />
+                          <FileUp className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                           <span>
                             {openingFileId === item.application_id
                               ? 'Generating link...'
@@ -361,7 +361,7 @@ export function CompanyApplicationsReview({
                           href={item.submission_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-[#00D4FF]/20 dark:text-[#00D4FF]"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3 py-1.5 text-xs font-semibold text-lime-800 hover:bg-lime-500/20 dark:hover:bg-[#C8FF2E]/20 dark:text-[#C8FF2E]"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           <span>External Project Link</span>
@@ -383,7 +383,7 @@ export function CompanyApplicationsReview({
                     {hasReviewFlag ? (
                       <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
                     ) : (
-                      <Eye className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                      <Eye className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                     )}
                     <span>
                       Session Signals: <strong>{tabSwitches}</strong> tab switch(es),{' '}

@@ -139,7 +139,7 @@ export function CompanyCampaignList({
       {/* Header + Create Button */}
       <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6 shadow-glass">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+          <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
             Hiring Campaigns
           </p>
           <h2 className="mt-1 font-display text-xl font-bold text-text-main">
@@ -181,7 +181,7 @@ export function CompanyCampaignList({
         </div>
         <div className="glass-panel rounded-2xl p-4">
           <p className="text-xs text-text-muted">Open Vacancies</p>
-          <p className="mt-1 font-display text-2xl font-bold text-sky-600 dark:text-[#00D4FF]">
+          <p className="mt-1 font-display text-2xl font-bold text-lime-700 dark:text-[#C8FF2E]">
             {stats.totalVacanciesOpen}
           </p>
         </div>
@@ -203,7 +203,7 @@ export function CompanyCampaignList({
             onClick={() => setFilter(tab.id)}
             className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
               filter === tab.id
-                ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 text-text-main'
+                ? 'border-lime-600/55 dark:border-[#C8FF2E]/55 bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-text-main'
                 : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
             }`}
           >
@@ -220,7 +220,7 @@ export function CompanyCampaignList({
 
       {loading ? (
         <div className="glass-panel flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-text-muted">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <Loader2 className="h-4 w-4 animate-spin text-lime-700 dark:text-[#C8FF2E]" />
           <span>Loading your hiring campaigns...</span>
         </div>
       ) : filtered.length === 0 ? (
@@ -256,7 +256,7 @@ export function CompanyCampaignList({
             return (
               <div
                 key={campaign.id}
-                className="glass-panel rounded-3xl p-5 shadow-glass transition hover:border-[#7C5CFF]/35"
+                className="glass-panel rounded-3xl p-5 shadow-glass transition hover:border-lime-600/35 dark:hover:border-[#C8FF2E]/35"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1.5">
@@ -330,7 +330,7 @@ export function CompanyCampaignList({
                         type="button"
                         disabled={isBusy}
                         onClick={() => navigate(`/company/campaigns/${campaign.id}/decisions`)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3.5 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
                       >
                         Decisions &amp; Closure
                       </button>
@@ -340,9 +340,9 @@ export function CompanyCampaignList({
                       type="button"
                       disabled={isBusy}
                       onClick={() => navigate(`/company/campaigns/${campaign.id}/edit`)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-[#7C5CFF]/50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
                     >
-                      <Edit3 className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                      <Edit3 className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                       Edit
                     </button>
 
@@ -391,7 +391,7 @@ export function CompanyCampaignList({
                     {reqSkills.slice(0, 8).map((s) => (
                       <span
                         key={s.id}
-                        className="rounded-lg border border-[#7C5CFF]/30 bg-[#7C5CFF]/10 px-2.5 py-0.5 text-[11px] font-medium text-text-main"
+                        className="rounded-lg border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-2.5 py-0.5 text-[11px] font-medium text-text-main"
                       >
                         {s.skill_name}
                       </span>

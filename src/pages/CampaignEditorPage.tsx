@@ -82,7 +82,7 @@ export default function CampaignEditorPage() {
           <button
             type="button"
             onClick={() => navigate('/company/campaigns')}
-            className="mt-5 rounded-xl bg-[#7C5CFF] px-5 py-2.5 text-xs font-semibold text-white"
+            className="mt-5 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-[#C8FF2E] transition hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
           >
             Back to Campaigns
           </button>

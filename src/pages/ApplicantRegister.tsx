@@ -429,7 +429,7 @@ export const ApplicantRegister: React.FC = () => {
               <h2 className="font-display text-xl font-bold text-text-main">
                 Step 1 — Account Information
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00D4FF]/35 bg-[#00D4FF]/10 px-3 py-1 font-mono text-[11px] font-semibold text-sky-700 dark:text-[#00D4FF]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3 py-1 font-mono text-[11px] font-semibold text-lime-800 dark:text-[#C8FF2E]">
                 Account Type: Applicant
               </span>
             </div>
@@ -503,7 +503,7 @@ export const ApplicantRegister: React.FC = () => {
               <label className="flex items-start gap-3 text-xs text-text-muted">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-line-subtle/25 bg-bg-inset accent-[#7C5CFF]"
+                  className="mt-0.5 h-4 w-4 rounded border-line-subtle/25 bg-bg-inset accent-lime-600 dark:accent-[#C8FF2E]"
                   {...step1Form.register('acceptTerms')}
                 />
                 <span>
@@ -511,7 +511,7 @@ export const ApplicantRegister: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLegalDoc('terms')}
-                    className="text-sky-600 underline dark:text-[#00D4FF]"
+                    className="text-lime-700 underline dark:text-[#C8FF2E]"
                   >
                     Terms of Service
                   </button>{' '}
@@ -519,7 +519,7 @@ export const ApplicantRegister: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLegalDoc('privacy')}
-                    className="text-sky-600 underline dark:text-[#00D4FF]"
+                    className="text-lime-700 underline dark:text-[#C8FF2E]"
                   >
                     Privacy Policy
                   </button>
@@ -549,7 +549,7 @@ export const ApplicantRegister: React.FC = () => {
             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-text-muted">
                 Already registered?{' '}
-                <Link to="/login" className="font-semibold text-sky-600 dark:text-[#00D4FF]">
+                <Link to="/login" className="font-semibold text-lime-700 dark:text-[#C8FF2E]">
                   Login
                 </Link>
               </p>
@@ -558,7 +558,7 @@ export const ApplicantRegister: React.FC = () => {
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleNextStep1()}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2.5 text-sm font-medium text-text-main transition hover:border-[#00D4FF]/50 disabled:opacity-55"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2.5 text-sm font-medium text-text-main transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50 disabled:opacity-55"
                 >
                   <span>Add Full Profile First</span>
                   <ArrowRight className="h-4 w-4" />
@@ -942,7 +942,7 @@ export const ApplicantRegister: React.FC = () => {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-sky-600 dark:text-[#00D4FF]">Account &amp; Personal</p>
+                  <p className="text-xs font-bold text-lime-700 dark:text-[#C8FF2E]">Account &amp; Personal</p>
                   <button
                     type="button"
                     onClick={() => setStep(1)}
@@ -962,7 +962,7 @@ export const ApplicantRegister: React.FC = () => {
 
               <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-sky-600 dark:text-[#00D4FF]">Education</p>
+                  <p className="text-xs font-bold text-lime-700 dark:text-[#C8FF2E]">Education</p>
                   <button
                     type="button"
                     onClick={() => setStep(2)}
@@ -982,7 +982,7 @@ export const ApplicantRegister: React.FC = () => {
 
               <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-sky-600 dark:text-[#00D4FF]">
+                  <p className="text-xs font-bold text-lime-700 dark:text-[#C8FF2E]">
                     Skills ({skills.length})
                   </p>
                   <button
@@ -997,7 +997,7 @@ export const ApplicantRegister: React.FC = () => {
                   {skills.map((sk) => (
                     <span
                       key={sk.id}
-                      className="rounded-lg bg-[#7C5CFF]/15 px-2 py-0.5 text-[11px] font-medium text-text-main"
+                      className="rounded-lg bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2 py-0.5 text-[11px] font-medium text-text-main"
                     >
                       {sk.skill_name}
                     </span>
@@ -1007,7 +1007,7 @@ export const ApplicantRegister: React.FC = () => {
 
               <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-sky-600 dark:text-[#00D4FF]">
+                  <p className="text-xs font-bold text-lime-700 dark:text-[#C8FF2E]">
                     Projects &amp; Resume
                   </p>
                   <button

@@ -59,7 +59,7 @@ export function ApplicantShortlistedSection({
   if (loading) {
     return (
       <div className="glass-panel flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-text-muted">
-        <Loader2 className="h-4 w-4 animate-spin text-[#00D4FF]" />
+        <Loader2 className="h-4 w-4 animate-spin text-lime-700 dark:text-[#C8FF2E]" />
         <span>Loading shortlisted selections...</span>
       </div>
     );
@@ -100,7 +100,7 @@ export function ApplicantShortlistedSection({
         <button
           type="button"
           onClick={onEditContactDetails}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-4 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
         >
           <Edit3 className="h-3.5 w-3.5" />
           <span>Manage Contact Details</span>
@@ -131,13 +131,13 @@ export function ApplicantShortlistedSection({
                   {item.job_title}
                 </h3>
                 <p className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-                  <Building2 className="h-3.5 w-3.5 text-[#00D4FF]" />
+                  <Building2 className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                   <strong className="text-text-main">{item.company_name}</strong> •{' '}
                   {item.department || 'Engineering'}
                 </p>
               </div>
 
-              <span className="rounded-xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-text-main">
+              <span className="rounded-xl border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1.5 text-xs font-semibold text-text-main">
                 Interview Status: {INTERVIEW_STATUS_LABELS[item.interview_status]}
               </span>
             </div>
@@ -176,7 +176,7 @@ export function ApplicantShortlistedSection({
                   type="button"
                   disabled={savingId === item.application_id}
                   onClick={() => void handleSaveAvailability(item)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] disabled:opacity-50"
                 >
                   <Save className="h-3.5 w-3.5" />
                   <span>

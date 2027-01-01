@@ -269,7 +269,7 @@ export default function AssignmentWorkspacePage() {
           <button
             type="button"
             onClick={() => navigate('/applicant/applications')}
-            className="mt-5 rounded-xl bg-[#7C5CFF] px-5 py-2.5 text-xs font-semibold text-white"
+            className="mt-5 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
           >
             Back to Applications
           </button>
@@ -494,10 +494,10 @@ export default function AssignmentWorkspacePage() {
             </button>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                   {campaign.company_name_snapshot}
                 </p>
-                <span className="rounded-lg border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-text-main">
+                <span className="rounded-lg border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-text-main">
                   ID: {application.anonymous_applicant_id}
                 </span>
               </div>
@@ -621,7 +621,7 @@ export default function AssignmentWorkspacePage() {
         <div className="glass-panel rounded-3xl p-6 shadow-glass space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <FileCode2 className="h-4 w-4 text-[#7C5CFF]" />
+              <FileCode2 className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
               <h2 className="font-display text-base font-bold text-text-main">
                 {copy.briefHeading}
               </h2>
@@ -659,7 +659,7 @@ export default function AssignmentWorkspacePage() {
             <button
               type="button"
               onClick={() => void handleOpenReference()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+              className="inline-flex items-center gap-2 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-4 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
             >
               <FileUp className="h-3.5 w-3.5" />
               {copy.downloadRefBtn} ({assignment.reference_file_name ?? 'Reference'})
@@ -668,10 +668,10 @@ export default function AssignmentWorkspacePage() {
         </div>
 
         {/* Transparent Privacy-Friendly Integrity Notice */}
-        <div className="glass-panel rounded-2xl border border-[#7C5CFF]/25 bg-[#7C5CFF]/5 p-4 text-xs">
+        <div className="glass-panel rounded-2xl border border-lime-600/25 dark:border-[#C8FF2E]/25 bg-lime-500/5 dark:bg-[#C8FF2E]/5 p-4 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <Eye className="mt-0.5 h-4 w-4 shrink-0 text-[#7C5CFF]" />
+              <Eye className="mt-0.5 h-4 w-4 shrink-0 text-lime-700 dark:text-[#C8FF2E]" />
               <div>
                 <p className="font-semibold text-text-main">
                   {copy.sessionNoticeTitle}
@@ -749,11 +749,11 @@ export default function AssignmentWorkspacePage() {
                 </p>
               </div>
               {!isLocked && (
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-4 py-2 text-xs font-semibold text-text-main hover:bg-[#7C5CFF]/25">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-4 py-2 text-xs font-semibold text-text-main hover:bg-lime-500/20 dark:hover:bg-[#C8FF2E]/20">
                   {uploadingFile ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Upload className="h-3.5 w-3.5 text-[#00D4FF]" />
+                    <Upload className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                   )}
                   <span>
                     {uploadingFile
@@ -780,7 +780,7 @@ export default function AssignmentWorkspacePage() {
             {filePath && fileName && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-xs">
                 <span className="inline-flex items-center gap-2 font-medium text-text-main">
-                  <FileUp className="h-4 w-4 text-[#00D4FF]" />
+                  <FileUp className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                   <span>{fileName}</span>
                   {fileSizeBytes && (
                     <span className="text-text-muted">
@@ -792,7 +792,7 @@ export default function AssignmentWorkspacePage() {
                   <button
                     type="button"
                     onClick={() => void handlePreviewOwnFile()}
-                    className="inline-flex items-center gap-1 font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                    className="inline-flex items-center gap-1 font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
                   >
                     <ExternalLink className="h-3 w-3" />
                     Authorized Link
@@ -818,12 +818,12 @@ export default function AssignmentWorkspacePage() {
                 type="button"
                 onClick={() => void handleSaveDraft()}
                 disabled={savingDraft || submittingFinal}
-                className="inline-flex items-center gap-2 rounded-xl border border-line-subtle/20 bg-bg-inset px-5 py-2.5 text-xs font-semibold text-text-main hover:border-[#7C5CFF]/50 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-line-subtle/20 bg-bg-inset px-5 py-2.5 text-xs font-semibold text-text-main hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50 disabled:opacity-50"
               >
                 {savingDraft ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Save className="h-4 w-4 text-[#7C5CFF]" />
+                  <Save className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                 )}
                 <span>{copy.saveDraft}</span>
               </button>
@@ -848,7 +848,7 @@ export default function AssignmentWorkspacePage() {
       {/* Final Submission Confirmation Modal */}
       {confirmModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-w-md rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl">
+          <div className="glass-panel max-w-md rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl">
             <h3 className="font-display text-lg font-bold text-text-main">
               {copy.confirmModalTitle}
             </h3>
@@ -867,7 +867,7 @@ export default function AssignmentWorkspacePage() {
               <button
                 type="button"
                 onClick={() => void handleConfirmFinalSubmit()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
               >
                 <Send className="h-3.5 w-3.5" />
                 {copy.submitAndLockBtn}

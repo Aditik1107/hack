@@ -53,7 +53,7 @@ interface BlindShortlistWorkspaceProps {
 const CATEGORY_BADGE: Record<CandidateShortlistAssessment['category'], string> = {
   proposed_shortlist:
     'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-[#A8FFCB]',
-  eligible_reserve: 'border-[#00D4FF]/35 bg-[#00D4FF]/10 text-sky-700 dark:text-[#00D4FF]',
+  eligible_reserve: 'border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/10 dark:bg-[#C8FF2E]/10 text-lime-800 dark:text-[#C8FF2E]',
   incomplete_evaluation:
     'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300',
   needs_review: 'border-rose-500/35 bg-rose-500/10 text-rose-500 dark:text-rose-300',
@@ -345,7 +345,7 @@ export function BlindShortlistWorkspace({
       <div className="glass-panel rounded-3xl p-6 shadow-glass space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+            <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
               Blind Shortlist
             </p>
             <h2 className="mt-1 font-display text-xl font-bold text-text-main">
@@ -366,7 +366,7 @@ export function BlindShortlistWorkspace({
               {isLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
               {isLocked ? 'Shortlist Locked' : 'Draft Preview (Unlocked)'}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-3 py-1 text-[11px] font-semibold text-text-main">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1 text-[11px] font-semibold text-text-main">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 dark:text-[#A8FFCB]" />
               Zero PII Exposed
             </span>
@@ -393,7 +393,7 @@ export function BlindShortlistWorkspace({
               onClick={() => setAuditModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main"
             >
-              <History className="h-3.5 w-3.5 text-[#00D4FF]" />
+              <History className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
               <span>Shortlist Audit ({auditLogs.length})</span>
             </button>
 
@@ -401,7 +401,7 @@ export function BlindShortlistWorkspace({
               <button
                 type="button"
                 onClick={() => setCompareModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3.5 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
               >
                 <Columns2 className="h-3.5 w-3.5" />
                 <span>Compare ({compareIds.length})</span>
@@ -416,12 +416,12 @@ export function BlindShortlistWorkspace({
                   type="button"
                   disabled={recalculating}
                   onClick={() => void handleRecalculateAndPreview()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-[#7C5CFF]/50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
                 >
                   {recalculating ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <RefreshCw className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                    <RefreshCw className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                   )}
                   <span>Refresh Preview</span>
                 </button>
@@ -461,7 +461,7 @@ export function BlindShortlistWorkspace({
             </div>
             <div className="rounded-2xl border border-line-subtle/10 bg-bg-inset/70 p-3">
               <p className="text-[11px] text-text-muted">Min Qualifying Score</p>
-              <p className="mt-0.5 font-display text-lg font-bold text-sky-600 dark:text-[#00D4FF]">
+              <p className="mt-0.5 font-display text-lg font-bold text-lime-700 dark:text-[#C8FF2E]">
                 {config.minimum_qualifying_score}/100
               </p>
             </div>
@@ -509,7 +509,7 @@ export function BlindShortlistWorkspace({
             <button
               type="button"
               onClick={() => navigate(`/company/campaigns/${selectedCampaignId}/shortlisted`)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:opacity-90"
             >
               <span>Open Shortlisted Identities &amp; Outreach</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -533,7 +533,7 @@ export function BlindShortlistWorkspace({
               onClick={() => setViewMode('proposed')}
               className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
                 viewMode === 'proposed'
-                  ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 text-text-main'
+                  ? 'border-lime-600/55 dark:border-[#C8FF2E]/55 bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-text-main'
                   : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
               }`}
             >
@@ -544,7 +544,7 @@ export function BlindShortlistWorkspace({
               onClick={() => setViewMode('excluded')}
               className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
                 viewMode === 'excluded'
-                  ? 'border-[#00D4FF]/60 bg-[#00D4FF]/15 text-text-main'
+                  ? 'border-lime-600/60 dark:border-[#C8FF2E]/60 bg-lime-500/15 dark:bg-[#C8FF2E]/15 text-text-main'
                   : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
               }`}
             >
@@ -553,7 +553,7 @@ export function BlindShortlistWorkspace({
           </div>
 
           {proposalSummary.tiedScoreGroups > 0 && (
-            <span className="rounded-full border border-[#00D4FF]/30 bg-[#00D4FF]/10 px-3 py-1 text-[11px] font-semibold text-sky-700 dark:text-[#00D4FF]">
+            <span className="rounded-full border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3 py-1 text-[11px] font-semibold text-lime-800 dark:text-[#C8FF2E]">
               {proposalSummary.tiedScoreGroups} tied score group(s) resolved deterministically
             </span>
           )}
@@ -562,7 +562,7 @@ export function BlindShortlistWorkspace({
 
       {loading ? (
         <div className="glass-panel flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-text-muted">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <Loader2 className="h-4 w-4 animate-spin text-lime-700 dark:text-[#C8FF2E]" />
           <span>Loading shortlist preview and audit trail...</span>
         </div>
       ) : displayedList.length === 0 ? (
@@ -607,7 +607,7 @@ export function BlindShortlistWorkspace({
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 font-mono text-text-main">
+                    <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/12 dark:bg-[#C8FF2E]/12 font-mono text-text-main">
                       <span className="text-[9px] uppercase text-text-muted">Rank</span>
                       <span className="text-sm font-bold">
                         {candidate.ranking_position ? `#${candidate.ranking_position}` : '—'}
@@ -639,7 +639,7 @@ export function BlindShortlistWorkspace({
 
                       <p className="text-xs font-medium text-text-main">{eligibilityReason}</p>
                       {tieNote && (
-                        <p className="text-[11px] text-sky-600 dark:text-[#00D4FF]">{tieNote}</p>
+                        <p className="text-[11px] text-lime-700 dark:text-[#C8FF2E]">{tieNote}</p>
                       )}
                       {sb?.reviewer_feedback?.reviewer_notes && (
                         <p className="text-[11px] text-text-muted">
@@ -710,7 +710,7 @@ export function BlindShortlistWorkspace({
                       onClick={() => toggleCompare(candidate.application_id)}
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                         isCompared
-                          ? 'border-[#00D4FF]/60 bg-[#00D4FF]/15 text-sky-700 dark:text-[#00D4FF]'
+                          ? 'border-lime-600/60 dark:border-[#C8FF2E]/60 bg-lime-500/15 dark:bg-[#C8FF2E]/15 text-lime-800 dark:text-[#C8FF2E]'
                           : 'border-line-subtle/15 bg-bg-inset text-text-muted'
                       }`}
                     >
@@ -723,7 +723,7 @@ export function BlindShortlistWorkspace({
                     <button
                       type="button"
                       onClick={() => setInspectItem(assessment)}
-                      className="rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-text-main"
+                      className="rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1.5 text-xs font-semibold text-text-main"
                     >
                       Inspect Evidence
                     </button>
@@ -748,7 +748,7 @@ export function BlindShortlistWorkspace({
       {/* Human Approval & Lock Modal */}
       {lockModalOpen && config && proposalSummary && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl space-y-4">
+          <div className="glass-panel max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3 border-b border-line-subtle/10 pb-3">
               <div>
                 <h3 className="font-display text-lg font-bold text-text-main">
@@ -808,7 +808,7 @@ export function BlindShortlistWorkspace({
                 type="checkbox"
                 checked={humanApprovalChecked}
                 onChange={(e) => setHumanApprovalChecked(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#7C5CFF]"
+                className="mt-0.5 h-4 w-4 accent-lime-600 dark:accent-[#C8FF2E]"
               />
               <span className="text-text-main">
                 I confirm that authorized human reviewers inspected candidate evidence and approve locking this blind shortlist snapshot.
@@ -826,7 +826,7 @@ export function BlindShortlistWorkspace({
               <button
                 type="button"
                 onClick={() => void handleConfirmLockShortlist()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
               >
                 <ClipboardCheck className="h-3.5 w-3.5" />
                 <span>Confirm &amp; Lock Shortlist</span>
@@ -877,9 +877,9 @@ export function BlindShortlistWorkspace({
       {/* Evidence Modal */}
       {inspectItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-h-[84vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl space-y-3 text-xs">
+          <div className="glass-panel max-h-[84vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl space-y-3 text-xs">
             <div className="flex items-center justify-between border-b border-line-subtle/10 pb-3">
-              <span className="font-mono font-bold text-[#00D4FF]">
+              <span className="font-mono font-bold text-lime-700 dark:text-[#C8FF2E]">
                 {inspectItem.candidate.anonymous_applicant_id} • Eligibility &amp; Evidence
               </span>
               <button
@@ -907,7 +907,7 @@ export function BlindShortlistWorkspace({
       {/* Compare Modal */}
       {compareModalOpen && compareCandidates.length >= 2 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-h-[86vh] w-full max-w-4xl overflow-auto rounded-3xl border border-[#00D4FF]/40 p-6 shadow-2xl space-y-4">
+          <div className="glass-panel max-h-[86vh] w-full max-w-4xl overflow-auto rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-line-subtle/10 pb-3">
               <h3 className="font-display text-lg font-bold text-text-main">
                 Blind Shortlist Candidate Comparison
@@ -1003,7 +1003,7 @@ export function BlindShortlistWorkspace({
                 auditLogs.map((log) => (
                   <div key={log.id} className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono font-semibold text-[#00D4FF]">{log.action}</span>
+                      <span className="font-mono font-semibold text-lime-700 dark:text-[#C8FF2E]">{log.action}</span>
                       <span className="text-[10px] text-text-muted">
                         {new Date(log.created_at).toLocaleString()}
                       </span>

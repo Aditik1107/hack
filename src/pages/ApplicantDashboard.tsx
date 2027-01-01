@@ -251,7 +251,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
               title={`Welcome back, ${displayName}`}
               subtitle="Manage your skills, projects, resume, and blind applications."
               rightSlot={
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                   <NotificationBell
                     notifications={notifications}
                     onMarkRead={(id) => {
@@ -275,14 +275,14 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                   />
                   <div className="rounded-2xl border border-line-subtle/15 bg-bg-card px-4 py-2 text-right">
                     <p className="text-[11px] text-text-muted">Profile Completion</p>
-                    <p className="font-mono text-lg font-bold text-sky-600 dark:text-[#00D4FF]">
+                    <p className="font-mono text-lg font-bold text-lime-700 dark:text-[#C8FF2E]">
                       {completion.percentage}%
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleSelectTab('profile')}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3.5 py-2.5 text-xs font-semibold text-sky-700 transition hover:bg-[#00D4FF]/20 dark:text-[#00D4FF]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3.5 py-2.5 text-xs font-semibold text-lime-800 transition hover:bg-lime-500/20 dark:hover:bg-[#C8FF2E]/20 dark:text-[#C8FF2E]"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     <span>Edit Profile</span>
@@ -374,7 +374,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelectTab('profile')}
-                          className="text-xs font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                          className="text-xs font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
                         >
                           Edit
                         </button>
@@ -411,7 +411,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                     <div className="glass-panel rounded-3xl p-6 shadow-glass">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#7C5CFF]">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-lime-700 dark:text-[#C8FF2E]">
                             <GraduationCap className="h-4 w-4" />
                           </span>
                           <h2 className="font-display text-lg font-bold text-text-main">
@@ -421,7 +421,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelectTab('profile')}
-                          className="text-xs font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                          className="text-xs font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
                         >
                           Update
                         </button>
@@ -465,7 +465,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelectTab('skills')}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-[#00D4FF]"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-lime-700 dark:text-[#C8FF2E]"
                         >
                           Manage <ArrowRight className="h-3 w-3" />
                         </button>
@@ -475,7 +475,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                           skills.slice(0, 6).map((s) => (
                             <span
                               key={s.id}
-                              className="rounded-lg border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-2.5 py-1 text-[11px] font-medium text-text-main"
+                              className="rounded-lg border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2.5 py-1 text-[11px] font-medium text-text-main"
                             >
                               {s.skill_name}
                             </span>
@@ -494,7 +494,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelectTab('projects')}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-[#00D4FF]"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-lime-700 dark:text-[#C8FF2E]"
                         >
                           Manage <ArrowRight className="h-3 w-3" />
                         </button>
@@ -528,7 +528,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelectTab('resume')}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-[#00D4FF]"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-lime-700 dark:text-[#C8FF2E]"
                         >
                           {resume ? 'Replace' : 'Upload'} <ArrowRight className="h-3 w-3" />
                         </button>
@@ -549,7 +549,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                         <h3 className="font-display text-base font-bold text-text-main">
                           Available Job Opportunities
                         </h3>
-                        <span className="rounded-full border border-[#00D4FF]/30 bg-[#00D4FF]/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-700 dark:text-[#00D4FF]">
+                        <span className="rounded-full border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-2.5 py-0.5 text-[11px] font-medium text-lime-800 dark:text-[#C8FF2E]">
                           {opportunities.length} Live
                         </span>
                       </div>
@@ -561,7 +561,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectTab('opportunities')}
-                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
                       >
                         Browse Opportunities <ArrowRight className="h-3.5 w-3.5" />
                       </button>
@@ -584,7 +584,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectTab('applications')}
-                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:underline dark:text-[#00D4FF]"
+                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-lime-700 hover:underline dark:text-[#C8FF2E]"
                       >
                         View Applications <ArrowRight className="h-3.5 w-3.5" />
                       </button>
@@ -802,7 +802,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                           variant: 'info',
                         });
                       }}
-                      className="h-5 w-5 accent-[#7C5CFF]"
+                      className="h-5 w-5 accent-lime-600 dark:accent-[#C8FF2E]"
                     />
                   </label>
 
@@ -811,7 +811,7 @@ export const ApplicantDashboard: React.FC<ApplicantDashboardProps> = ({
                       type="button"
                       disabled={resetSending}
                       onClick={() => void handlePasswordReset()}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2.5 text-xs font-semibold text-sky-700 transition hover:bg-[#00D4FF]/20 dark:text-[#00D4FF]"
+                      className="inline-flex items-center gap-2 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-4 py-2.5 text-xs font-semibold text-lime-800 transition hover:bg-lime-500/20 dark:hover:bg-[#C8FF2E]/20 dark:text-[#C8FF2E]"
                     >
                       <KeyRound className="h-4 w-4" />
                       <span>

@@ -383,7 +383,7 @@ export function CompanyRankingDashboard({
       <div className="glass-panel rounded-3xl p-6 shadow-glass space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+            <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
               Blind Rankings
             </p>
             <h2 className="mt-1 font-display text-xl font-bold text-text-main">
@@ -423,9 +423,9 @@ export function CompanyRankingDashboard({
             <button
               type="button"
               onClick={() => setShowConfigPanel((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-[#7C5CFF]/50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#7C5CFF]" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
               <span>Weights &amp; Shortlist Rules</span>
             </button>
 
@@ -434,7 +434,7 @@ export function CompanyRankingDashboard({
               onClick={() => setShowAuditModal(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main"
             >
-              <History className="h-3.5 w-3.5 text-[#00D4FF]" />
+              <History className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
               <span>Audit Log ({auditLogs.length})</span>
             </button>
 
@@ -452,7 +452,7 @@ export function CompanyRankingDashboard({
               <button
                 type="button"
                 onClick={() => setCompareModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3.5 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
               >
                 <Columns2 className="h-3.5 w-3.5" />
                 <span>Compare ({compareIds.length})</span>
@@ -501,7 +501,7 @@ export function CompanyRankingDashboard({
 
       {/* Configurable Weights & Tie-Breaker Panel */}
       {showConfigPanel && config && (
-        <div className="glass-panel rounded-3xl border border-[#7C5CFF]/35 p-6 shadow-glass space-y-5">
+        <div className="glass-panel rounded-3xl border border-lime-600/35 dark:border-[#C8FF2E]/35 p-6 shadow-glass space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-base font-bold text-text-main">
@@ -591,7 +591,7 @@ export function CompanyRankingDashboard({
                 onChange={(e) =>
                   setConfig({ ...config, require_evaluation_completion: e.target.checked })
                 }
-                className="mt-0.5 h-4 w-4 accent-[#7C5CFF]"
+                className="mt-0.5 h-4 w-4 accent-lime-600 dark:accent-[#C8FF2E]"
               />
               <div>
                 <p className="font-semibold text-text-main">Require Full Evaluation Completion</p>
@@ -659,7 +659,7 @@ export function CompanyRankingDashboard({
               type="button"
               disabled={!weightValidation.valid || savingConfig}
               onClick={() => void handleSaveConfigAndRecalculate()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] disabled:opacity-40"
             >
               {savingConfig ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               <span>Save Rules &amp; Recalculate</span>
@@ -721,7 +721,7 @@ export function CompanyRankingDashboard({
               type="button"
               disabled={finalizingShortlist || shortlistSelectedIds.length === 0}
               onClick={() => void handleFinalizeShortlist(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] disabled:opacity-40"
             >
               <Lock className="h-3.5 w-3.5" />
               <span>Approve &amp; Lock Blind Shortlist</span>
@@ -779,7 +779,7 @@ export function CompanyRankingDashboard({
 
       {loading ? (
         <div className="glass-panel flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-text-muted">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7C5CFF]" />
+          <Loader2 className="h-4 w-4 animate-spin text-lime-700 dark:text-[#C8FF2E]" />
           <span>Loading candidate rankings...</span>
         </div>
       ) : filteredRankings.length === 0 ? (
@@ -805,7 +805,7 @@ export function CompanyRankingDashboard({
             return (
               <div
                 key={item.application_id}
-                className="glass-panel rounded-3xl p-5 shadow-glass space-y-4 transition hover:border-[#7C5CFF]/40"
+                className="glass-panel rounded-3xl p-5 shadow-glass space-y-4 transition hover:border-lime-600/40 dark:hover:border-[#C8FF2E]/40"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5">
@@ -815,7 +815,7 @@ export function CompanyRankingDashboard({
                         item.ranking_position === 1
                           ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-600 dark:text-[#A8FFCB]'
                           : item.ranking_position !== null
-                            ? 'border-[#7C5CFF]/40 bg-[#7C5CFF]/15 text-text-main'
+                            ? 'border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-text-main'
                             : 'border-line-subtle/15 bg-bg-inset text-text-muted'
                       }`}
                     >
@@ -907,7 +907,7 @@ export function CompanyRankingDashboard({
                       onClick={() => toggleCompare(item.application_id)}
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                         isCompared
-                          ? 'border-[#00D4FF]/60 bg-[#00D4FF]/15 text-sky-700 dark:text-[#00D4FF]'
+                          ? 'border-lime-600/60 dark:border-[#C8FF2E]/60 bg-lime-500/15 dark:bg-[#C8FF2E]/15 text-lime-800 dark:text-[#C8FF2E]'
                           : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                       }`}
                     >
@@ -933,7 +933,7 @@ export function CompanyRankingDashboard({
                     <button
                       type="button"
                       onClick={() => setInspectCandidate(item)}
-                      className="rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-text-main"
+                      className="rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1.5 text-xs font-semibold text-text-main"
                     >
                       Inspect Evidence &amp; Feedback
                     </button>
@@ -956,10 +956,10 @@ export function CompanyRankingDashboard({
       {/* Evidence Inspection Modal */}
       {inspectCandidate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl space-y-4">
+          <div className="glass-panel max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3 border-b border-line-subtle/10 pb-3">
               <div>
-                <p className="font-mono text-xs text-[#00D4FF]">
+                <p className="font-mono text-xs text-lime-700 dark:text-[#C8FF2E]">
                   {inspectCandidate.anonymous_applicant_id} • Rank{' '}
                   {inspectCandidate.ranking_position ? `#${inspectCandidate.ranking_position}` : 'Pending'}
                 </p>
@@ -1010,7 +1010,7 @@ export function CompanyRankingDashboard({
               </div>
 
               {inspectCandidate.score_breakdown?.reviewer_feedback && (
-                <div className="rounded-2xl border border-[#00D4FF]/30 bg-[#00D4FF]/10 p-3.5">
+                <div className="rounded-2xl border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 p-3.5">
                   <p className="font-semibold text-text-main">Human Reviewer Feedback</p>
                   <p className="mt-1 text-text-main">
                     Status:{' '}
@@ -1032,7 +1032,7 @@ export function CompanyRankingDashboard({
       {/* Side-by-Side Comparison Modal */}
       {compareModalOpen && compareCandidates.length >= 2 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-h-[88vh] w-full max-w-5xl overflow-auto rounded-3xl border border-[#00D4FF]/40 p-6 shadow-2xl space-y-4">
+          <div className="glass-panel max-h-[88vh] w-full max-w-5xl overflow-auto rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-line-subtle/10 pb-3">
               <h3 className="font-display text-lg font-bold text-text-main">
                 Blind Competency Comparison ({compareCandidates.length} Candidates)
@@ -1113,7 +1113,7 @@ export function CompanyRankingDashboard({
                     className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono font-semibold text-[#00D4FF]">
+                      <span className="font-mono font-semibold text-lime-700 dark:text-[#C8FF2E]">
                         {log.trigger_reason} (Config v{log.config_version})
                       </span>
                       <span className="text-[10px] text-text-muted">

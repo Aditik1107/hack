@@ -21,8 +21,8 @@ export type BitmojiHairColor =
   | '#4A2C1D'
   | '#8C3B2B'
   | '#D6A246'
-  | '#6D4AFF'
-  | '#0EA5E9';
+  | '#71717A'
+  | '#65A30D';
 
 export type BitmojiEyes = 'smile' | 'wink' | 'focused' | 'happy';
 
@@ -81,8 +81,8 @@ export const BITMOJI_HAIR_COLORS: Array<{ value: BitmojiHairColor; label: string
   { value: '#4A2C1D', label: 'Dark Brown' },
   { value: '#8C3B2B', label: 'Auburn' },
   { value: '#D6A246', label: 'Honey Blonde' },
-  { value: '#6D4AFF', label: 'Electric Violet' },
-  { value: '#0EA5E9', label: 'Neon Cyan' },
+  { value: '#71717A', label: 'Silver Ash' },
+  { value: '#65A30D', label: 'Electric Lime' },
 ];
 
 export const BITMOJI_EYE_OPTIONS: Array<{ value: BitmojiEyes; label: string }> = [
@@ -107,8 +107,8 @@ export const BITMOJI_ACCESSORIES: Array<{ value: BitmojiAccessory; label: string
 ];
 
 export const BITMOJI_OUTFITS: Array<{ value: BitmojiOutfit; label: string; color: string }> = [
-  { value: 'violetHoodie', label: 'Violet Hoodie', color: '#7C5CFF' },
-  { value: 'cyanTee', label: 'Cyan Tee', color: '#00B4D8' },
+  { value: 'violetHoodie', label: 'Graphite Hoodie', color: '#3F3F46' },
+  { value: 'cyanTee', label: 'Silver Tee', color: '#A1A1AA' },
   { value: 'limeJacket', label: 'Lime Jacket', color: '#9EF01A' },
   { value: 'noirCrew', label: 'Noir Crewneck', color: '#27272A' },
   { value: 'emeraldCollar', label: 'Emerald', color: '#10B981' },
@@ -120,23 +120,23 @@ export const BITMOJI_BACKDROPS: Array<{
   start: string;
   end: string;
 }> = [
-  { value: 'violetCyan', label: 'Violet Glow', start: '#7C5CFF', end: '#00D4FF' },
   { value: 'limeEclipse', label: 'Lime Eclipse', start: '#18181B', end: '#65A30D' },
-  { value: 'sunsetCoral', label: 'Coral Dusk', start: '#F97316', end: '#EC4899' },
+  { value: 'violetCyan', label: 'Silver Mist', start: '#27272A', end: '#71717A' },
+  { value: 'sunsetCoral', label: 'Warm Amber', start: '#B45309', end: '#F59E0B' },
   { value: 'emeraldGrid', label: 'Mint Aura', start: '#059669', end: '#34D399' },
-  { value: 'midnightSlate', label: 'Obsidian', start: '#0F172A', end: '#334155' },
-  { value: 'skyPastel', label: 'Sky Mist', start: '#38BDF8', end: '#818CF8' },
+  { value: 'midnightSlate', label: 'Obsidian', start: '#090A0B', end: '#3F3F46' },
+  { value: 'skyPastel', label: 'Brushed Chrome', start: '#52525B', end: '#D4D4D8' },
 ];
 
 export const DEFAULT_BITMOJI_CONFIG: BitmojiConfig = {
-  bg: 'violetCyan',
+  bg: 'limeEclipse',
   skin: '#D89B6E',
   hairStyle: 'shortFade',
   hairColor: '#1B1B22',
   eyes: 'smile',
   mouth: 'grin',
   accessory: 'none',
-  outfit: 'violetHoodie',
+  outfit: 'noirCrew',
 };
 
 export const BITMOJI_PRESETS: BitmojiConfig[] = [
@@ -185,7 +185,7 @@ export const BITMOJI_PRESETS: BitmojiConfig[] = [
     bg: 'emeraldGrid',
     skin: '#61381B',
     hairStyle: 'topKnot',
-    hairColor: '#6D4AFF',
+    hairColor: '#71717A',
     eyes: 'happy',
     mouth: 'grin',
     accessory: 'roundGlasses',
@@ -248,7 +248,7 @@ function renderHairFront(style: BitmojiHairStyle, color: string): string {
     case 'topKnot':
       return `<circle cx="80" cy="34" r="14" fill="${color}"/><path d="M45 73 C46 45, 114 45, 115 73 C103 58, 57 58, 45 73 Z" fill="${color}"/>`;
     case 'cap':
-      return `<path d="M43 68 C44 40, 116 40, 117 68 Z" fill="#18181B"/><path d="M40 66 L124 66 C126 71, 119 74, 105 73 L43 70 Z" fill="#7C5CFF"/><circle cx="80" cy="41" r="3" fill="#C8FF2E"/>`;
+      return `<path d="M43 68 C44 40, 116 40, 117 68 Z" fill="#18181B"/><path d="M40 66 L124 66 C126 71, 119 74, 105 73 L43 70 Z" fill="#3F3F46"/><circle cx="80" cy="41" r="3" fill="#C8FF2E"/>`;
   }
 }
 
@@ -285,9 +285,9 @@ function renderAccessory(acc: BitmojiAccessory): string {
     case 'roundGlasses':
       return `<circle cx="65" cy="83" r="11" fill="rgba(255,255,255,0.12)" stroke="#18181B" stroke-width="2.6"/><circle cx="95" cy="83" r="11" fill="rgba(255,255,255,0.12)" stroke="#18181B" stroke-width="2.6"/><line x1="76" y1="83" x2="84" y2="83" stroke="#18181B" stroke-width="2.6"/>`;
     case 'techFrames':
-      return `<rect x="52" y="74" width="25" height="17" rx="5" fill="rgba(0,212,255,0.14)" stroke="#0F172A" stroke-width="2.6"/><rect x="83" y="74" width="25" height="17" rx="5" fill="rgba(0,212,255,0.14)" stroke="#0F172A" stroke-width="2.6"/><line x1="77" y1="81" x2="83" y2="81" stroke="#0F172A" stroke-width="2.6"/>`;
+      return `<rect x="52" y="74" width="25" height="17" rx="5" fill="rgba(200,255,46,0.14)" stroke="#18181B" stroke-width="2.6"/><rect x="83" y="74" width="25" height="17" rx="5" fill="rgba(200,255,46,0.14)" stroke="#18181B" stroke-width="2.6"/><line x1="77" y1="81" x2="83" y2="81" stroke="#18181B" stroke-width="2.6"/>`;
     case 'headphones':
-      return `<path d="M40 82 C40 44, 120 44, 120 82" fill="none" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/><rect x="33" y="73" width="11" height="24" rx="5" fill="#00D4FF" stroke="#0F172A" stroke-width="2"/><rect x="116" y="73" width="11" height="24" rx="5" fill="#00D4FF" stroke="#0F172A" stroke-width="2"/>`;
+      return `<path d="M40 82 C40 44, 120 44, 120 82" fill="none" stroke="#18181B" stroke-width="6" stroke-linecap="round"/><rect x="33" y="73" width="11" height="24" rx="5" fill="#C8FF2E" stroke="#18181B" stroke-width="2"/><rect x="116" y="73" width="11" height="24" rx="5" fill="#C8FF2E" stroke="#18181B" stroke-width="2"/>`;
     default:
       return '';
   }

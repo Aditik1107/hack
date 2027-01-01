@@ -38,7 +38,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           <button
             type="button"
             onClick={() => void signOut()}
-            className="mt-6 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-6 rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-[#C8FF2E] transition hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
           >
             Sign Out &amp; Return to Login
           </button>

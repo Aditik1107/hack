@@ -20,12 +20,12 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
 }) => {
   const accentRing =
     accent === 'purple'
-      ? 'bg-[#7C5CFF]/15 text-[#7C5CFF] ring-[#7C5CFF]/30'
+      ? 'bg-zinc-900/10 text-zinc-800 ring-zinc-900/15 dark:bg-zinc-100/10 dark:text-zinc-200 dark:ring-zinc-200/20'
       : accent === 'mint'
-        ? 'bg-emerald-500/15 text-emerald-600 dark:bg-[#A8FFCB]/15 dark:text-[#A8FFCB] ring-emerald-500/30'
+        ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 ring-emerald-500/30'
         : accent === 'amber'
-          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-amber-500/30'
-          : 'bg-[#00D4FF]/15 text-sky-600 dark:text-[#00D4FF] ring-[#00D4FF]/30';
+          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-amber-500/30'
+          : 'bg-lime-500/15 text-lime-700 ring-lime-600/30 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E] dark:ring-[#C8FF2E]/30';
 
   return (
     <div className={cn('glass-panel-hover rounded-2xl p-5', className)}>

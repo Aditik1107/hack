@@ -45,7 +45,7 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center bg-gradient-to-br from-[#7C5CFF] to-[#00D4FF] text-white',
+        'inline-flex shrink-0 items-center justify-center bg-zinc-950 text-[#C8FF2E] ring-1 ring-lime-600/35 dark:bg-zinc-800 dark:text-[#C8FF2E] dark:ring-[#C8FF2E]/35',
         className
       )}
     >

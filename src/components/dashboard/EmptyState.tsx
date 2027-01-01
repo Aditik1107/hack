@@ -27,7 +27,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       className="glass-panel gradient-border-box flex flex-col items-center justify-center rounded-3xl px-6 py-14 text-center shadow-glass"
     >
       {icon && (
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7C5CFF]/15 text-sky-600 dark:text-[#00D4FF] ring-1 ring-[#7C5CFF]/30">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-lime-500/12 text-lime-700 ring-1 ring-lime-600/30 dark:bg-[#C8FF2E]/12 dark:text-[#C8FF2E] dark:ring-[#C8FF2E]/30">
           {icon}
         </div>
       )}

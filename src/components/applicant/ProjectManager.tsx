@@ -196,7 +196,7 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
           <button
             type="button"
             onClick={openAddForm}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white shadow-glow-purple transition hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:brightness-110"
           >
             <Plus className="h-4 w-4" />
             <span>Add Another Project</span>
@@ -207,7 +207,7 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
       {formOpen && (
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="space-y-4 rounded-2xl border border-[#7C5CFF]/35 bg-bg-inset p-5"
+          className="space-y-4 rounded-2xl border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-bg-inset p-5"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-display text-base font-bold text-text-main">
@@ -280,7 +280,7 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white shadow-glow-purple disabled:opacity-55"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] disabled:opacity-55"
             >
               {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{editingProjectId ? 'Update Project' : 'Save Project'}</span>
@@ -297,7 +297,7 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
             return (
               <div
                 key={project.id}
-                className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4 transition hover:border-[#00D4FF]/40"
+                className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4 transition hover:border-lime-600/40 dark:hover:border-[#C8FF2E]/40"
               >
                 <div className="flex items-start justify-between gap-3">
                   <button
@@ -305,7 +305,7 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
                     onClick={() => setExpandedId(expanded ? null : project.id)}
                     className="flex flex-1 items-center gap-3 text-left"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-sky-600 dark:text-[#00D4FF]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-lime-700 dark:text-[#C8FF2E]">
                       <FolderGit2 className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
@@ -360,7 +360,7 @@ export const ProjectManager: React.FC<ProjectManagerProps> = ({
                           href={project.project_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-sky-600 hover:underline dark:text-[#00D4FF]"
+                          className="inline-flex items-center gap-1 text-lime-700 hover:underline dark:text-[#C8FF2E]"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           <span>Live Demo</span>

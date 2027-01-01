@@ -18,7 +18,7 @@ export const ProfileCompletion: React.FC<ProfileCompletionProps> = ({
     <div className="glass-panel gradient-border-box rounded-3xl p-6 shadow-glass">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-[#00D4FF]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-lime-700 dark:text-[#C8FF2E]">
             <Target className="h-3.5 w-3.5" />
             <span>Profile Progress</span>
           </div>
@@ -39,7 +39,7 @@ export const ProfileCompletion: React.FC<ProfileCompletionProps> = ({
       {/* Progress Bar */}
       <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-line-subtle/10">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#7C5CFF] via-[#3B82F6] to-[#00D4FF] transition-all duration-500"
+          className="h-full rounded-full bg-gradient-to-r from-zinc-700 via-lime-600 to-lime-500 transition-all duration-500 dark:from-zinc-300 dark:via-lime-400 dark:to-[#C8FF2E]"
           style={{ width: `${result.percentage}%` }}
         />
       </div>
@@ -56,7 +56,7 @@ export const ProfileCompletion: React.FC<ProfileCompletionProps> = ({
               'flex items-start gap-2.5 rounded-2xl border p-3 text-left transition',
               section.completed
                 ? 'border-emerald-500/25 bg-emerald-500/5 text-text-main dark:border-[#A8FFCB]/25 dark:bg-[#A8FFCB]/5'
-                : 'border-line-subtle/10 bg-bg-inset text-text-soft hover:border-[#00D4FF]/45',
+                : 'border-line-subtle/10 bg-bg-inset text-text-soft hover:border-lime-600/45 dark:hover:border-[#C8FF2E]/45',
               onActionClick ? 'cursor-pointer' : 'cursor-default'
             )}
           >

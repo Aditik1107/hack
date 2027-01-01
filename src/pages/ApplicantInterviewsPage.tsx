@@ -155,7 +155,7 @@ export default function ApplicantInterviewsPage({ embedded = false }: { embedded
               </button>
             )}
             <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+              <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                 My Recruitment Journey
               </p>
               <h1 className="mt-1 font-display text-2xl font-bold text-text-main">
@@ -200,7 +200,7 @@ export default function ApplicantInterviewsPage({ embedded = false }: { embedded
                       <span className="rounded-lg border border-line-subtle/15 bg-bg-inset px-2.5 py-0.5 font-mono text-[11px] text-text-muted">
                         Anon ID: {item.anonymous_applicant_id}
                       </span>
-                      <span className="rounded-full border border-[#00D4FF]/40 bg-[#00D4FF]/15 px-3 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-[#00D4FF]">
+                      <span className="rounded-full border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/15 dark:bg-[#C8FF2E]/15 px-3 py-0.5 text-[11px] font-semibold text-lime-800 dark:text-[#C8FF2E]">
                         {item.application_status}
                       </span>
                     </div>
@@ -208,7 +208,7 @@ export default function ApplicantInterviewsPage({ embedded = false }: { embedded
                       {item.job_title}
                     </h2>
                     <p className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-                      <Building2 className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                      <Building2 className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                       <strong className="text-text-main">{item.company_name}</strong> •{' '}
                       {item.department || 'General'}
                     </p>
@@ -217,7 +217,7 @@ export default function ApplicantInterviewsPage({ embedded = false }: { embedded
 
                 {/* Interview Invitation Card */}
                 {iv && iv.scheduled_at && (
-                  <div className="rounded-2xl border border-[#7C5CFF]/35 bg-[#7C5CFF]/5 p-5 space-y-4 text-xs">
+                  <div className="rounded-2xl border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/5 dark:bg-[#C8FF2E]/5 p-5 space-y-4 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-display text-sm font-bold text-text-main">
                         Interview Invitation ({iv.interview_status.replace('_', ' ')})
@@ -242,14 +242,14 @@ export default function ApplicantInterviewsPage({ embedded = false }: { embedded
                         <p className="text-text-muted">Type &amp; Venue</p>
                         <p className="mt-0.5 inline-flex items-center gap-1 font-semibold text-text-main">
                           {iv.interview_type === 'Online' ? (
-                            <Video className="h-3.5 w-3.5 text-[#00D4FF]" />
+                            <Video className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                           ) : (
-                            <MapPin className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                            <MapPin className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                           )}
                           {iv.interview_type}
                         </p>
                         {iv.meeting_url_or_location && (
-                          <p className="truncate text-sky-600 dark:text-[#00D4FF]">
+                          <p className="truncate text-lime-700 dark:text-[#C8FF2E]">
                             {iv.meeting_url_or_location.startsWith('http') ? (
                               <a
                                 href={iv.meeting_url_or_location}
@@ -268,7 +268,7 @@ export default function ApplicantInterviewsPage({ embedded = false }: { embedded
                       <div>
                         <p className="text-text-muted">Interviewer</p>
                         <p className="mt-0.5 inline-flex items-center gap-1 font-semibold text-text-main">
-                          <User className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                          <User className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                           {iv.interviewer_name || 'Hiring Panel'}
                         </p>
                       </div>
@@ -295,7 +295,7 @@ export default function ApplicantInterviewsPage({ embedded = false }: { embedded
                             type="button"
                             disabled={submitting || iv.interview_status === 'confirmed'}
                             onClick={() => void handleConfirm(item)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 font-semibold text-white disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] disabled:opacity-50"
                           >
                             {submitting ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />

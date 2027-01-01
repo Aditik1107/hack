@@ -301,7 +301,7 @@ export const CompanyRegister: React.FC = () => {
               <h2 className="font-display text-xl font-bold text-text-main">
                 Step 1 — Account Information
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1 font-mono text-[11px] font-semibold text-[#7C5CFF]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3 py-1 font-mono text-[11px] font-semibold text-lime-700 dark:text-[#C8FF2E]">
                 Account Type: Company
               </span>
             </div>
@@ -382,7 +382,7 @@ export const CompanyRegister: React.FC = () => {
               <label className="flex items-start gap-3 text-xs text-text-muted">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-line-subtle/25 bg-bg-inset accent-[#7C5CFF]"
+                  className="mt-0.5 h-4 w-4 rounded border-line-subtle/25 bg-bg-inset accent-lime-600 dark:accent-[#C8FF2E]"
                   {...step1Form.register('acceptTerms')}
                 />
                 <span>
@@ -390,7 +390,7 @@ export const CompanyRegister: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLegalDoc('terms')}
-                    className="text-sky-600 underline dark:text-[#00D4FF]"
+                    className="text-lime-700 underline dark:text-[#C8FF2E]"
                   >
                     Terms of Service
                   </button>{' '}
@@ -398,7 +398,7 @@ export const CompanyRegister: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLegalDoc('privacy')}
-                    className="text-sky-600 underline dark:text-[#00D4FF]"
+                    className="text-lime-700 underline dark:text-[#C8FF2E]"
                   >
                     Privacy Policy
                   </button>
@@ -428,7 +428,7 @@ export const CompanyRegister: React.FC = () => {
             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-text-muted">
                 Already registered?{' '}
-                <Link to="/login" className="font-semibold text-sky-600 dark:text-[#00D4FF]">
+                <Link to="/login" className="font-semibold text-lime-700 dark:text-[#C8FF2E]">
                   Login
                 </Link>
               </p>
@@ -437,7 +437,7 @@ export const CompanyRegister: React.FC = () => {
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleContinueStep1()}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2.5 text-sm font-medium text-text-main transition hover:border-[#00D4FF]/50 disabled:opacity-55"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line-subtle/15 bg-bg-inset px-4 py-2.5 text-sm font-medium text-text-main transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50 disabled:opacity-55"
                 >
                   <span>Add Company Details First</span>
                   <ArrowRight className="h-4 w-4" />
@@ -681,7 +681,7 @@ export const CompanyRegister: React.FC = () => {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-sky-600 dark:text-[#00D4FF]">Company</p>
+                  <p className="text-xs font-bold text-lime-700 dark:text-[#C8FF2E]">Company</p>
                   <button
                     type="button"
                     onClick={() => setStep(1)}
@@ -691,7 +691,7 @@ export const CompanyRegister: React.FC = () => {
                   </button>
                 </div>
                 <p className="mt-2 flex items-center gap-2 text-sm font-bold text-text-main">
-                  <Building2 className="h-4 w-4 text-[#7C5CFF]" />
+                  <Building2 className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                   {step2Form.getValues('company_name')}
                 </p>
                 <p className="mt-1 text-xs text-text-soft">
@@ -704,7 +704,7 @@ export const CompanyRegister: React.FC = () => {
 
               <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-sky-600 dark:text-[#00D4FF]">Recruiter</p>
+                  <p className="text-xs font-bold text-lime-700 dark:text-[#C8FF2E]">Recruiter</p>
                   <button
                     type="button"
                     onClick={() => setStep(2)}

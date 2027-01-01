@@ -201,7 +201,7 @@ export default function CompanyShortlistedPage() {
             <button
               type="button"
               onClick={() => navigate('/company/shortlist')}
-              className="rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2.5 text-xs font-semibold text-white"
+              className="rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
             >
               Go to Blind Shortlist &amp; Lock
             </button>
@@ -235,7 +235,7 @@ export default function CompanyShortlistedPage() {
               </button>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                  <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                     Post-Shortlist Identity Reveal • {bundle.campaign.department || 'Campaign'}
                   </p>
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-[#A8FFCB]">
@@ -257,7 +257,7 @@ export default function CompanyShortlistedPage() {
               onClick={() => setAuditModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-4 py-2 text-xs font-semibold text-text-main"
             >
-              <History className="h-3.5 w-3.5 text-[#00D4FF]" />
+              <History className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
               <span>Identity Audit Log ({auditLogs.length})</span>
             </button>
           </div>
@@ -273,7 +273,7 @@ export default function CompanyShortlistedPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line-subtle/10 pb-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-2.5 py-0.5 font-mono text-xs font-bold text-text-main">
+                    <span className="rounded-lg border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2.5 py-0.5 font-mono text-xs font-bold text-text-main">
                       {c.anonymous_applicant_id}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-[#A8FFCB]">
@@ -286,12 +286,12 @@ export default function CompanyShortlistedPage() {
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
                     <span className="inline-flex items-center gap-1 text-text-main">
-                      <Mail className="h-3.5 w-3.5 text-[#00D4FF]" />
+                      <Mail className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                       {c.email}
                     </span>
                     {c.phone && (
                       <span className="inline-flex items-center gap-1">
-                        <Phone className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                        <Phone className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                         {c.phone}
                       </span>
                     )}
@@ -309,7 +309,7 @@ export default function CompanyShortlistedPage() {
                   <button
                     type="button"
                     onClick={() => void handleViewProfile(c)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3.5 py-2 text-xs font-semibold text-text-main"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-3.5 py-2 text-xs font-semibold text-text-main"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     <span>View Profile</span>
@@ -319,7 +319,7 @@ export default function CompanyShortlistedPage() {
                     onClick={() => void handleCopyContact(c)}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-line-subtle/20 bg-bg-inset px-3.5 py-2 text-xs font-semibold text-text-main"
                   >
-                    <Copy className="h-3.5 w-3.5 text-[#00D4FF]" />
+                    <Copy className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                     <span>Copy Contact</span>
                   </button>
                   {c.resume?.storage_path && (
@@ -339,7 +339,7 @@ export default function CompanyShortlistedPage() {
               <div className="grid gap-4 md:grid-cols-3 text-xs">
                 <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/70 p-4 space-y-1.5">
                   <p className="inline-flex items-center gap-1.5 font-semibold text-text-main">
-                    <GraduationCap className="h-4 w-4 text-[#7C5CFF]" />
+                    <GraduationCap className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                     Education &amp; Experience
                   </p>
                   <p className="text-text-main">
@@ -357,7 +357,7 @@ export default function CompanyShortlistedPage() {
 
                 <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/70 p-4 space-y-2">
                   <p className="inline-flex items-center gap-1.5 font-semibold text-text-main">
-                    <ShieldCheck className="h-4 w-4 text-[#00D4FF]" />
+                    <ShieldCheck className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                     Skills ({c.skills.length})
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -403,7 +403,7 @@ export default function CompanyShortlistedPage() {
               <div className="rounded-2xl border border-line-subtle/15 bg-bg-inset/60 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-main">
-                    <UserCheck className="h-4 w-4 text-[#00D4FF]" />
+                    <UserCheck className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                     Interview Status &amp; Coordinator Notes
                   </p>
                   <span className="text-[11px] text-text-muted">
@@ -446,7 +446,7 @@ export default function CompanyShortlistedPage() {
                     type="button"
                     disabled={savingId === c.application_id}
                     onClick={() => void handleSaveInterview(c)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white md:col-span-2 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] md:col-span-2 disabled:opacity-50"
                   >
                     <Save className="h-3.5 w-3.5" />
                     <span>{savingId === c.application_id ? 'Saving...' : 'Update'}</span>
@@ -461,10 +461,10 @@ export default function CompanyShortlistedPage() {
       {/* Full Revealed Candidate Profile Modal */}
       {profileCandidate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl space-y-5 text-xs sm:p-8">
+          <div className="glass-panel max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl space-y-5 text-xs sm:p-8">
             <div className="flex items-start justify-between gap-4 border-b border-line-subtle/10 pb-4">
               <div>
-                <span className="font-mono text-xs text-[#00D4FF]">
+                <span className="font-mono text-xs text-lime-700 dark:text-[#C8FF2E]">
                   {profileCandidate.anonymous_applicant_id} • Rank #{profileCandidate.ranking_position ?? '—'}
                 </span>
                 <h2 className="mt-1 font-display text-2xl font-bold text-text-main">
@@ -505,13 +505,13 @@ export default function CompanyShortlistedPage() {
                       <p className="text-sm font-bold text-text-main">{p.project_title}</p>
                       <p className="mt-1 text-text-muted">{p.description}</p>
                       {p.technologies.length > 0 && (
-                        <p className="mt-1.5 font-mono text-[11px] text-[#00D4FF]">
+                        <p className="mt-1.5 font-mono text-[11px] text-lime-700 dark:text-[#C8FF2E]">
                           Tech: {p.technologies.join(', ')}
                         </p>
                       )}
                       <div className="mt-2 flex gap-3">
                         {p.github_url && (
-                          <a href={p.github_url} target="_blank" rel="noreferrer" className="text-sky-500 hover:underline">
+                          <a href={p.github_url} target="_blank" rel="noreferrer" className="text-lime-700 dark:text-[#C8FF2E] hover:underline">
                             GitHub Repository
                           </a>
                         )}
@@ -575,7 +575,7 @@ export default function CompanyShortlistedPage() {
                 auditLogs.map((log) => (
                   <div key={log.id} className="rounded-2xl border border-line-subtle/15 bg-bg-inset p-3">
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#00D4FF]">
+                      <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-lime-700 dark:text-[#C8FF2E]">
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                         {log.action}
                       </span>

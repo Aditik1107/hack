@@ -57,10 +57,10 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
             <img
               src={value ?? ''}
               alt="Applicant Bitmoji preview"
-              className="h-16 w-16 shrink-0 rounded-full border-2 border-[#7C5CFF]/50 bg-bg-card object-cover shadow-glow-purple"
+              className="h-16 w-16 shrink-0 rounded-full border-2 border-lime-600/50 bg-bg-card object-cover shadow-glow-lime dark:border-[#C8FF2E]/50"
             />
           ) : (
-            <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7C5CFF] to-[#00D4FF] text-white">
+            <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-[#C8FF2E] ring-1 ring-lime-600/35 dark:bg-zinc-800 dark:ring-[#C8FF2E]/35">
               <User className="h-7 w-7" />
             </span>
           )}
@@ -79,7 +79,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
           <button
             type="button"
             onClick={handleRandomize}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-3 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-[#7C5CFF]/25 dark:text-[#C4B5FD]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-lime-600/40 bg-lime-500/15 px-3 py-1.5 text-xs font-semibold text-lime-800 transition hover:bg-lime-500/25 dark:border-[#C8FF2E]/40 dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]"
           >
             <Dices className="h-3.5 w-3.5" />
             <span>{hasBitmoji ? 'Randomize' : 'Generate Bitmoji'}</span>
@@ -112,7 +112,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
               className={cn(
                 'rounded-full p-0.5 transition hover:scale-105',
                 isSelected
-                  ? 'ring-2 ring-[#7C5CFF] dark:ring-[#C8FF2E]'
+                  ? 'ring-2 ring-lime-600 dark:ring-[#C8FF2E]'
                   : 'opacity-80 hover:opacity-100'
               )}
             >
@@ -139,7 +139,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
             className={cn(
               'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition',
               activeTab === tab.id
-                ? 'bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] text-white'
+                ? 'bg-zinc-950 text-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]'
                 : 'border border-line-subtle/15 bg-bg-card text-text-muted hover:text-text-main'
             )}
           >
@@ -164,7 +164,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
                   className={cn(
                     'h-6 w-6 rounded-full border border-black/15 transition hover:scale-110',
                     activeConfig.skin === skin.value &&
-                      'ring-2 ring-[#7C5CFF] ring-offset-2 ring-offset-bg-card dark:ring-[#C8FF2E]'
+                      'ring-2 ring-lime-600 ring-offset-2 ring-offset-bg-card dark:ring-[#C8FF2E]'
                   )}
                 />
               ))}
@@ -179,7 +179,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
                   className={cn(
                     'rounded-lg border px-2.5 py-1 text-[11px] font-medium transition',
                     activeConfig.eyes === eye.value
-                      ? 'border-[#00D4FF] bg-[#00D4FF]/15 text-sky-700 dark:text-[#00D4FF]'
+                      ? 'border-lime-600 bg-lime-500/15 text-lime-800 dark:border-[#C8FF2E] dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
                       : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                   )}
                 >
@@ -197,7 +197,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
                   className={cn(
                     'rounded-lg border px-2.5 py-1 text-[11px] font-medium transition',
                     activeConfig.mouth === m.value
-                      ? 'border-[#00D4FF] bg-[#00D4FF]/15 text-sky-700 dark:text-[#00D4FF]'
+                      ? 'border-lime-600 bg-lime-500/15 text-lime-800 dark:border-[#C8FF2E] dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
                       : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                   )}
                 >
@@ -220,7 +220,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
                   className={cn(
                     'rounded-lg border px-2.5 py-1 text-[11px] font-medium transition',
                     activeConfig.hairStyle === h.value
-                      ? 'border-[#7C5CFF] bg-[#7C5CFF]/15 text-violet-700 dark:text-[#C4B5FD]'
+                      ? 'border-lime-600 bg-lime-500/15 text-lime-800 dark:border-[#C8FF2E] dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
                       : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                   )}
                 >
@@ -240,7 +240,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
                   className={cn(
                     'h-6 w-6 rounded-full border border-white/20 transition hover:scale-110',
                     activeConfig.hairColor === c.value &&
-                      'ring-2 ring-[#7C5CFF] ring-offset-2 ring-offset-bg-card dark:ring-[#C8FF2E]'
+                      'ring-2 ring-lime-600 ring-offset-2 ring-offset-bg-card dark:ring-[#C8FF2E]'
                   )}
                 />
               ))}
@@ -260,7 +260,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition',
                     activeConfig.outfit === o.value
-                      ? 'border-[#00D4FF] bg-[#00D4FF]/15 text-sky-700 dark:text-[#00D4FF]'
+                      ? 'border-lime-600 bg-lime-500/15 text-lime-800 dark:border-[#C8FF2E] dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
                       : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                   )}
                 >
@@ -282,7 +282,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
                   className={cn(
                     'rounded-lg border px-2.5 py-1 text-[11px] font-medium transition',
                     activeConfig.accessory === acc.value
-                      ? 'border-[#7C5CFF] bg-[#7C5CFF]/15 text-violet-700 dark:text-[#C4B5FD]'
+                      ? 'border-lime-600 bg-lime-500/15 text-lime-800 dark:border-[#C8FF2E] dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
                       : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                   )}
                 >
@@ -304,7 +304,7 @@ export const BitmojiCreator: React.FC<BitmojiCreatorProps> = ({
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition',
                   activeConfig.bg === bg.value
-                    ? 'border-[#00D4FF] bg-[#00D4FF]/15 text-sky-700 dark:text-[#00D4FF]'
+                    ? 'border-lime-600 bg-lime-500/15 text-lime-800 dark:border-[#C8FF2E] dark:bg-[#C8FF2E]/15 dark:text-[#C8FF2E]'
                     : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
                 )}
               >

@@ -88,7 +88,7 @@ export default function ApplicantResultPage() {
           <button
             type="button"
             onClick={() => navigate('/applicant/applications')}
-            className="mt-5 rounded-xl bg-[#7C5CFF] px-5 py-2.5 text-xs font-semibold text-white"
+            className="mt-5 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
           >
             Back to My Applications
           </button>
@@ -118,7 +118,7 @@ export default function ApplicantResultPage() {
                   <span className="rounded-lg border border-line-subtle/15 bg-bg-inset px-2.5 py-0.5 font-mono text-[11px] text-text-muted">
                     Anon ID: {bundle.anonymous_applicant_id}
                   </span>
-                  <span className="rounded-full border border-[#00D4FF]/35 bg-[#00D4FF]/10 px-3 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-[#00D4FF]">
+                  <span className="rounded-full border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3 py-0.5 text-[11px] font-semibold text-lime-800 dark:text-[#C8FF2E]">
                     {bundle.application_status}
                   </span>
                 </div>
@@ -126,7 +126,7 @@ export default function ApplicantResultPage() {
                   {bundle.job_title} — Application Result
                 </h1>
                 <p className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-                  <Building2 className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                  <Building2 className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                   <strong className="text-text-main">{bundle.company_name}</strong> •{' '}
                   {bundle.department || 'General'}
                 </p>
@@ -151,7 +151,7 @@ export default function ApplicantResultPage() {
           }`}
         >
           <div className="flex items-center gap-2">
-            <Award className="h-5 w-5 text-[#00D4FF]" />
+            <Award className="h-5 w-5 text-lime-700 dark:text-[#C8FF2E]" />
             <h2 className="font-display text-lg font-bold text-text-main">
               {decision
                 ? `Official Recruitment Decision: ${decision.decision_status}`
@@ -263,7 +263,7 @@ export default function ApplicantResultPage() {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-subtle/10 bg-bg-inset/70 px-3.5 py-2"
               >
                 <span>
-                  <Clock className="mr-1.5 inline h-3.5 w-3.5 text-[#00D4FF]" />
+                  <Clock className="mr-1.5 inline h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                   <strong className="text-text-main">{h.new_status}</strong>
                   {h.reason ? ` — ${h.reason}` : ''}
                 </span>

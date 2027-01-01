@@ -73,11 +73,11 @@ export function AIJobAssistant({
     selectedCriteria.length;
 
   return (
-    <div className="rounded-2xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/5 p-5">
+    <div className="rounded-2xl border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/5 dark:bg-[#C8FF2E]/5 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#7C5CFF]/20 text-[#7C5CFF]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-lime-500/15 dark:bg-[#C8FF2E]/15 text-lime-700 dark:text-[#C8FF2E]">
               <Cpu className="h-4 w-4" />
             </span>
             <h4 className="text-sm font-semibold text-text-main">
@@ -102,7 +102,7 @@ export function AIJobAssistant({
           type="button"
           onClick={() => void handleAnalyze()}
           disabled={analyzing || jobDescription.trim().length < 20}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-4 py-2 text-xs font-semibold text-[#00D4FF] transition hover:bg-[#00D4FF]/20 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-4 py-2 text-xs font-semibold text-lime-700 dark:text-[#C8FF2E] transition hover:bg-lime-500/20 dark:hover:bg-[#C8FF2E]/20 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {analyzing ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -161,7 +161,7 @@ export function AIJobAssistant({
                         onClick={() => toggleItem(selectedReq, setSelectedReq, skill)}
                         className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                           active
-                            ? 'border border-[#7C5CFF]/60 bg-[#7C5CFF]/20 text-text-main'
+                            ? 'border border-lime-600/55 dark:border-[#C8FF2E]/55 bg-lime-500/15 dark:bg-[#C8FF2E]/15 text-text-main'
                             : 'border border-line-subtle/15 bg-transparent text-text-muted'
                         }`}
                       >
@@ -189,7 +189,7 @@ export function AIJobAssistant({
                         onClick={() => toggleItem(selectedPref, setSelectedPref, skill)}
                         className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                           active
-                            ? 'border border-[#00D4FF]/60 bg-[#00D4FF]/20 text-text-main'
+                            ? 'border border-lime-600/60 dark:border-[#C8FF2E]/60 bg-lime-500/20 dark:bg-[#C8FF2E]/20 text-text-main'
                             : 'border border-line-subtle/15 bg-transparent text-text-muted'
                         }`}
                       >
@@ -246,11 +246,11 @@ export function AIJobAssistant({
                       onClick={() => toggleItem(selectedResp, setSelectedResp, line)}
                       className={`flex w-full items-start gap-2 rounded-lg border p-2 text-left text-xs transition ${
                         active
-                          ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 text-text-main'
+                          ? 'border-lime-600/55 dark:border-[#C8FF2E]/55 bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-text-main'
                           : 'border-line-subtle/15 bg-transparent text-text-muted hover:border-line-subtle/30'
                       }`}
                     >
-                      <Plus className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00D4FF]" />
+                      <Plus className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-700 dark:text-[#C8FF2E]" />
                       <span>{line}</span>
                     </button>
                   );
@@ -272,7 +272,7 @@ export function AIJobAssistant({
                       onClick={() => toggleItem(selectedCriteria, setSelectedCriteria, line)}
                       className={`flex w-full items-start gap-2 rounded-lg border p-2 text-left text-xs transition ${
                         active
-                          ? 'border-[#00D4FF]/60 bg-[#00D4FF]/15 text-text-main'
+                          ? 'border-lime-600/60 dark:border-[#C8FF2E]/60 bg-lime-500/15 dark:bg-[#C8FF2E]/15 text-text-main'
                           : 'border-line-subtle/15 bg-transparent text-text-muted hover:border-line-subtle/30'
                       }`}
                     >
@@ -293,7 +293,7 @@ export function AIJobAssistant({
               type="button"
               onClick={handleApplyApproved}
               disabled={totalSelected === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               Approve & Apply Selected Suggestions

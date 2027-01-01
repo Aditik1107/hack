@@ -31,7 +31,7 @@ export const RecruitmentFunnelChart: React.FC<{
     <div className="glass-panel rounded-3xl p-5 shadow-glass sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-[#00D4FF]" />
+          <Filter className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
           <h3 className="font-display text-base font-bold text-text-main sm:text-lg">
             Recruitment Funnel
           </h3>
@@ -51,12 +51,12 @@ export const RecruitmentFunnelChart: React.FC<{
           {stages.map((item, idx) => {
             const widthPct = Math.max(4, Math.min(100, item.conversion_from_start_pct));
             const gradients = [
-              'from-[#7C5CFF] to-[#5E7BFF]',
-              'from-[#6F6BFF] to-[#00D4FF]',
-              'from-[#478BFF] to-[#00D4FF]',
-              'from-[#00B4E6] to-[#2AE3D0]',
-              'from-[#1BD6B8] to-[#7FF5C4]',
-              'from-emerald-500 to-[#A8FFCB]',
+              'from-zinc-700 to-zinc-500 dark:from-zinc-400 dark:to-zinc-200',
+              'from-zinc-600 to-zinc-400 dark:from-zinc-300 dark:to-zinc-100',
+              'from-zinc-700 to-lime-600 dark:from-zinc-300 dark:to-[#C8FF2E]',
+              'from-lime-700 to-lime-500 dark:from-lime-400 dark:to-[#C8FF2E]',
+              'from-lime-600 to-emerald-500 dark:from-[#C8FF2E] dark:to-emerald-400',
+              'from-emerald-600 to-emerald-400 dark:from-emerald-400 dark:to-[#C8FF2E]',
             ];
             return (
               <div key={item.stage} className="space-y-1.5">
@@ -122,18 +122,18 @@ export const ApplicationsOverTimeChart: React.FC<{
     <div className="glass-panel rounded-3xl p-5 shadow-glass sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-[#7C5CFF]" />
+          <TrendingUp className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
           <h3 className="font-display text-base font-bold text-text-main sm:text-lg">
             Applications Over Time
           </h3>
         </div>
         <div className="flex items-center gap-4 text-[11px] text-text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#00D4FF]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
             Applied
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#7C5CFF]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-zinc-500 dark:bg-zinc-300" />
             Submitted
           </span>
         </div>
@@ -155,8 +155,8 @@ export const ApplicationsOverTimeChart: React.FC<{
             >
               <defs>
                 <linearGradient id="meritiqAppsArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#00D4FF" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#00D4FF" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#84CC16" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#84CC16" stopOpacity="0.02" />
                 </linearGradient>
               </defs>
 
@@ -194,7 +194,7 @@ export const ApplicationsOverTimeChart: React.FC<{
                 <>
                   <polyline
                     fill="none"
-                    stroke="#00D4FF"
+                    stroke="#84CC16"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -202,7 +202,7 @@ export const ApplicationsOverTimeChart: React.FC<{
                   />
                   <polyline
                     fill="none"
-                    stroke="#7C5CFF"
+                    stroke="#9CA3AF"
                     strokeWidth="2"
                     strokeDasharray="5 3"
                     strokeLinecap="round"
@@ -218,8 +218,8 @@ export const ApplicationsOverTimeChart: React.FC<{
                     cx={pt.x}
                     cy={pt.yApp}
                     r={hoveredIdx === idx ? 6 : 4}
-                    fill="#00D4FF"
-                    stroke="#080B14"
+                    fill="#A3E635"
+                    stroke="#090A0B"
                     strokeWidth="1.5"
                     className="cursor-pointer"
                     onMouseEnter={() => setHoveredIdx(idx)}
@@ -229,8 +229,8 @@ export const ApplicationsOverTimeChart: React.FC<{
                     cx={pt.x}
                     cy={pt.ySub}
                     r={hoveredIdx === idx ? 5 : 3.5}
-                    fill="#7C5CFF"
-                    stroke="#080B14"
+                    fill="#A1A1AA"
+                    stroke="#090A0B"
                     strokeWidth="1.2"
                     className="cursor-pointer"
                     onMouseEnter={() => setHoveredIdx(idx)}
@@ -268,7 +268,7 @@ export const ScoreDistributionChart: React.FC<{
     <div className="glass-panel rounded-3xl p-5 shadow-glass sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-[#A8FFCB]" />
+          <BarChart3 className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
           <h3 className="font-display text-base font-bold text-text-main sm:text-lg">
             Evaluation Score Distribution
           </h3>
@@ -290,9 +290,9 @@ export const ScoreDistributionChart: React.FC<{
             const colors = [
               'bg-rose-400/80',
               'bg-amber-400/85',
-              'bg-sky-400/85',
-              'bg-[#7C5CFF]',
-              'bg-emerald-400',
+              'bg-zinc-400/85 dark:bg-zinc-400',
+              'bg-lime-600/90 dark:bg-lime-400',
+              'bg-emerald-500 dark:bg-[#C8FF2E]',
             ];
             return (
               <div key={b.band} className="flex h-full flex-col items-center justify-end gap-2">
@@ -324,22 +324,22 @@ export const CampaignComparisonChart: React.FC<{
     <div className="glass-panel rounded-3xl p-5 shadow-glass sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-[#00D4FF]" />
+          <BarChart3 className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
           <h3 className="font-display text-base font-bold text-text-main sm:text-lg">
             Campaign Comparison
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-text-muted">
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-[#00D4FF]" />
+            <span className="h-2 w-2 rounded-full bg-zinc-400 dark:bg-zinc-300" />
             Applicants
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-[#7C5CFF]" />
+            <span className="h-2 w-2 rounded-full bg-lime-600 dark:bg-[#C8FF2E]" />
             Shortlisted
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
             Selected
           </span>
         </div>
@@ -363,19 +363,19 @@ export const CampaignComparisonChart: React.FC<{
               <div className="space-y-1">
                 <div className="h-2 w-full overflow-hidden rounded-full bg-bg-primary/60">
                   <div
-                    className="h-full rounded-full bg-[#00D4FF]"
+                    className="h-full rounded-full bg-zinc-400 dark:bg-zinc-300"
                     style={{ width: `${row.applicants_count ? Math.max(4, (row.applicants_count / maxApps) * 100) : 0}%` }}
                   />
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-bg-primary/60">
                   <div
-                    className="h-full rounded-full bg-[#7C5CFF]"
+                    className="h-full rounded-full bg-lime-600 dark:bg-[#C8FF2E]"
                     style={{ width: `${row.shortlisted_count ? Math.max(4, (row.shortlisted_count / maxApps) * 100) : 0}%` }}
                   />
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-bg-primary/60">
                   <div
-                    className="h-full rounded-full bg-emerald-400"
+                    className="h-full rounded-full bg-emerald-500"
                     style={{ width: `${row.selected_count ? Math.max(4, (row.selected_count / maxApps) * 100) : 0}%` }}
                   />
                 </div>
@@ -396,16 +396,16 @@ export const SelectionOfferBreakdownChart: React.FC<{
     { label: 'Selected', value: breakdown.decisions.selected, color: '#34D399' },
     { label: 'Waitlisted', value: breakdown.decisions.waitlisted, color: '#FBBF24' },
     { label: 'Not Selected', value: breakdown.decisions.not_selected, color: '#FB7185' },
-    { label: 'Shortlisted Pending', value: breakdown.decisions.pending, color: '#7C5CFF' },
+    { label: 'Shortlisted Pending', value: breakdown.decisions.pending, color: '#A3E635' },
   ];
   const decisionTotal = decisionSegments.reduce((s, d) => s + d.value, 0);
 
   const offerSegments = [
     { label: 'Accepted', value: breakdown.offers.accepted, color: '#34D399' },
-    { label: 'Offer Sent', value: breakdown.offers.sent, color: '#00D4FF' },
-    { label: 'Offer Drafted', value: breakdown.offers.drafted, color: '#7C5CFF' },
+    { label: 'Offer Sent', value: breakdown.offers.sent, color: '#A3E635' },
+    { label: 'Offer Drafted', value: breakdown.offers.drafted, color: '#D4D4D8' },
     { label: 'Declined', value: breakdown.offers.declined, color: '#FB7185' },
-    { label: 'Expired', value: breakdown.offers.expired, color: '#94A3B8' },
+    { label: 'Expired', value: breakdown.offers.expired, color: '#71717A' },
   ];
   const offerTotal = offerSegments.reduce((s, o) => s + o.value, 0);
 
@@ -425,7 +425,7 @@ export const SelectionOfferBreakdownChart: React.FC<{
   return (
     <div className="glass-panel rounded-3xl p-5 shadow-glass sm:p-6">
       <div className="mb-4 flex items-center gap-2">
-        <PieChart className="h-4 w-4 text-[#7C5CFF]" />
+        <PieChart className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
         <h3 className="font-display text-base font-bold text-text-main sm:text-lg">
           Selection &amp; Offer Breakdown
         </h3>

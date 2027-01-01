@@ -177,7 +177,7 @@ export const SkillManager: React.FC<SkillManagerProps> = ({
                 }
               }}
               placeholder="e.g., Python, SQL, Communication..."
-              className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset py-2.5 pl-9 pr-3 text-sm text-text-main placeholder-text-muted/60 focus:border-[#00D4FF] focus:outline-none"
+              className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset py-2.5 pl-9 pr-3 text-sm text-text-main placeholder-text-muted/60 focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
             />
           </div>
         </div>
@@ -190,7 +190,7 @@ export const SkillManager: React.FC<SkillManagerProps> = ({
             id="skill-proficiency"
             value={proficiency}
             onChange={(e) => setProficiency(e.target.value as SkillProficiency)}
-            className="mt-1.5 w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2.5 text-sm text-text-main focus:border-[#00D4FF] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2.5 text-sm text-text-main focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
           >
             {SKILL_PROFICIENCY_LEVELS.map((lvl) => (
               <option key={lvl} value={lvl}>
@@ -213,7 +213,7 @@ export const SkillManager: React.FC<SkillManagerProps> = ({
             value={yearsInput}
             onChange={(e) => setYearsInput(e.target.value)}
             placeholder="e.g., 1.5"
-            className="mt-1.5 w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2.5 text-sm text-text-main placeholder-text-muted/60 focus:border-[#00D4FF] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3 py-2.5 text-sm text-text-main placeholder-text-muted/60 focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
           />
         </div>
 
@@ -222,7 +222,7 @@ export const SkillManager: React.FC<SkillManagerProps> = ({
             type="button"
             disabled={busy || !query.trim()}
             onClick={() => void handleAdd()}
-            className="inline-flex h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-3 text-xs font-semibold text-white shadow-glow-purple transition hover:brightness-110 disabled:opacity-50"
+            className="inline-flex h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-3 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:brightness-110 disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             <span>Add Skill</span>
@@ -240,7 +240,7 @@ export const SkillManager: React.FC<SkillManagerProps> = ({
               type="button"
               disabled={busy}
               onClick={() => void handleAdd(item)}
-              className="rounded-lg border border-line-subtle/15 bg-bg-inset px-2.5 py-1 text-[11px] text-text-muted transition hover:border-[#00D4FF]/50 hover:text-text-main"
+              className="rounded-lg border border-line-subtle/15 bg-bg-inset px-2.5 py-1 text-[11px] text-text-muted transition hover:border-lime-600/50 dark:hover:border-[#C8FF2E]/50 hover:text-text-main"
             >
               + {item}
             </button>
@@ -263,7 +263,7 @@ export const SkillManager: React.FC<SkillManagerProps> = ({
                   key={skill.id}
                   className={cn(
                     'flex items-center justify-between gap-3 rounded-2xl border border-line-subtle/10 bg-bg-inset px-4 py-3 transition',
-                    isEditing ? 'border-[#00D4FF]/55' : 'hover:border-[#7C5CFF]/40'
+                    isEditing ? 'border-lime-600/55 dark:border-[#C8FF2E]/55' : 'hover:border-lime-600/40 dark:hover:border-[#C8FF2E]/40'
                   )}
                 >
                   {isEditing ? (

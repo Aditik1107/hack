@@ -340,7 +340,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
               </button>
             )}
             <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+              <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                 Interviews
               </p>
               <h1 className="mt-1 font-display text-2xl font-bold text-text-main">
@@ -361,7 +361,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                 type="button"
                 onClick={() => setViewMode('list')}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-semibold ${
-                  viewMode === 'list' ? 'bg-[#7C5CFF] text-white' : 'text-text-muted'
+                  viewMode === 'list' ? 'bg-zinc-950 text-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]' : 'text-text-muted'
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
@@ -371,7 +371,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                 type="button"
                 onClick={() => setViewMode('calendar')}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-semibold ${
-                  viewMode === 'calendar' ? 'bg-[#00D4FF] text-slate-950' : 'text-text-muted'
+                  viewMode === 'calendar' ? 'bg-zinc-950 text-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]' : 'text-text-muted'
                 }`}
               >
                 <CalendarIcon className="h-3.5 w-3.5" />
@@ -437,7 +437,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
               onClick={() => setFilter(key)}
               className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
                 filter === key
-                  ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 text-text-main'
+                  ? 'border-lime-600/55 dark:border-[#C8FF2E]/55 bg-lime-500/12 dark:bg-[#C8FF2E]/12 text-text-main'
                   : 'border-line-subtle/15 bg-bg-inset text-text-muted hover:text-text-main'
               }`}
             >
@@ -520,7 +520,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                           const pending = items.find((i) => !i.interview) ?? items[0];
                           openScheduleModal(pending, cell.dateStr!);
                         }}
-                        className="rounded p-0.5 text-text-muted hover:text-[#00D4FF]"
+                        className="rounded p-0.5 text-text-muted hover:text-lime-700 dark:hover:text-[#C8FF2E]"
                         title="Schedule on this date"
                       >
                         <Plus className="h-3 w-3" />
@@ -533,7 +533,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                         key={ev.application_id}
                         type="button"
                         onClick={() => openScheduleModal(ev)}
-                        className="block w-full truncate rounded bg-[#7C5CFF]/25 px-1.5 py-0.5 text-left text-[10px] font-medium text-text-main"
+                        className="block w-full truncate rounded bg-lime-500/20 dark:bg-[#C8FF2E]/20 px-1.5 py-0.5 text-left text-[10px] font-medium text-text-main"
                       >
                         {ev.interview?.start_time?.slice(0, 5)} {ev.candidate_name}
                       </button>
@@ -569,10 +569,10 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line-subtle/10 pb-4">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg border border-[#7C5CFF]/40 bg-[#7C5CFF]/15 px-2.5 py-0.5 font-mono text-xs font-bold text-text-main">
+                      <span className="rounded-lg border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2.5 py-0.5 font-mono text-xs font-bold text-text-main">
                         {item.anonymous_applicant_id}
                       </span>
-                      <span className="rounded-full border border-[#00D4FF]/35 bg-[#00D4FF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-[#00D4FF]">
+                      <span className="rounded-full border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-2.5 py-0.5 text-[11px] font-semibold text-lime-800 dark:text-[#C8FF2E]">
                         Stage: {item.application_status}
                       </span>
                       {iv && (
@@ -600,12 +600,12 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
 
                     <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-text-muted">
                       <span className="inline-flex items-center gap-1 text-text-main">
-                        <Mail className="h-3.5 w-3.5 text-[#00D4FF]" />
+                        <Mail className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                         {item.candidate_email}
                       </span>
                       {item.candidate_phone && (
                         <span className="inline-flex items-center gap-1">
-                          <Phone className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                          <Phone className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                           {item.candidate_phone}
                         </span>
                       )}
@@ -662,14 +662,14 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                       <p className="text-text-muted">Format &amp; Venue</p>
                       <p className="mt-0.5 inline-flex items-center gap-1 font-semibold text-text-main">
                         {iv.interview_type === 'Online' ? (
-                          <Video className="h-3.5 w-3.5 text-[#00D4FF]" />
+                          <Video className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                         ) : (
-                          <MapPin className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                          <MapPin className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                         )}
                         {iv.interview_type}
                       </p>
                       {iv.meeting_url_or_location && (
-                        <p className="truncate text-[11px] text-sky-600 dark:text-[#00D4FF]">
+                        <p className="truncate text-[11px] text-lime-700 dark:text-[#C8FF2E]">
                           {iv.meeting_url_or_location.startsWith('http') ? (
                             <a
                               href={iv.meeting_url_or_location}
@@ -688,7 +688,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                     <div>
                       <p className="text-text-muted">Interviewer</p>
                       <p className="mt-0.5 inline-flex items-center gap-1 font-semibold text-text-main">
-                        <User className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                        <User className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                         {iv.interviewer_name || 'Assigned Panel'}
                       </p>
                     </div>
@@ -700,7 +700,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                 )}
 
                 {latestResp && (
-                  <div className="rounded-xl border border-[#00D4FF]/30 bg-[#00D4FF]/10 px-4 py-2.5 text-xs text-text-main">
+                  <div className="rounded-xl border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-4 py-2.5 text-xs text-text-main">
                     <strong>Applicant Response ({latestResp.response_type.replace('_', ' ')}):</strong>{' '}
                     {latestResp.proposed_date
                       ? `${latestResp.proposed_date} ${latestResp.proposed_start_time ?? ''} (${latestResp.timezone}) — `
@@ -725,7 +725,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
       {/* Schedule Modal */}
       {scheduleTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl space-y-4 text-xs sm:p-8">
+          <div className="glass-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl space-y-4 text-xs sm:p-8">
             <div className="flex items-start justify-between border-b border-line-subtle/10 pb-3">
               <div>
                 <h2 className="font-display text-lg font-bold text-text-main">
@@ -885,7 +885,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                   <button
                     type="button"
                     onClick={handleValidateScheduleStep}
-                    className="rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2 font-semibold text-white"
+                    className="rounded-xl bg-zinc-950 px-5 py-2 font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
                   >
                     Review &amp; Confirm
                   </button>
@@ -920,7 +920,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                     type="button"
                     disabled={scheduling}
                     onClick={() => void handleConfirmSchedule()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2 font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-5 py-2 font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
                   >
                     {scheduling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                     <span>Send Invitation</span>
@@ -1083,7 +1083,7 @@ export default function CompanyInterviewsPage({ embedded = false }: { embedded?:
                 type="button"
                 disabled={savingFeedback}
                 onClick={() => void handleSaveFeedback()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2 font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-5 py-2 font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
               >
                 <Clock className="h-3.5 w-3.5" />
                 <span>{savingFeedback ? 'Saving...' : 'Save Evaluation & Update Stage'}</span>

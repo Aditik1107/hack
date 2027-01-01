@@ -166,7 +166,7 @@ export function PublishedOpportunitiesBrowser({
       <div className="glass-panel rounded-3xl p-6 shadow-glass">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+            <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
               Published Opportunities
             </p>
             <h2 className="mt-1 font-display text-xl font-bold text-text-main">
@@ -191,7 +191,7 @@ export function PublishedOpportunitiesBrowser({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by job title, company, or team..."
-              className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset py-2.5 pr-3 pl-10 text-xs text-text-main placeholder:text-text-muted focus:border-[#7C5CFF] focus:outline-none"
+              className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset py-2.5 pr-3 pl-10 text-xs text-text-main placeholder:text-text-muted focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
             />
           </div>
 
@@ -203,7 +203,7 @@ export function PublishedOpportunitiesBrowser({
               onChange={(e) => setSkillFilter(e.target.value)}
               list="opportunity-skills-list"
               placeholder="Filter by required skill (e.g. Python, SQL)"
-              className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset py-2.5 pr-3 pl-10 text-xs text-text-main placeholder:text-text-muted focus:border-[#00D4FF] focus:outline-none"
+              className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset py-2.5 pr-3 pl-10 text-xs text-text-main placeholder:text-text-muted focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
             />
             <datalist id="opportunity-skills-list">
               {availableSkills.map((s) => (
@@ -216,7 +216,7 @@ export function PublishedOpportunitiesBrowser({
             <select
               value={selectedWorkMode}
               onChange={(e) => setSelectedWorkMode(e.target.value as 'all' | WorkMode)}
-              className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-xs text-text-main focus:border-[#7C5CFF] focus:outline-none"
+              className="w-full rounded-xl border border-line-subtle/15 bg-bg-inset px-3.5 py-2.5 text-xs text-text-main focus:border-lime-600 dark:focus:border-[#C8FF2E] focus:outline-none"
             >
               <option value="all">All Work Modes</option>
               {WORK_MODE_OPTIONS.map((wm) => (
@@ -237,7 +237,7 @@ export function PublishedOpportunitiesBrowser({
 
       {loading ? (
         <div className="glass-panel flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-text-muted">
-          <Loader2 className="h-4 w-4 animate-spin text-[#00D4FF]" />
+          <Loader2 className="h-4 w-4 animate-spin text-lime-700 dark:text-[#C8FF2E]" />
           <span>Loading published hiring campaigns...</span>
         </div>
       ) : filtered.length === 0 ? (
@@ -266,12 +266,12 @@ export function PublishedOpportunitiesBrowser({
             return (
               <div
                 key={campaign.id}
-                className="glass-panel flex flex-col justify-between rounded-3xl p-5 shadow-glass transition hover:border-[#00D4FF]/40"
+                className="glass-panel flex flex-col justify-between rounded-3xl p-5 shadow-glass transition hover:border-lime-600/40 dark:hover:border-[#C8FF2E]/40"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                         {campaign.company_name_snapshot || 'MeritIQ Partner'} •{' '}
                         {campaign.department || 'Engineering'}
                       </p>
@@ -290,7 +290,7 @@ export function PublishedOpportunitiesBrowser({
                           Deadline Passed
                         </span>
                       )}
-                      <span className="rounded-full border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-2.5 py-0.5 text-[11px] font-semibold text-text-main">
+                      <span className="rounded-full border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2.5 py-0.5 text-[11px] font-semibold text-text-main">
                         {campaign.job_type}
                       </span>
                     </div>
@@ -336,7 +336,7 @@ export function PublishedOpportunitiesBrowser({
                   <div className="truncate text-[11px] text-text-muted">
                     {assignment?.assignment_title ? (
                       <span className="inline-flex items-center gap-1">
-                        <FileCode2 className="h-3.5 w-3.5 text-[#7C5CFF]" />
+                        <FileCode2 className="h-3.5 w-3.5 text-lime-700 dark:text-[#C8FF2E]" />
                         {assignment.assignment_title}
                       </span>
                     ) : (
@@ -347,7 +347,7 @@ export function PublishedOpportunitiesBrowser({
                   <button
                     type="button"
                     onClick={() => setActiveDetail(opp)}
-                    className="shrink-0 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+                    className="shrink-0 rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:opacity-90"
                   >
                     {existingApp ? 'View Application' : isDeadlineOver ? 'View Details' : 'View Details & Apply'}
                   </button>
@@ -361,10 +361,10 @@ export function PublishedOpportunitiesBrowser({
       {/* Opportunity Detail, Practical Assignment & Apply Modal */}
       {activeDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-panel max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#7C5CFF]/40 p-6 shadow-2xl sm:p-8">
+          <div className="glass-panel max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-lime-600/40 dark:border-[#C8FF2E]/40 p-6 shadow-2xl sm:p-8">
             <div className="flex items-start justify-between gap-4 border-b border-line-subtle/10 pb-4">
               <div>
-                <p className="font-mono text-xs uppercase tracking-wider text-sky-600 dark:text-[#00D4FF]">
+                <p className="font-mono text-xs uppercase tracking-wider text-lime-700 dark:text-[#C8FF2E]">
                   {activeDetail.campaign.company_name_snapshot} •{' '}
                   {activeDetail.campaign.department}
                 </p>
@@ -435,7 +435,7 @@ export function PublishedOpportunitiesBrowser({
                       .map((s) => (
                         <span
                           key={s.id}
-                          className="rounded-lg border border-[#7C5CFF]/35 bg-[#7C5CFF]/15 px-2.5 py-0.5 text-xs text-text-main"
+                          className="rounded-lg border border-lime-600/35 dark:border-[#C8FF2E]/35 bg-lime-500/12 dark:bg-[#C8FF2E]/12 px-2.5 py-0.5 text-xs text-text-main"
                         >
                           {s.skill_name}
                         </span>
@@ -463,9 +463,9 @@ export function PublishedOpportunitiesBrowser({
 
               {/* Practical Assignment */}
               {activeDetail.assignment && (
-                <div className="rounded-2xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/5 p-5 space-y-3">
+                <div className="rounded-2xl border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-lime-500/5 dark:bg-[#C8FF2E]/5 p-5 space-y-3">
                   <div className="flex items-center gap-2">
-                    <FileCode2 className="h-4 w-4 text-[#7C5CFF]" />
+                    <FileCode2 className="h-4 w-4 text-lime-700 dark:text-[#C8FF2E]" />
                     <h3 className="font-display text-base font-bold text-text-main">
                       Practical Assignment: {activeDetail.assignment.assignment_title}
                     </h3>
@@ -482,7 +482,7 @@ export function PublishedOpportunitiesBrowser({
                       onClick={() =>
                         void handleOpenReferenceFile(activeDetail.assignment!.reference_file_path!)
                       }
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#00D4FF]/40 bg-[#00D4FF]/10 px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-[#00D4FF]"
+                      className="inline-flex items-center gap-2 rounded-xl border border-lime-600/40 dark:border-[#C8FF2E]/40 bg-lime-500/10 dark:bg-[#C8FF2E]/10 px-3.5 py-2 text-xs font-semibold text-lime-800 dark:text-[#C8FF2E]"
                     >
                       <FileUp className="h-3.5 w-3.5" />
                       {openingRef
@@ -517,7 +517,7 @@ export function PublishedOpportunitiesBrowser({
                           setActiveDetail(null);
                           navigate(`/applicant/assignments/${existing.application_id}`);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-4 py-2 text-xs font-semibold text-white"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B]"
                       >
                         <span>Open Assignment Workspace</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -551,7 +551,7 @@ export function PublishedOpportunitiesBrowser({
 
                 const isApplying = applyingId === activeDetail.campaign.id;
                 return (
-                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#7C5CFF]/30 bg-bg-inset/80 p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-lime-600/30 dark:border-[#C8FF2E]/30 bg-bg-inset/80 p-4 text-xs">
                     <div>
                       <p className="font-semibold text-text-main">
                         Apply Anonymously
@@ -564,7 +564,7 @@ export function PublishedOpportunitiesBrowser({
                       type="button"
                       disabled={isApplying}
                       onClick={() => void handleApply(activeDetail)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C5CFF] to-[#00D4FF] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-[#C8FF2E] hover:ring-1 hover:ring-[#C8FF2E] dark:bg-[#C8FF2E] dark:text-[#090A0B] transition hover:opacity-90 disabled:opacity-50"
                     >
                       {isApplying ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
